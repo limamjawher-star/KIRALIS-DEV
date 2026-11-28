@@ -33,7 +33,7 @@ export interface DashboardViewProps {
 }
 
 const PANEL =
-  'min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)] dark:border-slate-800 dark:bg-[#111827]';
+  'min-w-0 overflow-hidden rounded-xl border kiralis-surface';
 
 const STATUS_TONES: Record<ReservationStatus, string> = {
   draft: 'bg-slate-400',
@@ -72,7 +72,7 @@ function Sparkline({ values }: { values: readonly number[] }) {
     `${(i / Math.max(1, last.length - 1) * 92).toFixed(1)},${(28 - n / max * 24).toFixed(1)}`).join(' ');
   return (
     <svg aria-hidden="true" viewBox="0 0 96 32" className="hidden h-7 w-12 shrink-0 opacity-75 2xl:block">
-      <polyline points={pts} fill="none" stroke="#4f46e5" strokeWidth="2"
+      <polyline points={pts} fill="none" stroke="#08796f" strokeWidth="2"
         strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -131,8 +131,8 @@ function TrendChart({ summary, metric, compare, locale, money }: {
         onPointerMove={onPointerMove} onPointerLeave={() => setHover(null)}>
         <defs>
           <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#6366f1" stopOpacity=".23"/>
-            <stop offset="100%" stopColor="#6366f1" stopOpacity="0"/>
+            <stop offset="0%" stopColor="#08796f" stopOpacity=".23"/>
+            <stop offset="100%" stopColor="#08796f" stopOpacity="0"/>
           </linearGradient>
         </defs>
         {ticks.map(v => {
@@ -152,16 +152,16 @@ function TrendChart({ summary, metric, compare, locale, money }: {
           strokeDasharray="6 5" strokeWidth="1.7" strokeLinecap="round"/> : null}
         <path d={`${chartPath} L${X(n-1)},${height-padB} L${X(0)},${height-padB} Z`}
           fill={`url(#${gradientId})`}/>
-        <path d={chartPath} fill="none" stroke="#6366f1" strokeWidth="2.6"
+        <path d={chartPath} fill="none" stroke="#08796f" strokeWidth="2.6"
           strokeLinecap="round" strokeLinejoin="round"/>
         {selected !== null ? <g>
           <line x1={X(selected)} x2={X(selected)} y1={padY} y2={height-padB}
-            stroke="#818cf8" strokeOpacity=".65" strokeDasharray="4 5"/>
+            stroke="#52b6a6" strokeOpacity=".65" strokeDasharray="4 5"/>
           <circle cx={X(selected)} cy={Y(current[selected])} r="5"
-            stroke="#6366f1" strokeWidth="3" fill="white"/>
+            stroke="#08796f" strokeWidth="3" fill="white"/>
           {compare ? <circle cx={X(selected)} cy={Y(previous[selected])} r="3"
             fill="#94a3b8" stroke="white" strokeWidth="1.5"/> : null}
-        </g> : <circle cx={X(n-1)} cy={Y(current[n-1])} r="4.5" fill="#6366f1" stroke="white" strokeWidth="2"/>}
+        </g> : <circle cx={X(n-1)} cy={Y(current[n-1])} r="4.5" fill="#08796f" stroke="white" strokeWidth="2"/>}
       </svg>
       {selected !== null ? <div
         className="pointer-events-none absolute top-1 z-10 max-w-[calc(100%-16px)] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-xl dark:border-slate-700 dark:bg-[#101829]/95"
@@ -266,26 +266,26 @@ export function DashboardView({
 
   return (
     <div className="min-w-0 space-y-4 pb-7 sm:space-y-5">
-      <section className="flex flex-wrap items-start justify-between gap-4 pb-2">
+      <section className="kiralis-hero relative flex flex-wrap items-start justify-between gap-4 overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-8">
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-300">
+            <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-[#b4ded4]">
               {copy.workspace} · {agency.name}
             </p>
-            <h1 className="mt-1 font-display text-[28px] font-bold tracking-tight text-slate-950 dark:text-white sm:text-[32px]">
+            <h1 className="mt-2 font-display text-[30px] font-bold tracking-tight text-white sm:text-[38px]">
               {copy.heading}
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{copy.subtitle}</p>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#c8d9d2]">{copy.subtitle}</p>
           </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          {pending ? <span role="status" className="text-xs text-slate-500">Updating dashboard…</span> : null}
-          <span className="rounded-full border border-slate-200 px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
+          {pending ? <span role="status" className="text-xs text-[#c8d9d2]">Updating dashboard…</span> : null}
+          <span className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-[#e2eee8]">
             {formatAgencyRoleLabel(role, locale)}
           </span>
           <Link href="/settings" title={copy.workspace}
             aria-label={copy.workspace}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition hover:bg-white/20">
             <Settings2 className="h-4 w-4"/>
           </Link>
         </div>
@@ -317,9 +317,9 @@ export function DashboardView({
       </div>
 
       <section className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5" aria-label={copy.heading}>
-        {kpis.map(item => <div key={item.id} className="relative flex min-w-0 min-h-[138px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#111827] sm:p-5">
+        {kpis.map(item => <div key={item.id} className="relative flex min-w-0 min-h-[138px] flex-col justify-between rounded-xl border kiralis-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{item.label}</p>
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{item.label}</p>
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"><item.icon className="h-4 w-4" aria-hidden="true"/></span>
           </div>
           <div className="mt-2 flex items-end justify-between gap-1.5">
@@ -489,7 +489,7 @@ export function DashboardView({
                 <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">{nf.format(data.fleetCount)}</p>
               </div>
               <div className="relative h-20 w-20 shrink-0 rounded-full p-[9px]"
-                style={{ background: `conic-gradient(#6366f1 0 ${analysis.fleetStatuses.available/fleetTotal*100}%, #0ea5e9 ${analysis.fleetStatuses.available/fleetTotal*100}% ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented)/fleetTotal*100}%, #f59e0b ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented)/fleetTotal*100}% ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented+analysis.fleetStatuses.maintenance)/fleetTotal*100}%, #94a3b8 0)` }}>
+                style={{ background: `conic-gradient(#08796f 0 ${analysis.fleetStatuses.available/fleetTotal*100}%, #0ea5e9 ${analysis.fleetStatuses.available/fleetTotal*100}% ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented)/fleetTotal*100}%, #f59e0b ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented)/fleetTotal*100}% ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented+analysis.fleetStatuses.maintenance)/fleetTotal*100}%, #94a3b8 0)` }}>
                 <div className="flex h-full w-full items-center justify-center rounded-full bg-white dark:bg-[#111827]">
                   <Gauge className="h-6 w-6 text-indigo-500" aria-hidden="true"/>
                 </div>

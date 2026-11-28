@@ -154,3 +154,6 @@ body {
 .kiralis-hero { background:#102d2b; color:#f0f6f0; }
 .kiralis-command::backdrop { background:rgba(9,25,24,.55); backdrop-filter:blur(3px); }
 @media print { .kiralis-shell #main-content :where(tbody tr):hover { background:transparent; } }
+
+/* Narrow-screen command access: retain all controls, shorten the breadcrumb. */
+@media (max-width:379px) { .kiralis-shell-content > header nav[aria-label=Breadcrumb] { max-width:84px; } }

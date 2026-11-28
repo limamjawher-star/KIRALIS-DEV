@@ -183,7 +183,7 @@ export function AgencySelector({
                 'flex w-full items-center justify-between gap-2.5 rounded-xl px-3 text-start transition-colors active:scale-[0.99] cursor-pointer disabled:opacity-60',
                 isMobileSheet ? 'min-h-[52px] py-2.5' : 'py-2',
                 isSelected
-                  ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-950/70 dark:text-blue-200'
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-200'
                   : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
               )}
             >
@@ -193,7 +193,7 @@ export function AgencySelector({
                     'flex shrink-0 items-center justify-center rounded-lg font-display text-[11px] font-bold',
                     isMobileSheet ? 'h-9 w-9' : 'h-7 w-7',
                     isSelected
-                      ? 'bg-[#1D4ED8] text-white dark:bg-blue-600'
+                      ? 'bg-indigo-700 text-white dark:bg-indigo-600'
                       : 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   )}
                 >
@@ -252,7 +252,7 @@ export function AgencySelector({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={copy.triggerAria}
-        className="inline-flex h-10 sm:h-9 max-w-[132px] sm:max-w-[220px] items-center gap-1.5 sm:gap-2 rounded-xl border border-slate-300/80 bg-slate-100/85 px-2.5 text-xs font-semibold text-slate-900 transition-colors hover:border-slate-400/80 hover:bg-slate-200/70 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:border-slate-700/90 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800 cursor-pointer"
+        className="inline-flex h-10 sm:h-9 max-w-[132px] sm:max-w-[220px] items-center gap-1.5 sm:gap-2 rounded-xl border border-slate-300/80 bg-slate-100/85 px-2.5 text-xs font-semibold text-slate-900 transition-colors hover:border-slate-400/80 hover:bg-slate-200/70 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/80 dark:border-slate-700/90 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800 cursor-pointer"
       >
         <Building2
           className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8] dark:text-blue-400"

@@ -17,7 +17,7 @@ export interface ButtonProps
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-indigo-700 text-white border border-indigo-700 shadow-sm hover:bg-indigo-800 hover:border-indigo-800 active:bg-indigo-900 dark:bg-indigo-600 dark:border-indigo-500 dark:text-white dark:hover:bg-indigo-500',
+    'bg-indigo-700 text-white border border-indigo-700 shadow-[0_1px_2px_rgba(16,45,43,.14)] hover:bg-indigo-800 hover:border-indigo-800 active:bg-indigo-900 dark:bg-indigo-600 dark:border-indigo-500 dark:text-white dark:hover:bg-indigo-500',
   secondary:
     'bg-white text-slate-900 border border-slate-300/90 shadow-[0_1px_2px_rgba(11,18,32,0.05)] hover:bg-slate-50 hover:border-slate-400 hover:text-slate-950 active:bg-slate-100 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 dark:hover:border-slate-600',
   subtle:
@@ -29,8 +29,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: 'min-h-10 sm:min-h-8 px-2.5 text-xs gap-1.5 rounded-md',
-  sm: 'min-h-11 sm:min-h-9 px-3.5 text-xs gap-1.5 rounded-md',
+  xs: 'min-h-10 sm:min-h-8 px-2.5 text-xs gap-1.5 rounded-lg',
+  sm: 'min-h-11 sm:min-h-9 px-3.5 text-xs gap-1.5 rounded-lg',
   md: 'min-h-11 sm:min-h-10 px-4 text-sm gap-2 rounded-lg',
 };
 

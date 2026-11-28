@@ -149,7 +149,7 @@ export function Topbar({
           type="button"
           onClick={onOpenMobileMenu}
           aria-label={dict.common.openNavigation}
-          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 md:inline-flex lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/80 md:inline-flex lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -157,7 +157,7 @@ export function Topbar({
         <Link
           href="/"
           aria-label="KIRALIS"
-          className="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 lg:hidden"
+          className="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/80 lg:hidden"
         >
           <KiralisMark size="sm" />
         </Link>
@@ -200,7 +200,7 @@ export function Topbar({
               ? dict.common.toggleThemeLight
               : dict.common.toggleThemeDark
           }
-          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 sm:inline-flex dark:border-slate-700/90 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/80 sm:inline-flex dark:border-slate-700/90 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
         >
           {theme === 'dark' ? (
             <Sun className="h-4 w-4" aria-hidden="true" />
@@ -221,7 +221,7 @@ export function Topbar({
                 ? `${accountCopy.accountPrefix} ${userEmail}`
                 : accountCopy.accountMenuLabel
             }
-            className="inline-flex h-10 sm:h-9 items-center gap-2 rounded-xl border border-slate-300/80 bg-white ps-1.5 pe-2 text-xs font-medium text-slate-800 transition-colors hover:border-slate-400/80 hover:bg-slate-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:border-slate-700/90 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex h-10 sm:h-9 items-center gap-2 rounded-xl border border-slate-300/80 bg-white ps-1.5 pe-2 text-xs font-medium text-slate-800 transition-colors hover:border-slate-400/80 hover:bg-slate-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/80 dark:border-slate-700/90 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#102d2b] font-display text-[11px] font-bold text-white dark:bg-indigo-700">
               {initials}
