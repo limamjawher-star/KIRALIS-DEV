@@ -13,7 +13,7 @@ export default async function TeamPage(){
     members:[],invitations:[],schemaReady:false,limited:false,error:null,
   };
   return <TeamWorkspace key={activeAgency.id} agency={activeAgency}
-    role={activeMembership.role} initialMembers={team.members}
+    role={activeMembership.role} now={new Date().toISOString()} initialMembers={team.members}
     initialInvitations={team.invitations} schemaReady={team.schemaReady}
     limited={team.limited} initialError={team.error}/>;
 }
