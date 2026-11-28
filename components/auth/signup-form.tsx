@@ -37,7 +37,7 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
 
     if (!supabasePublicEnv) {
       setErrorMessage(
-        'L’authentification Supabase n’est pas configurée dans cet environnement.'
+        'Sign-in is not configured. Contact the administrator.'
       );
       return;
     }
@@ -62,7 +62,7 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
       if (!result.ok) {
         setErrorMessage(
           result.error ??
-            'Impossible de créer le compte. Veuillez vérifier vos informations.'
+            'Could not create your account. Check the details and try again.'
         );
         return;
       }
@@ -71,7 +71,7 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
       router.refresh();
     } catch {
       setErrorMessage(
-        'Impossible de joindre le service d’authentification. Vérifiez votre connexion.'
+        'Cannot reach the sign-in service. Check your connection.'
       );
     } finally {
       setSubmitting(false);
@@ -84,7 +84,7 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
         <AuthAlert variant="error">{errorMessage}</AuthAlert>
       ) : null}
 
-      <FormField id="signup-full-name" label="Nom complet" required>
+      <FormField id="signup-full-name" label="Full name" required>
         <input
           id="signup-full-name"
           name="fullName"
@@ -94,12 +94,12 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           disabled={submitting}
-          placeholder="Ex. Youssef Ben Salem"
+          placeholder="e.g. Sarah Smith"
           className={cn(INPUT_BASE_CLASSES, getInputStateClasses(false))}
         />
       </FormField>
 
-      <FormField id="signup-email" label="Adresse e-mail professionnelle" required>
+      <FormField id="signup-email" label="Work email" required>
         <input
           id="signup-email"
           name="email"
@@ -109,16 +109,16 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={submitting}
-          placeholder="nom@agence.tn"
+          placeholder="you@agency.com"
           className={cn(INPUT_BASE_CLASSES, getInputStateClasses(false))}
         />
       </FormField>
 
       <FormField
         id="signup-password"
-        label="Mot de passe"
+        label="Password"
         required
-        helperText={`Au moins ${MIN_PASSWORD_LENGTH} caractères.`}
+        helperText={`At least ${MIN_PASSWORD_LENGTH} characters.`}
       >
         <div className="relative">
           <input
@@ -130,7 +130,7 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={submitting}
-            placeholder="Choisissez un mot de passe robuste"
+            placeholder="Choose a secure password"
             className={cn(
               INPUT_BASE_CLASSES,
               getInputStateClasses(false),
@@ -142,8 +142,8 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={
               showPassword
-                ? 'Masquer le mot de passe'
-                : 'Afficher le mot de passe'
+                ? 'Hide password'
+                : 'Show password'
             }
             className="absolute inset-y-0 end-0 inline-flex w-10 items-center justify-center text-slate-400 transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:text-blue-700 dark:text-slate-500 dark:hover:text-slate-200 cursor-pointer"
           >
@@ -158,7 +158,7 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
 
       <FormField
         id="signup-confirm-password"
-        label="Confirmer le mot de passe"
+        label="Confirm password"
         required
       >
         <input
@@ -170,7 +170,7 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           disabled={submitting}
-          placeholder="Saisissez à nouveau le mot de passe"
+          placeholder="Re-enter your password"
           className={cn(INPUT_BASE_CLASSES, getInputStateClasses(false))}
         />
       </FormField>
@@ -184,12 +184,12 @@ export function SignupForm({ supabasePublicEnv }: SignupFormProps) {
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Création du compte…</span>
+            <span>Creating account…</span>
           </>
         ) : (
           <>
             <UserPlus className="h-4 w-4" aria-hidden="true" />
-            <span>Créer un compte</span>
+            <span>Create account</span>
           </>
         )}
       </Button>
