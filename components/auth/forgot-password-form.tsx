@@ -77,9 +77,9 @@ export function ForgotPasswordForm({
 
       {submitted ? (
         <AuthAlert variant="success" title="Request received">
-          Si un compte est associé à cette adresse e-mail, un lien de
-          réinitialisation vient d’être envoyé. Consultez votre boîte de
-          réception.
+          If an account exists for this email address, a reset link
+          has been sent. Check your
+          inbox.
         </AuthAlert>
       ) : null}
 
