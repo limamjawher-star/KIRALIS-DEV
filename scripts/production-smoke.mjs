@@ -6,9 +6,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 
-const origin='http://127.0.0.1:4173';
+const origin='http://localhost:4173';
 const profile=mkdtempSync(join(tmpdir(),'kiralis-browser-'));
-const env={...process.env,NODE_ENV:'production',HOSTNAME:'127.0.0.1',PORT:'4173'};
+const env={...process.env,NODE_ENV:'production',HOSTNAME:'localhost',PORT:'4173'};
 for(const key of Object.keys(env))if(/SUPABASE|GEMINI|KIRALIS_ENABLE_GEMINI/i.test(key))delete env[key];
 cpSync('.next/static','.next/standalone/.next/static',{recursive:true});
 if(existsSync('public'))cpSync('public','.next/standalone/public',{recursive:true});
@@ -112,11 +112,11 @@ try{
  await evaluate('document.querySelector("button[aria-label*=theme]").click()');
  await until(()=>evaluate('document.documentElement.classList.contains("dark")!=='+initial),'theme toggle');
  await navigate('/login');assert.equal(await evaluate('document.documentElement.classList.contains("dark")'),!initial);browserChecks++;
- await runCommand('Page.navigate',{url:origin+'/platform-admin'});await pageReady('/login');assert.equal(await evaluate('new URLSearchParams(location.search).get("next")'),'/platform-admin');browserChecks++;
+ await runCommand('Page.navigate',{url:origin+'/platform-admin'});await pageReady('/login');await until(()=>evaluate('new URLSearchParams(location.search).get("next")==="/platform-admin"'),'protected redirect destination');browserChecks++;
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  console.log('KIRALIS_BROWSER_PASS '+browserChecks);
  console.log('KIRALIS_BROWSER_BENCHMARK '+JSON.stringify(browserMetrics));
-}catch(error){console.error('KIRALIS_SMOKE_FAILURE',error.message);console.error('Local server log tail:',logs);process.exitCode=1;}
+}catch(error){console.error('KIRALIS_SMOKE_FAILURE',error.stack??error.message);console.error('Local server log tail:',logs);process.exitCode=1;}
 finally{
  for(const p of pending.values())clearTimeout(p.timeout);
  socket?.close();chrome?.kill();server?.kill();await sleep(400);
