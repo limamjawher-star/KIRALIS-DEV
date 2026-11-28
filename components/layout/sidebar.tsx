@@ -10,7 +10,6 @@ import {
   NAV_GROUP_ORDER,
   type NavItemConfig,
 } from '@/lib/navigation';
-import { SUPPORTED_LOCALES } from '@/lib/i18n/dictionaries';
 import { KiralisLogo } from '@/components/brand/kiralis-logo';
 import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { NavIcon } from '@/components/ui/nav-icon';
@@ -37,7 +36,7 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const pathname = usePathname();
-  const { dict, locale, setLocale, theme, toggleTheme } = useAppPreferences();
+  const { dict, theme, toggleTheme } = useAppPreferences();
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -110,7 +109,7 @@ export function Sidebar({
         {/* Navigation groups */}
         <nav
           aria-label={dict.common.workspace}
-          className="flex-1 space-y-5 overflow-y-auto px-3 py-4"
+          className="flex-1 space-y-4 overflow-y-auto px-3 py-4"
         >
           {NAV_GROUP_ORDER.map((groupId) => {
             const items = getNavItemsByGroup(groupId);
@@ -172,53 +171,14 @@ export function Sidebar({
           })}
         </nav>
 
-        {/* Mobile drawer quick preferences (Language + Theme) */}
         {isMobileDrawer ? (
-          <div className="pb-safe shrink-0 space-y-3 border-t border-slate-800/90 bg-[#080D18] p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div
-                role="group"
-                aria-label={dict.common.languageSelectorLabel}
-                className="inline-flex flex-1 items-center rounded-xl border border-slate-800 bg-slate-900/90 p-1"
-              >
-                {SUPPORTED_LOCALES.map((code) => {
-                  const active = code === locale;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setLocale(code)}
-                      className={cn(
-                        'h-9 flex-1 rounded-lg text-xs font-semibold uppercase transition-colors cursor-pointer whitespace-nowrap',
-                        active
-                          ? 'bg-[#1D4ED8] text-white'
-                          : 'text-slate-400 hover:text-white'
-                      )}
-                    >
-                      {code.toUpperCase()}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={
-                  theme === 'dark'
-                    ? dict.common.toggleThemeLight
-                    : dict.common.toggleThemeDark
-                }
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-slate-200 transition-colors hover:bg-slate-800 hover:text-white cursor-pointer"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
+          <div className="shrink-0 border-t border-slate-800/90 bg-[#080D18] p-4">
+            <button type="button" onClick={toggleTheme}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-semibold text-slate-100 focus-visible:ring-2 focus-visible:ring-blue-400"
+              aria-label={theme === 'dark' ? dict.common.toggleThemeLight : dict.common.toggleThemeDark}>
+              {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true"/> : <Moon className="h-4 w-4" aria-hidden="true"/>}
+              <span>{theme === 'dark' ? 'Light appearance' : 'Dark appearance'}</span>
+            </button>
           </div>
         ) : null}
 
@@ -245,7 +205,7 @@ export function Sidebar({
     );
   };
 
-  const drawerOffsetX = locale === 'ar' ? 288 : -288;
+  const drawerOffsetX = -288;
 
   return (
     <>
