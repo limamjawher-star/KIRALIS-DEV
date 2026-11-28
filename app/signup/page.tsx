@@ -7,7 +7,7 @@ import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Créer un compte — KIRALIS',
+  title: 'Create account — KIRALIS',
 };
 
 export default function SignupPage() {
@@ -15,17 +15,17 @@ export default function SignupPage() {
 
   return (
     <AuthShell
-      title="Créer un compte"
-      subtitle="Inscrivez-vous avec votre adresse e-mail professionnelle pour commencer."
+      title="Create account"
+      subtitle="Set up an account for your rental agency."
       supabaseConfigured={Boolean(supabasePublicEnv)}
       footer={
         <p>
-          Vous avez déjà un compte ?{' '}
+          Already have an account?{' '}
           <Link
             href="/login"
             className="font-semibold text-blue-700 hover:text-blue-800 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
           >
-            Se connecter
+            Sign in
           </Link>
         </p>
       }
