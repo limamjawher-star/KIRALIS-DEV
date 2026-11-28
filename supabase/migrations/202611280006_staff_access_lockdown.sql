@@ -22,7 +22,7 @@ CREATE POLICY memberships_update_controlled ON public.agency_memberships
  );
 -- Direct authenticated writes must follow the same single-action rule as the API.
 CREATE FUNCTION kiralis_private.guard_staff_access_change() RETURNS trigger
- LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $
+ LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 BEGIN
  IF current_user='authenticated' THEN
   IF (OLD.role IS DISTINCT FROM NEW.role) AND (OLD.status IS DISTINCT FROM NEW.status) THEN
@@ -30,13 +30,13 @@ BEGIN
   END IF;
  END IF;
  RETURN NEW;
-END $;
+END $$;
 REVOKE ALL ON FUNCTION kiralis_private.guard_staff_access_change() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER staff_access_guard BEFORE UPDATE ON public.agency_memberships
  FOR EACH ROW EXECUTE FUNCTION kiralis_private.guard_staff_access_change();
 
 CREATE FUNCTION kiralis_private.audit_staff_access_change() RETURNS trigger
- LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+ LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
  IF OLD.role IS DISTINCT FROM NEW.role OR OLD.status IS DISTINCT FROM NEW.status THEN
   INSERT INTO public.audit_logs(agency_id,actor_user_id,action,entity_type,entity_id,metadata)
@@ -44,7 +44,7 @@ BEGIN
    pg_catalog.jsonb_build_object('old_role',OLD.role,'new_role',NEW.role,'old_status',OLD.status,'new_status',NEW.status));
  END IF;
  RETURN NEW;
-END $;
+END $$;
 REVOKE ALL ON FUNCTION kiralis_private.audit_staff_access_change() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER staff_access_audit AFTER UPDATE ON public.agency_memberships
  FOR EACH ROW EXECUTE FUNCTION kiralis_private.audit_staff_access_change();
