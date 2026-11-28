@@ -14,14 +14,14 @@ export interface TeamWorkspaceProps {
  agency:AgencyRecord;role:AgencyRole;
  initialMembers:AgencyTeamMember[];
  initialInvitations:TeamInvitation[];
- schemaReady:boolean;limited:boolean;initialError:string|null;
+ schemaReady:boolean;limited:boolean;initialError:string|null;now:string;
 }
 const PANEL='overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
 const INPUT='min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 const BADGE='rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold capitalize text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300';
 
 export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
- schemaReady,limited,initialError}:TeamWorkspaceProps){
+ schemaReady,limited,initialError,now}:TeamWorkspaceProps){
  const owner=role==='owner';
  const [members,setMembers]=React.useState(initialMembers);
  const [invites,setInvites]=React.useState(initialInvitations);
@@ -36,8 +36,9 @@ export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
  const [revoking,setRevoking]=React.useState('');
  const [error,setError]=React.useState(initialError);
  const [notice,setNotice]=React.useState('');
+ const [currentNow,setCurrentNow]=React.useState(now);
  const singleFlight=React.useRef(false);
- const awaiting=invites.filter(x=>x.status==='pending'&&new Date(x.expires_at).getTime()>Date.now());
+ const awaiting=invites.filter(x=>x.status==='pending'&&new Date(x.expires_at).getTime()>new Date(currentNow).getTime());
  const fmt=(date:string)=> {
    try{return new Intl.DateTimeFormat('en-GB',{
      dateStyle:'medium',timeZone:agency.timezone||'Africa/Tunis',
@@ -58,6 +59,7 @@ export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
      else{
        setMembers(data.members??[]);setInvites(data.invitations??[]);
        setReady(Boolean(data.schemaReady));setLimitedNow(Boolean(data.limited));
+       setCurrentNow(new Date().toISOString());
      }
    }catch{setError('Connection error. Try again.');}
    finally{setRefreshing(false);}
