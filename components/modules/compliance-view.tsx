@@ -26,7 +26,7 @@ const FILTERS: Array<{id:Filter;label:string}>=[
   {id:'not_provided',label:'Missing dates'},
   {id:'valid',label:'Up to date'},
 ];
-const PANEL='overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
+const PANEL='overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
 const STATUS_LABELS:Record<ComplianceStatus,string>={
   expired:'Expired',expiring_soon:'Due soon',not_provided:'Missing dates',valid:'Up to date',
 };
@@ -71,7 +71,7 @@ export function ComplianceView({agency,vehicles,error,schemaReady,today}:{
     return parts.length===3?`${parts[2]}/${parts[1]}/${parts[0]}`:date;
   }
   return (
-    <main className="min-w-0 space-y-5 pb-8">
+    <section aria-label="Vehicle document compliance" className="min-w-0 space-y-4 pb-8">
       <PageHeader title="Compliance" description="Vehicle documents and upcoming renewal dates."
         action={<Link href="/vehicles"
           className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-400">
@@ -92,7 +92,7 @@ export function ComplianceView({agency,vehicles,error,schemaReady,today}:{
             <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{item.label}</p>
             <item.icon className={cn('h-4 w-4 shrink-0',item.tone)}/>
           </div>
-          <p className="font-display text-3xl font-extrabold tabular-nums text-slate-950 dark:text-white">{item.value}</p>
+          <p className="font-display text-3xl font-extrabold tabular-nums text-slate-950 dark:text-white">{error||!schemaReady?'—':item.value}</p>
         </button>)}
       </div>
       <section className={PANEL}>
@@ -121,7 +121,7 @@ export function ComplianceView({agency,vehicles,error,schemaReady,today}:{
         </div>
         {filtered.length===0?<div className="flex flex-col items-center gap-2 px-5 py-12 text-center">
           <ShieldCheck className="h-7 w-7 text-slate-400"/>
-          <p className="text-sm font-semibold text-slate-800 dark:text-white">No vehicles match</p>
+          <p className="text-sm font-semibold text-slate-800 dark:text-white">{error||!schemaReady?'Compliance records unavailable':'No vehicles match'}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {vehicles.length?'Change the filter or search.':'Add a vehicle in Fleet to start tracking its documents.'}
           </p>
@@ -152,6 +152,6 @@ export function ComplianceView({agency,vehicles,error,schemaReady,today}:{
       <p className="text-xs text-slate-500 dark:text-slate-400">
         Based on document dates entered by your staff. Confirm legal requirements with your local authority.
       </p>
-    </main>
+    </section>
   );
 }

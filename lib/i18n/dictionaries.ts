@@ -482,8 +482,8 @@ const EN_DICTIONARY: Dictionary = {
       plannedFeatureSummary: 'Receipts, deposit refunds, payment methods, and overdue balance tracking.',
     },
     maintenance: {
-      navLabel: 'Compliance',
-      title: 'Compliance',
+      navLabel: 'Maintenance',
+      title: 'Maintenance',
       description: 'Vehicle documents and upcoming renewal dates.',
       emptyTitle: 'No vehicles yet',
       emptyDescription: 'Add your fleet to begin tracking document dates.',

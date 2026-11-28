@@ -1,0 +1,11 @@
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {validateMaintenance,jobsFromEvents,dueState,linkedExpenseTotal,type MaintenanceEvent} from './domain';
+const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+const draft={requestId:id,vehicleId:other,kind:'schedule',scheduleId:null,title:'Oil change',dueDate:'2026-12-01',dueKm:10000,observedKm:null,provider:'',notes:'',expenseId:null};
+test('Service schedules require date or mileage and reject spoofed fields',()=>{assert.ok(validateMaintenance(draft));assert.equal(validateMaintenance({...draft,dueDate:null,dueKm:null}),null);assert.equal(validateMaintenance({...draft,dueDate:'2026-02-30'}),null);assert.equal(validateMaintenance({...draft,agency_id:id}),null);assert.equal(validateMaintenance({...draft,kind:'complete',scheduleId:id,dueDate:null,dueKm:null}),null);assert.equal(validateMaintenance({...draft,kind:'cancel',scheduleId:id,dueDate:null,dueKm:null}),null);});
+test('Service due state is date or mileage driven and resolution supersedes due status',()=>{const s={id,kind:'schedule',due_date:'2026-12-01',due_odometer_km:10000} as MaintenanceEvent;const [job]=jobsFromEvents([s]);assert.equal(dueState(job,'2026-11-30',9999),'scheduled');assert.equal(dueState(job,'2026-11-30',10000),'due');assert.equal(dueState(job,'2026-11-30',10001),'overdue');assert.equal(dueState(job,'2026-12-02',0),'overdue');const r={kind:'complete',schedule_id:id} as MaintenanceEvent;assert.equal(dueState(jobsFromEvents([s,r])[0],'2026-12-02',10001),'completed');});
+test('Linked maintenance cost counts an existing expense only once',()=>{const e={kind:'complete',expense_id:id} as MaintenanceEvent;assert.equal(linkedExpenseTotal([e,e],[{id,amount_minor:50000,memo:'Repair',created_at:''}]),50000);});
+test('Migration enforces tenant links, one resolution and one expense linkage',()=>{const sql=fs.readFileSync('supabase/migrations/202611280005_maintenance_events.sql','utf8');assert.match(sql,/FORCE ROW LEVEL SECURITY/);assert.match(sql,/UNIQUE\(agency_id,schedule_id\)/);assert.match(sql,/UNIQUE\(agency_id,expense_id\)/);assert.match(sql,/FOREIGN KEY\(agency_id,schedule_id,vehicle_id\)/);assert.match(sql,/auth.uid\(\) IS NULL/);assert.doesNotMatch(sql,/GRANT (?:UPDATE|DELETE)/i);});
