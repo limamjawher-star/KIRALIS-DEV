@@ -11,7 +11,8 @@ export type ModuleKey =
   | 'maintenance'
   | 'reports'
   | 'assistant'
-  | 'settings';
+  | 'settings'
+  | 'team';
 
 export type NavIconName =
   | 'LayoutDashboard'
@@ -53,6 +54,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
   { key: 'maintenance', href: '/maintenance', group: 'operations', icon: 'Wrench', plannedPhase: 'Active' },
   { key: 'contracts', href: '/contracts', group: 'operations', icon: 'FileText', plannedPhase: 'Active' },
   { key: 'reports', href: '/reports', group: 'finance', icon: 'BarChart3', plannedPhase: 'Active' },
+  { key: 'team', href: '/team', group: 'platform', icon: 'Users', plannedPhase: 'Active' },
   { key: 'settings', href: '/settings', group: 'platform', icon: 'Settings', plannedPhase: 'Active' },
 ] as const;
 
