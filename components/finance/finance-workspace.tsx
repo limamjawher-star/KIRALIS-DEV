@@ -28,7 +28,7 @@ export function FinanceWorkspace({agencyId,entries,bookings,limited,error}:{agen
   if(!draft){setMessage('Enter valid transaction details and a positive amount.');return;}
   pending.current=draft;lock.current=true;setBusy(true);setMessage('');setSuccess('');
   try{
-   const response=await fetch('/api/payments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft),cache:'no-store'});
+   const response=await fetch('/api/payments',{method:'POST',headers:{'Content-Type':'application/json','x-expected-agency-id':agencyId},body:JSON.stringify(draft),cache:'no-store'});
    const result=await response.json().catch(()=>null) as {ok?:boolean;entry?:FinanceEntry;error?:string}|null;
    if(!response.ok||!result?.ok||!result.entry||result.entry.agency_id!==agencyId||!sameEntry(result.entry,draft)){
     setMessage(result?.error??'Save not confirmed. Retry the same request before recording another transaction.');

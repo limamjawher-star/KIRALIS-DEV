@@ -84,7 +84,7 @@ export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
    setInviteLink('');setCopyStatus('');
    try {
      const res=await fetch('/api/team/invitations',{
-       method:'POST',headers:{'Content-Type':'application/json'},
+       method:'POST',headers:{'Content-Type':'application/json','x-expected-agency-id':agency.id},
        body:JSON.stringify({email:checked.email,role:checked.role}),
      });
      const data=await res.json().catch(()=>null) as {
@@ -114,7 +114,7 @@ export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
    singleFlight.current=true;setRevoking(id);setError(null);setNotice('');
    try{
      const res=await fetch('/api/team/invitations/'+encodeURIComponent(id),{
-       method:'DELETE',
+       method:'DELETE',headers:{'x-expected-agency-id':agency.id},
      });
      const data=await res.json().catch(()=>null) as {ok?:boolean;error?:string;agencyId?:string}|null;
      if(!res.ok||!data?.ok||data.agencyId!==agency.id)setError(data?.error??'Could not revoke invitation.');
@@ -125,7 +125,7 @@ export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
  async function changeMember(){
    if(!owner||!confirmation||singleFlight.current)return;
    const {person,change}=confirmation;singleFlight.current=true;setChanging(person.membership_id);setError(null);setNotice('');
-   try{const response=await fetch('/api/team/members/'+encodeURIComponent(person.membership_id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(change)});
+   try{const response=await fetch('/api/team/members/'+encodeURIComponent(person.membership_id),{method:'PATCH',headers:{'Content-Type':'application/json','x-expected-agency-id':agency.id},body:JSON.stringify(change)});
    const data=await response.json().catch(()=>null) as {ok?:boolean;agencyId?:string;membership?:{id:string;agency_id:string;role:InvitedRole;status:'active'|'suspended'};error?:string}|null;
    if(!response.ok||!data?.ok||data.agencyId!==agency.id||data.membership?.id!==person.membership_id||data.membership.agency_id!==agency.id||data.membership.role!==change.role||data.membership.status!==change.status){setError(data?.error||'Access change not confirmed. Refresh before retrying.');setConfirmation(null);return;}
    setMembers(old=>old.map(m=>m.membership_id===person.membership_id?{...m,role:change.role,status:change.status}:m));setNotice('Staff access updated.');setConfirmation(null);await refresh();

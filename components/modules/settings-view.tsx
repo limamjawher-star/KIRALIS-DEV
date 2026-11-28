@@ -64,7 +64,7 @@ export function SettingsView({agency,role}:SettingsViewProps) {
     try {
       const response=await fetch('/api/settings',{
         method:'PATCH',
-        headers:{'Content-Type':'application/json','x-profile-version':version},
+        headers:{'Content-Type':'application/json','x-profile-version':version,'x-expected-agency-id':agency.id},
         body:JSON.stringify(form),
       });
       const result=await response.json().catch(()=>null) as {

@@ -11,6 +11,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
  if(!request.headers.get('origin')||!isTrustedOriginRequest(request))return send({ok:false,error:'Untrusted origin.'},403);
  const ctx=await resolveAuthenticatedAgencyForApi();
  if(!ctx.ok)return send({ok:false,error:ctx.error},ctx.status);
+ if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return send({ok:false,error:'The active agency changed. Reload before saving.'},409);
  if(ctx.activeMembership.role!=='owner')return send({ok:false,error:'Only owners can manage staff access.'},403);
  const {id}=await params;if(!isValidUuid(id))return send({ok:false,error:'Invalid membership.'},400);
  if(Number(request.headers.get('content-length')??0)>1024)return send({ok:false,error:'Request too large.'},413);

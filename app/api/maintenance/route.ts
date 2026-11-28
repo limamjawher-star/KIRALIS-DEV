@@ -8,9 +8,10 @@ import {validateMaintenance,sameMaintenance,COLUMNS,type MaintenanceEvent} from 
 export const dynamic='force-dynamic';
 const send=(body:object,status=200)=>NextResponse.json(body,{status,headers:NO_STORE_CACHE_HEADERS});
 export async function POST(request:NextRequest){
- if(!isTrustedOriginRequest(request))return send({ok:false,error:'Untrusted origin.'},403);
+ if(!request.headers.get('origin')||!isTrustedOriginRequest(request))return send({ok:false,error:'Untrusted origin.'},403);
  const ctx=await resolveAuthenticatedAgencyForApi();
  if(!ctx.ok)return send({ok:false,error:ctx.error},ctx.status);
+ if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return send({ok:false,error:'The active agency changed. Reload before saving.'},409);
  if(!canManageFinance(ctx.activeMembership.role))return send({ok:false,error:'Owner or manager access required.'},403);
  if(Number(request.headers.get('content-length')??0)>4096)return send({ok:false,error:'Request too large.'},413);
  let raw:unknown;try{const body=await request.text();if(body.length>4096)return send({ok:false,error:'Request too large.'},413);raw=JSON.parse(body);}catch{return send({ok:false,error:'Invalid request.'},400);}

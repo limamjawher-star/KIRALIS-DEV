@@ -7,9 +7,10 @@ import { canManageFinance,validateFinanceDraft,sameEntry,ENTRY_COLUMNS,type Fina
 export const dynamic='force-dynamic';
 const respond=(body:object,status=200)=>NextResponse.json(body,{status,headers:NO_STORE_CACHE_HEADERS});
 export async function POST(request:NextRequest){
- if(!isTrustedOriginRequest(request))return respond({ok:false,error:'Untrusted origin.'},403);
+ if(!request.headers.get('origin')||!isTrustedOriginRequest(request))return respond({ok:false,error:'Untrusted origin.'},403);
  const ctx=await resolveAuthenticatedAgencyForApi();
  if(!ctx.ok)return respond({ok:false,error:ctx.error},ctx.status);
+ if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return respond({ok:false,error:'The active agency changed. Reload before saving.'},409);
  if(!canManageFinance(ctx.activeMembership.role))return respond({ok:false,error:'Finance requires owner or manager access.'},403);
  if(ctx.activeAgency.currency_code!=='TND')return respond({ok:false,error:'Only TND agencies are supported.'},400);
  if(Number(request.headers.get('content-length')??0)>4096)return respond({ok:false,error:'Request too large.'},413);

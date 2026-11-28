@@ -31,6 +31,7 @@ export async function POST(request:NextRequest){
   const ctx=await resolveAuthenticatedAgencyForApi();
   if(!ctx.ok)return NextResponse.json({ok:false,error:ctx.error},
     {status:ctx.status,headers:NO_STORE_CACHE_HEADERS});
+ if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return NextResponse.json({ok:false,error:'The active agency changed. Reload before saving.'},{status:409,headers:NO_STORE_CACHE_HEADERS});
   if(ctx.activeMembership.role!=='owner')
     return NextResponse.json({ok:false,error:'Only the Owner may invite staff.'},
       {status:403,headers:NO_STORE_CACHE_HEADERS});

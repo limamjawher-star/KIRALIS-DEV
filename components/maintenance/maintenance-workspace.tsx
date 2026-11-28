@@ -34,7 +34,7 @@ export function MaintenanceWorkspace({agencyId,vehicles,today,events,expenses,er
  const draft=pending.current??validateMaintenance({requestId:crypto.randomUUID(),vehicleId:kind==='schedule'?vehicle:selected?.schedule.vehicle_id,kind,scheduleId:kind==='schedule'?null:schedule,title:kind==='schedule'?title:selected?.schedule.title,dueDate:kind==='schedule'&&date?date:null,dueKm:kind==='schedule'&&dueKm!==''?Number(dueKm):null,observedKm:kind==='complete'&&observed!==''?Number(observed):null,provider,notes,expenseId:kind==='complete'&&expense?expense:null});
  if(!draft){setMessage('Complete the required fields, including a due date or mileage for a schedule.');return;}
  pending.current=draft;lock.current=true;setBusy(true);setMessage('');setSuccess('');
- try{const response=await fetch('/api/maintenance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});const result=await response.json().catch(()=>null) as {ok?:boolean;event?:MaintenanceEvent;error?:string}|null;
+ try{const response=await fetch('/api/maintenance',{method:'POST',headers:{'Content-Type':'application/json','x-expected-agency-id':agencyId},body:JSON.stringify(draft)});const result=await response.json().catch(()=>null) as {ok?:boolean;event?:MaintenanceEvent;error?:string}|null;
  if(!response.ok||!result?.ok||!result.event||result.event.agency_id!==agencyId||!sameMaintenance(result.event,draft)){
  setMessage(result?.error||'Save not confirmed. Retry the same entry.');
  if([400,403,409].includes(response.status)&&result?.ok===false){pending.current=null;setUncertain(false);refresh();}else setUncertain(true);return;}
