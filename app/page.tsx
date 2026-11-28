@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { DashboardView } from '@/components/modules/dashboard-view';
 import { getAgencyDashboardStats, requireActiveAgencyContext } from '@/lib/agency/server';
@@ -17,7 +18,7 @@ export default async function DashboardPage() {
   ]);
   const today = agencyDateForInstant(new Date().toISOString(), activeAgency.timezone || 'Africa/Tunis')
     ?? new Date().toISOString().slice(0, 10);
-  return <DashboardView
+  return <div className="space-y-4">{activeMembership.role==='owner'&&(!stats.vehicleCount||!stats.customerCount||!stats.reservationCount)?<section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/40"><div><p className="font-semibold">Set up your workspace</p><p className="text-xs text-slate-600 dark:text-slate-300">Follow the first-rental checklist at your own pace.</p></div><Link href="/settings/get-started" className="rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white">Get started</Link></section>:null}<DashboardView
     key={activeAgency.id}
     agency={activeAgency}
     role={activeMembership.role}
@@ -27,5 +28,5 @@ export default async function DashboardPage() {
     partial={report.limited}
     initialError={report.error || fleet.error}
     today={today}
-  />;
+  /></div>;
 }

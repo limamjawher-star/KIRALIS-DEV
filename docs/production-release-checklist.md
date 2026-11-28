@@ -32,3 +32,5 @@ See [database and workspace refinement](database-optimization-and-security-revie
 ## Dependency and commercial pilot
 
 See [commercial pilot plan](commercial-pilot-plan.md). Five candidate unused direct dependencies removed; CI source-reference guard passed. Pinned Bun/test runner/actions; first generated frozen install passed, but production audit found two high PostCSS advisories. Targeted PostCSS override staged; exact-head audit, build and committed lockfile still required. No paid service or customer billing enabled.
+
+See [customer operations and recovery](customer-operations-and-recovery.md) for onboarding, support, limited exports, and backup/restore gates.
