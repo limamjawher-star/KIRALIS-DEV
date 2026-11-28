@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
   if (!ctx.ok) return NextResponse.json(
     {ok:false,error:ctx.error},{status:ctx.status,headers:NO_STORE_CACHE_HEADERS}
   );
+  if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return NextResponse.json({ok:false,error:'The active agency changed. Reload before continuing.'},{status:409,headers:NO_STORE_CACHE_HEADERS});
   // Owner, Manager, Agent may record inspections for their active agency.
   // No role, agency, staff signature, date or other privileged fields accepted.
   if (!['owner','manager','agent'].includes(ctx.activeMembership.role))

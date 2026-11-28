@@ -60,7 +60,8 @@ test('Missing schema is handled gracefully without inventing persisted contracts
   assert.match(ui,/role === 'owner' \|\| role === 'manager'/);
   assert.match(ui,/legalNotice/);
   assert.match(page,/requireActiveAgencyContext/);
-  assert.match(page,/listAgencyContractDrafts/);
+  assert.match(page,/loadContractPage/);
+  assert.match(read('lib/contracts/pagination-server.ts'),/contract_workspace_page/);
 });
 
 test('Read-only database verification checks forced RLS and least privilege',()=>{

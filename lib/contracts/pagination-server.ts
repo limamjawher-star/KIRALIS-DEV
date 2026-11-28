@@ -1,0 +1,3 @@
+import {createSupabaseServerClient} from '@/lib/supabase/server';
+import {parseContractPage,type ContractQuery} from './pagination';
+export async function loadContractPage(agencyId:string,q:ContractQuery){try{const db=await createSupabaseServerClient();const r=await db.rpc('contract_workspace_page',{p_agency_id:agencyId,p_contract_page:q.contractPage,p_contract_search:q.contractSearch,p_inspection_page:q.inspectionPage,p_inspection_search:q.inspectionSearch,p_inspection_kind:q.inspectionKind,p_candidate_search:q.candidateSearch});return r.error?null:parseContractPage(r.data,agencyId);}catch{return null;}}

@@ -77,7 +77,7 @@ test('Apply keeps all five secondary controls without mutating the draft', () =>
   assert.equal(DEFAULT_VEHICLE_FILTERS.category, 'all');
 });
 
-test('Vehicles mobile sheet uses draft preview, reset and deliberate Apply', () => {
+test('Vehicles mobile sheet uses draft filters, reset and deliberate server-side Apply', () => {
   const source = fs.readFileSync(
     path.join(process.cwd(), 'components/vehicles/vehicles-workspace.tsx'),
     'utf8'
@@ -89,6 +89,6 @@ test('Vehicles mobile sheet uses draft preview, reset and deliberate Apply', () 
   assert.match(sheet, /mobileDraftFilters\.sortBy/);
   assert.match(sheet, /applyMobileFilters/);
   assert.match(sheet, /resetMobileVehicleFilters/);
-  assert.match(sheet, /mobilePreviewCount/);
+  assert.match(sheet, /Results are calculated when you apply filters/);
   assert.doesNotMatch(sheet, /setFilters\(\(prev\) =>/);
 });

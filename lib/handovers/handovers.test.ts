@@ -113,7 +113,8 @@ test('The inspection UI has no fake customer signature or insecure public file u
   assert.match(view,/staff attestation/i);
   assert.match(view,/photoWarning/);
   assert.doesNotMatch(view,/upload\(|getPublicUrl\(|customerSignature\s*:/);
-  assert.match(page,/listAgencyHandovers/);
+  assert.match(page,/loadContractPage/);
+  assert.match(read('lib/contracts/pagination-server.ts'),/contract_workspace_page/);
   assert.match(sql,/no_public_trigger_rpc/);
 });
 

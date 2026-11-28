@@ -93,7 +93,8 @@ test('Reservation API enforces agency scope, server quotation and RPC confirmati
   assert.match(route, /isTrustedOriginRequest/);
   assert.match(patch, /transition_reservation_status/);
   assert.match(patch, /canTransitionReservation/);
-  assert.match(page, /key=\{activeAgency\.id\}/);
+  assert.match(page, /key=\{activeAgency\.id\+':'\+activeMembership\.role\+':'\+JSON\.stringify\(query\)\}/);
+  assert.match(read('lib/reservations/pagination-server.ts'),/reservation_workspace_page/);
 });
 
 

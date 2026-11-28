@@ -104,5 +104,5 @@ test('Vehicle workspace is keyed by agency so tenant-local UI state is not reuse
     path.join(process.cwd(), 'app/vehicles/page.tsx'),
     'utf8'
   );
-  assert.match(source, /<VehiclesWorkspace\s+key=\{activeAgency\.id\}/);
+  assert.match(source, /<VehiclesWorkspace\s+key=\{activeAgency\.id\+':'\+activeMembership\.role\+':'\+JSON\.stringify\(query\)\}/);
 });

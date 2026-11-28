@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseFleetQuery,fleetHref,parseFleetPage} from './pagination';
+test('fleet query validates filters and encodes literal search',()=>{const q=parseFleetQuery({q:'A&B',status:'invalid',page:'1000001',sort:'rate_desc'});assert.equal(q.status,'all');assert.equal(q.page,1);assert.match(fleetHref(q),/q=A%26B/);assert.equal(parseFleetPage({agencyId:'b'},'a'),null);});

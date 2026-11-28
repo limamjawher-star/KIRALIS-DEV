@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
     { ok: false, error: ctx.error },
     { status: ctx.status, headers: NO_STORE_CACHE_HEADERS }
   );
+  if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return NextResponse.json({ok:false,error:'The active agency changed. Reload before continuing.'},{status:409,headers:NO_STORE_CACHE_HEADERS});
   if (!['owner','manager'].includes(ctx.activeMembership.role)) return NextResponse.json(
     { ok: false, error: 'Owner or Manager role required.' },
     { status: 403, headers: NO_STORE_CACHE_HEADERS }

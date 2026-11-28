@@ -2,22 +2,20 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {contractHref,type ContractPageData,type ContractQuery} from '@/lib/contracts/pagination';
 import {
   ArrowUpRight, CarFront, ClipboardCheck, ClipboardPenLine, FileText,
   Gauge, LockKeyhole, RefreshCw, ShieldCheck,
 } from 'lucide-react';
 import type { AgencyRecord } from '@/lib/agency/types';
-import type { ReservationRow } from '@/lib/supabase/database.types';
-import type { VehicleRecord } from '@/lib/vehicles/types';
 import {
-  eligibleHandover, inspectionInteger, compareInspections, validateHandoverDraft,
+  inspectionInteger, compareInspections, validateHandoverDraft,
   type HandoverInspection, type InspectionKind, type VehicleCondition,
 } from '@/lib/handovers/domain';
 import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { cn } from '@/lib/utils';
-import { fleetPage } from '@/lib/vehicles/validation';
-import { matchesReservationSearch } from '@/lib/reservations/domain';
 
 type Copy = {
   title:string;sub:string;pickup:string;return:string;record:string;records:string;
@@ -56,23 +54,19 @@ const LABEL='mb-1.5 block text-[11px] font-semibold text-slate-700 dark:text-sla
 
 export interface HandoverWorkspaceProps {
   agency:AgencyRecord;
-  reservations:ReservationRow[];
-  vehicles:VehicleRecord[];
-  initialInspections:HandoverInspection[];
-  schemaReady:boolean;
-  limited:boolean;
-  initialError:string|null;
+  data:ContractPageData;
+  query:ContractQuery;
 }
 
 export function HandoverWorkspace({
-  agency,reservations,vehicles,initialInspections,schemaReady,limited,initialError,
+  agency,data,query,
 }:HandoverWorkspaceProps) {
   const {locale}=useAppPreferences();
   const copy=TEXT[locale];
-  const [inspections,setInspections]=React.useState(initialInspections);
-  const [ready,setReady]=React.useState(schemaReady);
-  const [limitedNow,setLimited]=React.useState(limited);
-  const [error,setError]=React.useState<string|null>(initialError);
+  const {inspections,paired,reservations,vehicles,inspectionCount,inspectionPage}=data;
+  const ready=true;
+  const router=useRouter();
+  const [error,setError]=React.useState<string|null>(null);
   const [success,setSuccess]=React.useState('');
   const [kind,setKind]=React.useState<InspectionKind>('pickup');
   const [reservationId,setReservationId]=React.useState('');
@@ -86,37 +80,32 @@ export function HandoverWorkspace({
   const [documents,setDocuments]=React.useState<''|'yes'|'no'>('');
   const [attested,setAttested]=React.useState(false);
   const [saving,setSaving]=React.useState(false);
-  const [refreshing,setRefreshing]=React.useState(false);
+  const [refreshing,startTransition]=React.useTransition();
   const savingRef=React.useRef(false);
-  const refreshRef=React.useRef<AbortController|null>(null);
-  const [historySearch,setHistorySearch]=React.useState('');
-  const [historyKind,setHistoryKind]=React.useState<'all'|InspectionKind>('all');
-  const [historyPage,setHistoryPage]=React.useState(1);
-  React.useEffect(()=>()=>{refreshRef.current?.abort();refreshRef.current=null;},[]);
+  const [historySearch,setHistorySearch]=React.useState(query.inspectionSearch);
+  const [historyKind,setHistoryKind]=React.useState<'all'|InspectionKind>(query.inspectionKind);
+  function navigate(next:ContractQuery){if(!savingRef.current&&!refreshing)startTransition(()=>router.push(contractHref(next)));}
   const vehicleById=React.useMemo(()=>new Map(vehicles.map(v=>[v.id,v])),[vehicles]);
   const bookingById=React.useMemo(()=>new Map(reservations.map(r=>[r.id,r])),[reservations]);
   const inspectionByReservation=React.useMemo(()=>{
     const map=new Map<string,{pickup?:HandoverInspection;return?:HandoverInspection}>();
-    for(const inspection of inspections) {
+    for(const inspection of [...paired,...inspections]) {
       const row=map.get(inspection.reservation_id)??{};
       if(inspection.inspection_kind==='pickup')row.pickup=inspection;
       else row.return=inspection;
       map.set(inspection.reservation_id,row);
     }
     return map;
-  },[inspections]);
-  const candidates=reservations.filter(r=>{
-    const prior=inspectionByReservation.get(r.id);
-    return eligibleHandover(r.status,kind,!!prior?.pickup,!!prior?.return);
-  });
+  },[inspections,paired]);
+  const candidates=reservations.filter(r=>(kind==='pickup'?data.pickupOptions:data.returnOptions).includes(r.id));
   const selected=bookingById.get(reservationId);
   const pickup=inspectionByReservation.get(reservationId)?.pickup;
   const vehicleName=(id:string)=>{
     const v=vehicleById.get(id);
     return v?`${v.brand} ${v.model} · ${v.plate_number}`:'—';
   };
-  const filteredHistory=inspections.filter(item=>{const booking=bookingById.get(item.reservation_id);return (historyKind==='all'||item.inspection_kind===historyKind)&&matchesReservationSearch([booking?.reference_code,booking?vehicleName(booking.vehicle_id):null,item.reservation_id],historySearch);});
-  const visibleHistory=fleetPage(filteredHistory,historyPage);
+  const filteredHistory=inspections;
+  const visibleHistory={rows:inspections,page:inspectionPage,pageCount:Math.max(1,Math.ceil(inspectionCount/25)),first:inspectionCount?(inspectionPage-1)*25+1:0,last:Math.min(inspectionPage*25,inspectionCount)};
   const date=(s:string)=>{
     try {return new Intl.DateTimeFormat(locale==='ar'?'ar-TN':locale==='en'?'en-GB':'fr-FR',{
       dateStyle:'medium',timeStyle:'short',timeZone:agency.timezone||'Africa/Tunis',
@@ -128,26 +117,7 @@ export function HandoverWorkspace({
     setNotes('');setKeys('');setDocuments('');setAttested(false);
   };
 
-  async function refresh(){
-    if(refreshRef.current||savingRef.current)return;
-    const controller=new AbortController();refreshRef.current=controller;
-    setRefreshing(true);setError(null);
-    try{
-      const response=await fetch('/api/handovers',{cache:'no-store',signal:controller.signal});
-      const payload=await response.json().catch(()=>null) as {
-        ok?:boolean;agencyId?:string;inspections?:HandoverInspection[];
-        schemaReady?:boolean;limited?:boolean;error?:string;
-      }|null;
-      if(controller.signal.aborted||refreshRef.current!==controller)return;
-      if(!response.ok||!payload?.ok||payload.agencyId!==agency.id||
-        !Array.isArray(payload.inspections)||payload.inspections.some(row=>row.agency_id!==agency.id))setError(payload?.error||copy.failed);
-      else {
-        setInspections(payload.inspections);setReady(Boolean(payload.schemaReady));
-        setLimited(Boolean(payload.limited));
-      }
-    }catch{if(!controller.signal.aborted)setError(copy.failed);}
-    finally{if(refreshRef.current===controller){refreshRef.current=null;setRefreshing(false);}}
-  }
+  function refresh(){if(!savingRef.current&&!refreshing){setError(null);startTransition(()=>router.refresh());}}
 
   async function submit(event:React.FormEvent){
     event.preventDefault();
@@ -156,10 +126,9 @@ export function HandoverWorkspace({
     if(!checked.ok){setError(checked.error);return;}
     if(kind==='return'&&pickup&&checked.draft.odometerKm<pickup.odometer_km){setError('Return mileage is below pickup mileage.');return;}
     savingRef.current=true;setSaving(true);setError(null);setSuccess('');
-    refreshRef.current?.abort();refreshRef.current=null;setRefreshing(false);
     try{
       const response=await fetch('/api/handovers',{
-        method:'POST',headers:{'Content-Type':'application/json'},
+        method:'POST',headers:{'Content-Type':'application/json','x-expected-agency-id':agency.id},
         body:JSON.stringify(checked.draft),
       });
       const result=await response.json().catch(()=>null) as {
@@ -168,8 +137,7 @@ export function HandoverWorkspace({
       if(!response.ok||!result?.ok||!result.inspection||result.agencyId!==agency.id||result.inspection.agency_id!==agency.id||result.inspection.reservation_id!==reservationId||result.inspection.inspection_kind!==kind)
         setError(result?.error||copy.failed);
       else{
-        setInspections(old=>[result.inspection!,...old.filter(item=>item.id!==result.inspection!.id)]);
-        setHistoryPage(1);setHistorySearch('');setHistoryKind('all');
+        startTransition(()=>router.refresh());
         resetFields();setSuccess(copy.saved);
       }
     }catch{setError(copy.failed);}
@@ -196,7 +164,6 @@ export function HandoverWorkspace({
       {error?<AlertBanner variant="error">{error}</AlertBanner>:null}
       {success?<AlertBanner variant="success">{success}</AlertBanner>:null}
       {!ready&&!error?<AlertBanner variant="warning">{copy.missing}</AlertBanner>:null}
-      {limitedNow?<AlertBanner variant="warning">{copy.limit}</AlertBanner>:null}
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className={PANEL}>
           <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
@@ -311,7 +278,7 @@ export function HandoverWorkspace({
             <h3 className="font-display text-base font-semibold text-slate-950 dark:text-white">{copy.records}</h3>
             <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{copy.immutable}</p>
           </div>
-          <div className="flex flex-wrap gap-2 border-b border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/40"><input type="search" aria-label="Search inspection history" placeholder="Booking or vehicle" value={historySearch} onChange={e=>{setHistorySearch(e.target.value);setHistoryPage(1);}} className={cn(FIELD,'min-w-0 flex-1')} /><select aria-label="Inspection type" value={historyKind} onChange={e=>{setHistoryKind(e.target.value as 'all'|InspectionKind);setHistoryPage(1);}} className="rounded-md border border-slate-300 bg-white px-2 text-xs dark:border-slate-700 dark:bg-slate-900"><option value="all">All inspections</option><option value="pickup">Pickup</option><option value="return">Return</option></select></div>
+          <div className="flex flex-wrap gap-2 border-b border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/40"><input type="search" aria-label="Search inspection history" placeholder="Booking or vehicle" value={historySearch} maxLength={120} onChange={e=>setHistorySearch(e.target.value)} className={cn(FIELD,'min-w-0 flex-1')} /><select aria-label="Inspection type" value={historyKind} onChange={e=>setHistoryKind(e.target.value as 'all'|InspectionKind)} className="rounded-md border border-slate-300 bg-white px-2 text-xs dark:border-slate-700 dark:bg-slate-900"><option value="all">All inspections</option><option value="pickup">Pickup</option><option value="return">Return</option></select><button type="button" disabled={saving||refreshing} onClick={()=>navigate({...query,inspectionPage:1,inspectionSearch:historySearch,inspectionKind:historyKind})} className="rounded-md border px-3 py-2 text-xs">Apply filters</button></div>
           {filteredHistory.length===0?<div className="flex flex-col items-center gap-3 p-10 text-center">
             <ClipboardPenLine className="h-8 w-8 text-slate-400" aria-hidden="true"/>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{error?'Inspection data may be unavailable.':historySearch||historyKind!=='all'?'No matching inspections.':copy.noInspections}</p>
@@ -346,7 +313,7 @@ export function HandoverWorkspace({
               </div>;
             })}
           </div>}
-          {filteredHistory.length>0?<nav aria-label="Inspection pagination" className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 p-3 text-xs dark:border-slate-800"><span>{visibleHistory.first}–{visibleHistory.last} of {filteredHistory.length}</span><div className="flex gap-2"><button type="button" disabled={visibleHistory.page<=1} onClick={()=>setHistoryPage(visibleHistory.page-1)} className="rounded-md border px-3 py-2 disabled:opacity-40">Previous</button><button type="button" disabled={visibleHistory.page>=visibleHistory.pageCount} onClick={()=>setHistoryPage(visibleHistory.page+1)} className="rounded-md border px-3 py-2 disabled:opacity-40">Next</button></div></nav>:null}
+          {filteredHistory.length>0?<nav aria-label="Inspection pagination" className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 p-3 text-xs dark:border-slate-800"><span>{visibleHistory.first}–{visibleHistory.last} of {inspectionCount}</span><div className="flex gap-2"><button type="button" disabled={saving||refreshing||visibleHistory.page<=1} onClick={()=>navigate({...query,inspectionPage:visibleHistory.page-1})} className="rounded-md border px-3 py-2 disabled:opacity-40">Previous</button><button type="button" disabled={saving||refreshing||visibleHistory.page>=visibleHistory.pageCount} onClick={()=>navigate({...query,inspectionPage:visibleHistory.page+1})} className="rounded-md border px-3 py-2 disabled:opacity-40">Next</button></div></nav>:null}
           <div className="flex items-start gap-2 border-t border-slate-100 bg-slate-50 p-4 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-300">
             <FileText className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"/>
             {copy.photoWarning}
