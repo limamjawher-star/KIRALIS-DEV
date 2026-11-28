@@ -760,7 +760,7 @@ export function VehiclesWorkspace({
                 <button
                   type="button"
                   onClick={() => setFilters(DEFAULT_VEHICLE_FILTERS)}
-                  className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline dark:text-blue-400 cursor-pointer"
+                  className="inline-flex items-center gap-1 font-semibold text-indigo-700 hover:underline dark:text-blue-400 cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   <span>{copy.toolbar.reset}</span>

@@ -163,3 +163,12 @@ body {
 .kiralis-record-dialog :where(section[id],div[id]) { scroll-margin-block-start:12px; }
 .kiralis-record-dialog :where(input,select,textarea) { min-width:0; }
 @media(max-width:639px){.kiralis-record-footer > div:last-child { display:flex; flex:1 1 auto; } .kiralis-record-footer > div:last-child > button { flex:1 1 auto; }}
+
+/* Consistent operational register table rhythm, scoped to staff workspace. */
+.kiralis-shell #main-content table { border-collapse:separate; border-spacing:0; }
+.kiralis-shell #main-content :where(table th,table td) { vertical-align:middle; }
+.kiralis-shell #main-content :where(thead th) { background:var(--kiralis-surface-subtle); border-bottom:1px solid var(--kiralis-border); letter-spacing:.015em; }
+.kiralis-shell #main-content :where(tbody tr) { transition:background-color .12s ease; }
+.kiralis-shell #main-content :where(tbody td,tbody th) { border-bottom:1px solid color-mix(in srgb,var(--kiralis-border) 60%,transparent); }
+.kiralis-shell #main-content :where(tbody tr:last-child td,tbody tr:last-child th) { border-bottom:0; }
+.kiralis-shell #main-content :where(table button,table a):focus-visible { outline:2px solid var(--kiralis-accent); outline-offset:2px; }
