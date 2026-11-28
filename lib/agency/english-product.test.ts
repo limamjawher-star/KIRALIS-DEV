@@ -42,9 +42,9 @@ test('Runtime displays English-only copy with no language switching',()=>{
 });
 test('Mobile staff navigation exposes bookings, not unfinished dummy modules',()=>{
   const visible=new Set(NAV_ITEMS.map(x=>x.key));
-  for(const moduleKey of ['dashboard','reservations','vehicles','customers','contracts','calendar','reports','settings'])
+  for(const moduleKey of ['dashboard','reservations','vehicles','customers','contracts','calendar','reports','settings','maintenance'])
     assert.ok(visible.has(moduleKey as typeof NAV_ITEMS[number]['key']),moduleKey);
-  for(const moduleKey of ['assistant','payments','maintenance'])
+  for(const moduleKey of ['assistant','payments'])
     assert.equal(visible.has(moduleKey as typeof NAV_ITEMS[number]['key']),false);
 });
 test('Profile API authenticates, authorizes, validates and scopes updates',()=>{
