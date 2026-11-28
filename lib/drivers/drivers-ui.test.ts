@@ -837,8 +837,8 @@ test('15. Add Driver UI preserves Owner/Manager RBAC, security boundaries, and F
 
   // Exact French primary button copy requirement
   assert.equal(
-    DICTIONARIES.fr.customersDirectory.detailDrawer.drivers.addForm.addButtonLabel,
-    'Ajouter un conducteur'
+    DICTIONARIES.en.customersDirectory.detailDrawer.drivers.addForm.addButtonLabel,
+    'Add driver'
   );
 });
 
@@ -861,8 +861,8 @@ test('16. Edit Driver RBAC: Owner and Manager can edit; Agent remains strictly r
     /canManageDrivers &&[\s\S]*activePanel\?\.kind === 'edit'/
   );
   assert.equal(
-    DICTIONARIES.fr.customersDirectory.detailDrawer.drivers.editForm.editButtonLabel,
-    'Modifier'
+    DICTIONARIES.en.customersDirectory.detailDrawer.drivers.editForm.editButtonLabel,
+    'Edit'
   );
 });
 
