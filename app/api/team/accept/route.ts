@@ -2,7 +2,8 @@ import { NextResponse,type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { NO_STORE_CACHE_HEADERS } from '@/lib/auth/validation';
 import { createSupabaseServerClient,getAuthenticatedUser } from '@/lib/supabase/server';
-import { hashInvitationToken,isTeamSchemaMissing } from '@/lib/team/domain';
+import { isTeamSchemaMissing } from '@/lib/team/domain';
+import { hashInvitationToken } from '@/lib/team/tokens';
 
 export const dynamic='force-dynamic';
 
