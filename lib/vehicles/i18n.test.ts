@@ -32,7 +32,7 @@ import {
 const LOCALES: readonly SupportedLocale[] = ['fr', 'en', 'ar'];
 const ARABIC_CHAR_RE = /[\u0600-\u06FF]/;
 
-test('1. Vehicles i18n dictionary provides complete non-empty FR, EN, and AR coverage for all core enums', () => {
+test('1. Vehicles English dictionary covers all core enums and legacy locale fallbacks', () => {
   for (const locale of LOCALES) {
     const copy = getVehiclesCopy(locale);
 
@@ -88,26 +88,15 @@ test('1. Vehicles i18n dictionary provides complete non-empty FR, EN, and AR cov
     }
   }
 
-  const fr = getVehiclesCopy('fr');
+  // Single-language product: legacy locale callers fall back to English.
   const en = getVehiclesCopy('en');
+  const fr = getVehiclesCopy('fr');
   const ar = getVehiclesCopy('ar');
+  assert.deepEqual(fr, en);
+  assert.deepEqual(ar, en);
+  assert.equal(en.header.title, 'Vehicles');
+  assert.equal(en.header.addVehicle.trim().length > 0, true);
 
-  // Verify EN is genuinely translated from FR
-  assert.notEqual(en.header.title, fr.header.title);
-  assert.notEqual(en.header.addVehicle, fr.header.addVehicle);
-  assert.notEqual(en.kpis.totalLabel, fr.kpis.totalLabel);
-  assert.notEqual(en.simulator.title, fr.simulator.title);
-  assert.notEqual(en.drawer.sectionSpecs, fr.drawer.sectionSpecs);
-
-  // Verify AR uses real Arabic script across key labels
-  assert.match(ar.header.title, ARABIC_CHAR_RE);
-  assert.match(ar.header.addVehicle, ARABIC_CHAR_RE);
-  assert.match(ar.statuses.available, ARABIC_CHAR_RE);
-  assert.match(ar.complianceStatuses.expired, ARABIC_CHAR_RE);
-  assert.match(ar.complianceDocuments.insurance.label, ARABIC_CHAR_RE);
-  assert.match(ar.simulator.title, ARABIC_CHAR_RE);
-  assert.match(ar.drawer.sectionSpecs, ARABIC_CHAR_RE);
-  assert.match(ar.form.createTitle, ARABIC_CHAR_RE);
 });
 
 test('2. Database/user-entered values (custom categories and seasonal labels) are preserved verbatim across locales', () => {
@@ -141,28 +130,25 @@ test('2. Database/user-entered values (custom categories and seasonal labels) ar
   }
 });
 
-test('3. Compliance date/relative-day formatters and 3-decimal TND helpers work accurately across FR, EN, and AR', () => {
+test('3. Compliance date and exact TND helpers display English across old locale inputs', () => {
   assert.equal(formatIsoDateLocalized('2026-12-05', 'fr'), '05/12/2026');
   assert.equal(formatIsoDateLocalized('2026-12-05', 'en'), '05/12/2026');
   assert.equal(formatIsoDateLocalized('2026-12-05', 'ar'), '05/12/2026');
 
-  assert.equal(formatIsoDateLocalized(null, 'fr'), 'Non renseignée');
+  assert.equal(formatIsoDateLocalized(null, 'fr'), 'Not provided');
   assert.equal(formatIsoDateLocalized(null, 'en'), 'Not provided');
-  assert.match(formatIsoDateLocalized(null, 'ar'), ARABIC_CHAR_RE);
+  assert.equal(formatIsoDateLocalized(null, 'ar'), 'Not provided');
 
-  assert.equal(formatComplianceRelativeDaysLocalized(0, 'fr'), 'Expire aujourd’hui');
+  assert.equal(formatComplianceRelativeDaysLocalized(0, 'fr'), 'Expires today');
   assert.equal(formatComplianceRelativeDaysLocalized(0, 'en'), 'Expires today');
-  assert.equal(formatComplianceRelativeDaysLocalized(0, 'ar'), 'تنتهي اليوم');
+  assert.equal(formatComplianceRelativeDaysLocalized(0, 'ar'), 'Expires today');
 
   assert.equal(
     formatComplianceRelativeDaysLocalized(-3, 'en'),
     'Expired 3 days ago'
   );
   assert.equal(formatComplianceRelativeDaysLocalized(12, 'en'), 'In 12 days');
-  assert.match(
-    formatComplianceRelativeDaysLocalized(-2, 'ar'),
-    ARABIC_CHAR_RE
-  );
+  assert.equal(formatComplianceRelativeDaysLocalized(-2, 'ar'), 'Expired 2 days ago');
 
   // Exact 3-decimal TND precision preserved
   assert.equal(
