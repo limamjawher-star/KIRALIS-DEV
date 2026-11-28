@@ -155,24 +155,24 @@ function VehicleDetailDrawerContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="vehicle-detail-title"
-        className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-slate-200/90 bg-white shadow-2xl md:h-full md:max-h-none md:max-w-xl md:rounded-none md:border-t-0 md:border-s dark:border-slate-800 dark:bg-slate-900"
+        className="kiralis-record-dialog flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200/90 bg-white shadow-2xl md:h-full md:max-h-none md:max-w-[600px] md:rounded-none md:border-t-0 md:border-s dark:border-slate-800 dark:bg-slate-900"
       >
         {/* Mobile bottom-sheet grabber */}
         <div
-          className="flex justify-center bg-[#0B1220] pt-2.5 pb-1 md:hidden"
+          className="flex justify-center bg-white dark:bg-slate-900 pt-2.5 pb-1 md:hidden"
           aria-hidden="true"
         >
-          <span className="h-1 w-10 rounded-full bg-slate-600" />
+          <span className="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" />
         </div>
 
         {/* Executive obsidian dossier header */}
-        <div className="border-b border-slate-800 bg-[#0B1220] px-5 py-4 text-white sm:px-6">
+        <div className="kiralis-record-header border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-5 text-slate-950 dark:text-white sm:px-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   dir="ltr"
-                  className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-white"
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 >
                   {vehicle.plate_number}
                 </span>
@@ -180,13 +180,13 @@ function VehicleDetailDrawerContent({
               </div>
               <h2
                 id="vehicle-detail-title"
-                className="font-display text-lg font-bold tracking-tight text-white"
+                className="font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white"
               >
                 {vehicle.brand} {vehicle.model}
                 {vehicle.model_year ? (
                   <span
                     dir="ltr"
-                    className="ms-1.5 inline-block font-mono text-sm font-normal text-slate-400 tabular-nums"
+                    className="ms-1.5 inline-block font-mono text-sm font-normal text-slate-500 dark:text-slate-400 tabular-nums"
                   >
                     {vehicle.model_year}
                   </span>
@@ -199,14 +199,14 @@ function VehicleDetailDrawerContent({
               onClick={onClose}
               disabled={mutating}
               aria-label={copy.drawer.closeAria}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           {/* Compact quick-specs summary strip for immediate operational context */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-slate-800/90 pt-2.5 text-xs text-slate-300">
+          <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-slate-200 dark:border-slate-800 pt-2.5 text-xs text-slate-600 dark:text-slate-300">
             <span>
               {getLocalizedVehicleCategoryLabel(vehicle.category, locale)}
             </span>
@@ -227,13 +227,13 @@ function VehicleDetailDrawerContent({
             <span aria-hidden="true" className="text-slate-600">
               ·
             </span>
-            <span dir="ltr" className="font-mono text-slate-200 tabular-nums">
+            <span dir="ltr" className="font-mono text-slate-700 dark:text-slate-200 tabular-nums">
               {formattedKm} km
             </span>
           </div>
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="kiralis-record-body flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-6">
           {actionError ? (
             <AlertBanner variant="error" compact>
               {actionError}
@@ -278,7 +278,7 @@ function VehicleDetailDrawerContent({
             className="space-y-3 border-t border-slate-200/80 pt-5 dark:border-slate-800/80"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+              <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{copy.drawer.sectionCompliance}</span>
               </h3>
@@ -330,7 +330,7 @@ function VehicleDetailDrawerContent({
             aria-label={copy.drawer.sectionSpecs}
             className="space-y-3 border-t border-slate-200/80 pt-5 dark:border-slate-800/80"
           >
-            <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+            <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
               <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.drawer.sectionSpecs}</span>
             </h3>
@@ -387,11 +387,11 @@ function VehicleDetailDrawerContent({
             aria-label={copy.drawer.sectionNotes}
             className="space-y-2 border-t border-slate-200/80 pt-5 dark:border-slate-800/80"
           >
-            <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+            <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.drawer.sectionNotes}</span>
             </h3>
-            <p className="whitespace-pre-wrap rounded-xl border border-slate-200/80 bg-[#F4F6FA] px-4 py-3 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300">
+            <p className="whitespace-pre-wrap break-words rounded-xl border border-slate-200/80 bg-[#F4F6FA] px-4 py-3 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300">
               {vehicle.notes ?? copy.drawer.emptyNotes}
             </p>
           </section>
@@ -401,7 +401,7 @@ function VehicleDetailDrawerContent({
             aria-label={copy.drawer.sectionAudit}
             className="space-y-2 border-t border-slate-200/80 pt-5 dark:border-slate-800/80"
           >
-            <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+            <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.drawer.sectionAudit}</span>
             </h3>
@@ -509,7 +509,7 @@ function VehicleDetailDrawerContent({
         </div>
 
         {/* Sticky safe-area footer actions */}
-        <div className="pb-safe flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-[#F4F6FA] px-5 py-3.5 sm:px-6 dark:border-slate-800 dark:bg-slate-950/80">
+        <div className="kiralis-record-footer pb-safe flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:px-6 dark:border-slate-800 dark:bg-slate-950/80">
           {canManage ? (
             <>
               <Button

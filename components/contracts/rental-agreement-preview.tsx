@@ -51,9 +51,9 @@ export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) 
   const recipient=customer.customer_type==='corporate'
     ? customer.company_name||customer.full_name : customer.full_name;
   const row=(label:string,value:React.ReactNode,technical=false)=>(
-    <div key={label} className="flex flex-wrap items-baseline justify-between gap-3 border-b border-slate-100 py-2.5 text-sm last:border-b-0">
+    <div key={label} className="kiralis-document-row grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-3 border-b border-slate-100 py-2.5 text-sm last:border-b-0">
       <span className="text-slate-500">{label}</span>
-      <span dir={technical?'ltr':undefined} className="max-w-[65%] break-words text-end font-semibold text-slate-900">{value||'—'}</span>
+      <span dir={technical?'ltr':undefined} className="min-w-0 break-words [overflow-wrap:anywhere] text-end font-semibold text-slate-900">{value||'—'}</span>
     </div>
   );
   return (
@@ -65,7 +65,11 @@ export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) 
         body:has(.kiralis-print-area) .kiralis-shell,
         body:has(.kiralis-print-area) .kiralis-shell-content,
         body:has(.kiralis-print-area) #main-content {display:block!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:white!important}
-        .kiralis-print-area header,.kiralis-print-area section,.kiralis-print-area footer {break-inside:avoid}
+        .kiralis-print-area header,.kiralis-print-area section,.kiralis-print-area footer,.kiralis-document-row {break-inside:avoid}
+        .kiralis-print-area .kiralis-document-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5mm!important}
+        .kiralis-print-area h1 {font-size:22pt!important}
+        .kiralis-print-area .kiralis-document-row {font-size:9pt!important;padding-block:2mm!important}
+        .kiralis-print-area .kiralis-document-grid section {break-inside:avoid}
         .kiralis-print-area {overflow:visible!important}
         .kiralis-print-area {border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;max-width:none!important}
         body {background:white!important;color:#111827!important}
@@ -81,8 +85,8 @@ export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) 
           <Printer className="h-4 w-4"/>{c.print}
         </button>
       </div>
-      <article className="kiralis-print-area overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-slate-950 shadow-[0_12px_40px_-22px_rgba(10,16,32,.4)] sm:p-10">
-        <header className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-slate-900 pb-6">
+      <article className="kiralis-print-area overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 text-slate-950 shadow-[0_12px_40px_-22px_rgba(10,16,32,.4)] sm:p-9">
+        <header className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-indigo-700 pb-5">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[.18em] text-indigo-700">KIRALIS</p>
             <p className="mt-1 text-[11px] text-slate-500">{c.overline}</p>
@@ -98,8 +102,8 @@ export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) 
         <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-xs leading-relaxed text-amber-900">
           {c.disclaimer}
         </div>
-        <div className="mt-7 grid gap-x-9 gap-y-7 sm:grid-cols-2">
-          <section>
+        <div className="kiralis-document-grid mt-7 grid gap-x-7 gap-y-5 sm:grid-cols-2">
+          <section className="min-w-0">
             <h2 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-slate-900">
               <FileText className="h-4 w-4 text-indigo-700"/>{c.agency}
             </h2>
@@ -108,21 +112,21 @@ export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) 
             {row('Phone',agency.phone,true)}
             {row('Address', [agency.address,agency.city,agency.country_code].filter(Boolean).join(', '))}
           </section>
-          <section>
+          <section className="min-w-0">
             <h2 className="mb-3 text-sm font-extrabold text-slate-900">{c.renter}</h2>
             {row(c.renter,recipient)}
             {row(c.customerPhone,customer.phone,true)}
             {row('Email',customer.email,true)}
             {row('Country',customer.country_code,true)}
           </section>
-          <section>
+          <section className="min-w-0">
             <h2 className="mb-3 text-sm font-extrabold text-slate-900">{c.vehicle}</h2>
             {row(c.model,`${vehicle.brand} ${vehicle.model}`)}
             {row(c.plate,vehicle.plate_number,true)}
             {row(c.odometer,`${vehicle.odometer_km} km`,true)}
             {row(c.insurance,vehicle.insurance_expires_on,true)}
           </section>
-          <section>
+          <section className="min-w-0">
             <h2 className="mb-3 text-sm font-extrabold text-slate-900">{c.rentalDetails}</h2>
             {row(c.pickup,date(booking.pickup_at))}
             {row(c.return,date(booking.return_at))}

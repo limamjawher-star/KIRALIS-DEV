@@ -220,27 +220,27 @@ export function VehicleFormModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200/90 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="kiralis-record-dialog flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200/90 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl dark:border-slate-800 dark:bg-slate-900"
           >
             {/* Mobile bottom-sheet grabber */}
             <div
-              className="flex justify-center bg-[#0B1220] pt-2.5 pb-1 sm:hidden"
+              className="flex justify-center bg-white dark:bg-slate-900 pt-2.5 pb-1 sm:hidden"
               aria-hidden="true"
             >
-              <span className="h-1 w-10 rounded-full bg-slate-600" />
+              <span className="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" />
             </div>
 
-            <div className="flex items-start justify-between gap-4 border-b border-slate-800 bg-[#0B1220] px-5 py-4 text-white sm:px-6">
+            <div className="kiralis-record-header flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-5 text-slate-950 dark:text-white sm:px-6">
               <div className="min-w-0">
                 <h2
                   id={titleId}
-                  className="font-display text-lg font-bold tracking-tight text-white"
+                  className="font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white"
                 >
                   {mode === 'edit'
                     ? copy.form.editTitle
                     : copy.form.createTitle}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                   {mode === 'edit' && vehicle ? (
                     <>
                       {vehicle.brand} {vehicle.model} ·{' '}
@@ -258,7 +258,7 @@ export function VehicleFormModal({
                 onClick={onClose}
                 disabled={submitting}
                 aria-label={copy.form.closeAria}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -267,9 +267,9 @@ export function VehicleFormModal({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="flex flex-1 flex-col overflow-hidden"
+              className="kiralis-record-form flex min-h-0 flex-1 flex-col overflow-hidden"
             >
-              <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-6">
+              <div className="kiralis-record-body flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-6">
                 {formError ? (
                   <AlertBanner variant="error" compact>
                     {formError}
@@ -278,7 +278,7 @@ export function VehicleFormModal({
 
                 {/* Section 1: Identification */}
                 <fieldset className="space-y-4">
-                  <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                  <legend className="font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                     {copy.form.sectionIdentification}
                   </legend>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -450,8 +450,8 @@ export function VehicleFormModal({
                 </fieldset>
 
                 {/* Section 2: Specifications */}
-                <fieldset className="space-y-4 border-t border-slate-200/80 pt-5 dark:border-slate-800/80">
-                  <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                <fieldset className="space-y-4 border-t border-slate-200/80 pt-4 dark:border-slate-800/80">
+                  <legend className="font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                     {copy.form.sectionSpecs}
                   </legend>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -610,9 +610,9 @@ export function VehicleFormModal({
                 </fieldset>
 
                 {/* Section 3: Pricing */}
-                <fieldset className="space-y-4 border-t border-slate-200/80 pt-5 dark:border-slate-800/80">
+                <fieldset className="space-y-4 border-t border-slate-200/80 pt-4 dark:border-slate-800/80">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                    <legend className="font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                       {copy.form.sectionPricing(currencyCode)}
                     </legend>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -793,9 +793,9 @@ export function VehicleFormModal({
                 </fieldset>
 
                 {/* Section 4: Compliance expiry dates */}
-                <fieldset className="space-y-4 border-t border-slate-200/80 pt-5 dark:border-slate-800/80">
+                <fieldset className="space-y-4 border-t border-slate-200/80 pt-4 dark:border-slate-800/80">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                    <legend className="font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                       {copy.form.sectionCompliance}
                     </legend>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -933,7 +933,7 @@ export function VehicleFormModal({
                 </div>
               </div>
 
-              <div className="pb-safe flex items-center justify-end gap-3 border-t border-slate-200 bg-[#F4F6FA] px-5 py-3.5 sm:px-6 dark:border-slate-800 dark:bg-slate-950/80">
+              <div className="kiralis-record-footer pb-safe flex items-center justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:px-6 dark:border-slate-800 dark:bg-slate-950/80">
                 <Button
                   type="button"
                   variant="secondary"

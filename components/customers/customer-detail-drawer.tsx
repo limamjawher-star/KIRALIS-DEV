@@ -308,31 +308,31 @@ export function CustomerDetailDrawer({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-slate-200/90 bg-white shadow-2xl md:h-full md:max-h-none md:max-w-[540px] md:rounded-none md:border-s md:border-t-0 dark:border-slate-800 dark:bg-slate-900"
+            className="kiralis-record-dialog flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200/90 bg-white shadow-2xl md:h-full md:max-h-none md:max-w-[600px] md:rounded-none md:border-s md:border-t-0 dark:border-slate-800 dark:bg-slate-900"
           >
             {/* Mobile bottom-sheet grabber affordance */}
             <div
-              className="flex justify-center bg-[#0B1220] pt-2.5 pb-1 md:hidden"
+              className="flex justify-center bg-white dark:bg-slate-900 pt-2.5 pb-1 md:hidden"
               aria-hidden="true"
             >
-              <span className="h-1 w-10 rounded-full bg-slate-600" />
+              <span className="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" />
             </div>
 
             {/* Executive Obsidian Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-slate-800 bg-[#0B1220] px-5 py-4 text-white sm:px-6 sm:py-5">
+            <div className="kiralis-record-header flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-5 text-slate-950 dark:text-white sm:px-6 sm:py-5">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-slate-400">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   {drawerCopy.kicker}
                 </p>
                 {isEditing && customer ? (
                   <div className="mt-1">
                     <h2
                       id={titleId}
-                      className="truncate font-display text-lg font-bold tracking-tight text-white"
+                      className="break-words font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white"
                     >
                       {drawerCopy.editTitle}
                     </h2>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                       {drawerCopy.editSubtitle}
                     </p>
                   </div>
@@ -348,7 +348,7 @@ export function CustomerDetailDrawer({
                       <div className="flex flex-wrap items-center gap-2">
                         <h2
                           id={titleId}
-                          className="truncate font-display text-lg font-bold tracking-tight text-white"
+                          className="break-words font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white"
                         >
                           {customer.full_name}
                         </h2>
@@ -358,7 +358,7 @@ export function CustomerDetailDrawer({
                         />
                       </div>
                       {customer.company_name ? (
-                        <p className="truncate text-xs font-medium text-slate-400">
+                        <p className="truncate text-xs font-medium text-slate-600 dark:text-slate-400">
                           {customer.company_name}
                         </p>
                       ) : null}
@@ -367,7 +367,7 @@ export function CustomerDetailDrawer({
                 ) : effectiveStatus === 'error' ? (
                   <h2
                     id={titleId}
-                    className="mt-1 font-display text-base font-semibold tracking-tight text-white"
+                    className="mt-1 font-display text-lg font-semibold tracking-tight text-slate-950 dark:text-white"
                   >
                     {drawerCopy.errorTitle}
                   </h2>
@@ -376,10 +376,10 @@ export function CustomerDetailDrawer({
                     <h2 id={titleId} className="sr-only">
                       {drawerCopy.loadingTitle}
                     </h2>
-                    <Skeleton rounded="lg" className="h-10 w-10 shrink-0 bg-slate-800" />
+                    <Skeleton rounded="lg" className="h-10 w-10 shrink-0 bg-slate-200 dark:bg-slate-800" />
                     <div className="space-y-1.5">
-                      <Skeleton className="h-5 w-44 bg-slate-800" />
-                      <Skeleton className="h-3.5 w-28 bg-slate-800" />
+                      <Skeleton className="h-5 w-44 bg-slate-200 dark:bg-slate-800" />
+                      <Skeleton className="h-3.5 w-28 bg-slate-200 dark:bg-slate-800" />
                     </div>
                   </div>
                 )}
@@ -391,7 +391,7 @@ export function CustomerDetailDrawer({
                 onClick={handleClose}
                 disabled={isSavingEdit}
                 aria-label={drawerCopy.closeAriaLabel}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -409,7 +409,7 @@ export function CustomerDetailDrawer({
             ) : (
               <>
                 {/* Scrollable Body */}
-                <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+                <div className="kiralis-record-body min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
                   {showUpdateSuccessBanner ? (
                     <AlertBanner
                       variant="success"
@@ -470,7 +470,7 @@ export function CustomerDetailDrawer({
                     <div className="divide-y divide-slate-200/80 dark:divide-slate-800/80">
                       {/* Identity */}
                       <section className="pb-5">
-                        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                        <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                           <User className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{drawerCopy.sectionIdentity}</span>
                         </h3>
@@ -517,7 +517,7 @@ export function CustomerDetailDrawer({
 
                       {/* Contact */}
                       <section className="py-5">
-                        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                        <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                           <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{drawerCopy.sectionContact}</span>
                         </h3>
@@ -562,7 +562,7 @@ export function CustomerDetailDrawer({
 
                       {/* Address & Country */}
                       <section className="py-5">
-                        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                        <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                           <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{drawerCopy.sectionAddress}</span>
                         </h3>
@@ -610,7 +610,7 @@ export function CustomerDetailDrawer({
 
                       {/* Internal Notes */}
                       <section className="py-5">
-                        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                        <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                           <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{drawerCopy.sectionNotes}</span>
                         </h3>
@@ -636,7 +636,7 @@ export function CustomerDetailDrawer({
 
                       {/* Timestamps */}
                       <section className="pt-5">
-                        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+                        <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{drawerCopy.sectionTimestamps}</span>
                         </h3>
@@ -673,7 +673,7 @@ export function CustomerDetailDrawer({
                 </div>
 
                 {/* Sticky Read-Only Footer */}
-                <div className="pb-safe flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 bg-[#F4F6FA] px-5 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-950/80">
+                <div className="kiralis-record-footer pb-safe flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 bg-white px-5 py-4 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-950/80">
                   <Button variant="secondary" onClick={handleClose}>
                     {drawerCopy.closeLabel}
                   </Button>

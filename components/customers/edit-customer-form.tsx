@@ -167,9 +167,9 @@ export function EditCustomerForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex flex-1 flex-col overflow-hidden"
+      className="kiralis-record-form flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-6">
+      <div className="kiralis-record-body flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-6">
         {formError ? (
           <AlertBanner variant="error" compact>
             {formError}
@@ -178,7 +178,7 @@ export function EditCustomerForm({
 
         {/* Identity */}
         <fieldset className="space-y-4">
-          <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400 dark:text-slate-500">
+          <legend className="font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             {modalCopy.sectionIdentity}
           </legend>
 
@@ -272,8 +272,8 @@ export function EditCustomerForm({
         </fieldset>
 
         {/* Contact */}
-        <fieldset className="space-y-4 border-t border-slate-200/80 pt-5 dark:border-slate-800/80">
-          <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400 dark:text-slate-500">
+        <fieldset className="space-y-4 border-t border-slate-200/80 pt-4 dark:border-slate-800/80">
+          <legend className="font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             {modalCopy.sectionContact}
           </legend>
 
@@ -339,8 +339,8 @@ export function EditCustomerForm({
         </fieldset>
 
         {/* Address & Country */}
-        <fieldset className="space-y-4 border-t border-slate-200/80 pt-5 dark:border-slate-800/80">
-          <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400 dark:text-slate-500">
+        <fieldset className="space-y-4 border-t border-slate-200/80 pt-4 dark:border-slate-800/80">
+          <legend className="font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             {modalCopy.sectionAddress}
           </legend>
 
@@ -431,8 +431,8 @@ export function EditCustomerForm({
         </fieldset>
 
         {/* Internal Notes */}
-        <fieldset className="space-y-4 border-t border-slate-200/80 pt-5 dark:border-slate-800/80">
-          <legend className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400 dark:text-slate-500">
+        <fieldset className="space-y-4 border-t border-slate-200/80 pt-4 dark:border-slate-800/80">
+          <legend className="font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             {modalCopy.sectionNotes}
           </legend>
 
@@ -463,7 +463,7 @@ export function EditCustomerForm({
       </div>
 
       {/* Sticky Form Footer */}
-      <div className="pb-safe flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200/90 bg-slate-50/80 px-5 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-950/70">
+      <div className="kiralis-record-footer pb-safe flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200/90 bg-white px-5 py-4 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-950/70">
         <Button
           type="button"
           variant="secondary"

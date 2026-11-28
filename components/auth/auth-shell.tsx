@@ -83,7 +83,7 @@ export function AuthShell({
           </section>
         </div>
         <footer className="px-5 pb-6 text-center text-[11px] text-slate-500 dark:text-slate-400">
-          KIRALIS · Agency operations <span aria-hidden="true">·</span> <Link href="/pricing" className="font-medium text-indigo-700 hover:underline dark:text-indigo-300">Pricing</Link>
+          <Link href="/welcome" className="font-medium text-indigo-700 hover:underline dark:text-indigo-300">About KIRALIS</Link> <span aria-hidden="true">·</span> <Link href="/pricing" className="font-medium text-indigo-700 hover:underline dark:text-indigo-300">Pricing</Link>
         </footer>
       </div>
     </main>

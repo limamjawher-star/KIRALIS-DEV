@@ -21,10 +21,10 @@ export function FormField({
   className,
 }: FormFieldProps) {
   return (
-    <div className={cn('space-y-1.5', className)}>
+    <div className={cn('min-w-0 space-y-2', className)}>
       <label
         htmlFor={id}
-        className="block text-[13px] font-semibold text-slate-800 dark:text-slate-200"
+        className="block break-words text-[13px] font-semibold text-slate-800 dark:text-slate-200"
       >
         {label}
         {required ? (
@@ -55,10 +55,10 @@ export function FormField({
 }
 
 export const INPUT_BASE_CLASSES =
-  'h-11 sm:h-10 w-full rounded-xl border bg-white px-3.5 text-sm text-slate-950 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus:ring-3 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:shadow-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-900 dark:disabled:text-slate-400';
+  'h-11 min-w-0 w-full rounded-lg border bg-white px-3.5 text-sm text-slate-950 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus:ring-3 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:shadow-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-900 dark:disabled:text-slate-400';
 
 export const TEXTAREA_BASE_CLASSES =
-  'w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-950 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus:ring-3 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:shadow-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-900 dark:disabled:text-slate-400';
+  'min-w-0 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-950 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus:ring-3 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:shadow-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-900 dark:disabled:text-slate-400';
 
 export function getInputStateClasses(hasError: boolean): string {
   return hasError

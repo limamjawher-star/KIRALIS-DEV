@@ -31,8 +31,8 @@ export const MIN_PASSWORD_LENGTH = 8;
  */
 export function isPublicAuthPath(pathname: string): boolean {
   const normalized = pathname.trim() || '/';
-  // Public pricing contains no tenant data. All settings routes stay protected.
-  if (normalized === '/pricing' || normalized === '/pricing/') return true;
+  // Exact public commercial routes contain no tenant data.
+  if (['/pricing','/pricing/','/welcome','/welcome/'].includes(normalized)) return true;
 
   if (
     PUBLIC_AUTH_ROUTES.some(

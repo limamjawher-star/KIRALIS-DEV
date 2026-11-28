@@ -106,3 +106,18 @@ body {
     font-size: 16px;
   }
 }
+
+/* Shared record editor and detail surfaces. Scoped to operational dialogs. */
+.kiralis-record-dialog { min-width: 0; }
+.kiralis-record-header { flex-shrink: 0; }
+.kiralis-record-body { min-height: 0; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.kiralis-record-form { min-height: 0; min-width: 0; }
+.kiralis-record-form fieldset { min-width: 0; }
+.kiralis-record-form legend { max-width: 100%; overflow-wrap: anywhere; }
+.kiralis-record-footer { flex-shrink: 0; padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+.kiralis-print-area { color-scheme: light; }
+@media (max-width: 639px) {
+  .kiralis-record-footer { gap: .5rem; padding-inline: 1rem; }
+  .kiralis-record-footer > button { flex: 1 1 auto; }
+  .kiralis-record-body { scrollbar-gutter: auto; }
+}
