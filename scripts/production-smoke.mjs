@@ -48,7 +48,7 @@ const pages=[
 ];
 function sample(values,q){const sorted=[...values].sort((a,b)=>a-b);return Math.round(sorted[Math.ceil(sorted.length*q)-1]);}
 async function evaluate(expression){const result=await runCommand('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(result.exceptionDetails)throw Error('Browser evaluation failed');return result.result.value;}
-async function pageReady(path){await until(()=>evaluate('document.readyState==="complete" && location.pathname==='+JSON.stringify(path)+' && !!document.querySelector("h1")'),path);await evaluate('document.fonts.ready.then(()=>true)');}
+async function pageReady(path){await until(()=>evaluate('document.readyState==="complete" && location.pathname==='+JSON.stringify(path)+' && !!document.querySelector("h1") && !document.body.innerText.includes("Loading workspace…")'),path);await evaluate('document.fonts.ready.then(()=>true)');}
 async function navigate(path){const result=await runCommand('Page.navigate',{url:origin+path});assert.ok(!result.errorText,result.errorText);await pageReady(new URL(path,origin).pathname);}
 async function clickLink(href,destination){await evaluate('document.querySelector('+JSON.stringify('a[href="'+href+'"]')+').click()');await pageReady(destination);browserChecks++;}
 try{
