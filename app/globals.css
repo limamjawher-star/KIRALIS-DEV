@@ -157,3 +157,5 @@ body {
 
 /* Narrow-screen command access: retain all controls, shorten the breadcrumb. */
 @media (max-width:379px) { .kiralis-shell-content > header nav[aria-label=Breadcrumb] { max-width:84px; } }
+
+@media (min-width:400px) and (max-width:639px) { .kiralis-shell-content > header nav[aria-label=Breadcrumb] { max-width:110px; } }

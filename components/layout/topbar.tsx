@@ -164,7 +164,7 @@ export function Topbar({
 
         <nav
           aria-label="Breadcrumb"
-          className="flex min-w-0 items-center gap-2 text-sm"
+          className="hidden min-w-0 items-center gap-2 text-sm min-[400px]:flex"
         >
           <span className="hidden text-xs font-medium text-slate-500 whitespace-nowrap md:inline dark:text-slate-400">
             {groupLabel}

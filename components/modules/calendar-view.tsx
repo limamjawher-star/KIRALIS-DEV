@@ -140,7 +140,7 @@ export function CalendarView({
       {pending?<p role="status" className="text-xs text-slate-500">Loading calendar…</p>:null}
       {initialError ? <AlertBanner variant="error">{initialError}</AlertBanner> : null}
       {limited ? <AlertBanner variant="warning">This calendar window exceeds 2,000 matching bookings. Narrow by vehicle; missing activities do not prove availability.</AlertBanner> : null}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border kiralis-surface p-4">
         <label className="flex min-w-0 items-center gap-2 text-xs font-medium">Vehicle <select aria-label="Filter calendar by vehicle" value={vehicleFilter} disabled={pending} onChange={e => navigate(coords,e.target.value)} className="min-h-11 min-w-0 max-w-[210px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="all">All vehicles</option>{vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}</select></label>
         <label className="flex items-center gap-2 text-xs font-medium"><input type="checkbox" checked={includeTentative} onChange={e => setIncludeTentative(e.target.checked)} className="h-4 w-4 accent-indigo-600" /> Include tentative bookings</label>
       </div>
@@ -191,7 +191,7 @@ export function CalendarView({
                     aria-current={cell.isToday ? "date" : undefined}
                     aria-label={`${cell.isoDate}: ${copy.eventCount(events.length)}`}
                     className={cn(
-                      'flex min-h-16 min-w-0 flex-col items-center justify-between rounded-lg border px-0.5 py-2 sm:items-start text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[88px] sm:p-2',
+                      'flex min-h-16 min-w-0 flex-col items-center justify-between rounded-lg border px-0.5 py-2 sm:items-start text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 sm:min-h-[88px] sm:p-2',
                       isSelected
                         ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600/20 dark:border-indigo-500 dark:bg-indigo-950/40'
                         : 'border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800',

@@ -2,9 +2,9 @@ name: KIRALIS Quality Checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, performance/operational-scalability]
   push:
-    branches: [main]
+    branches: [main, design/kiralis-studio-rebrand]
 
 concurrency:
   group: kiralis-quality-${{ github.workflow }}-${{ github.ref }}

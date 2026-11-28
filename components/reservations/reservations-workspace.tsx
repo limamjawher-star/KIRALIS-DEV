@@ -44,7 +44,7 @@ const EMPTY_FORM: FormState = {
   pickupLocation: '', returnLocation: '', notes: '',
 };
 
-const fieldClass = 'min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-blue-400';
+const fieldClass = 'min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 outline-none transition-colors focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-indigo-400';
 const labelClass = 'mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300';
 
 export function ReservationsWorkspace({
@@ -373,7 +373,7 @@ export function ReservationsWorkspace({
           </div>
           <div className="grid grid-cols-1 gap-3 bg-slate-50 p-3 md:grid-cols-2 lg:hidden dark:bg-slate-950/50">
             {visiblePage.rows.map(r => <article key={r.id}
-              className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_2px_6px_rgba(11,18,32,.04)] dark:border-slate-800 dark:bg-slate-900">
+              className="min-w-0 rounded-xl border kiralis-surface p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="font-mono text-sm font-bold text-slate-950 dark:text-white" dir="ltr">{r.reference_code}</p>
                 {badge(r.status)}

@@ -26,7 +26,7 @@ const FILTERS: Array<{id:Filter;label:string}>=[
   {id:'not_provided',label:'Missing dates'},
   {id:'valid',label:'Up to date'},
 ];
-const PANEL='overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
+const PANEL='overflow-hidden rounded-xl border kiralis-surface';
 const STATUS_LABELS:Record<ComplianceStatus,string>={
   expired:'Expired',expiring_soon:'Due soon',not_provided:'Missing dates',valid:'Up to date',
 };

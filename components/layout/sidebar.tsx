@@ -176,9 +176,9 @@ export function Sidebar({
         </nav>
 
         {isMobileDrawer ? (
-          <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 p-4 dark:bg-slate-950">
+          <div className="shrink-0 border-t border-white/10 p-4">
             <button type="button" onClick={toggleTheme}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-semibold text-[#dcefe4] hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400"
               aria-label={theme === 'dark' ? dict.common.toggleThemeLight : dict.common.toggleThemeDark}>
               {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true"/> : <Moon className="h-4 w-4" aria-hidden="true"/>}
               <span>{theme === 'dark' ? 'Light appearance' : 'Dark appearance'}</span>

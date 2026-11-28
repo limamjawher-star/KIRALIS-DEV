@@ -265,7 +265,7 @@ export function CustomersDirectory({
                 }
                 placeholder={copy.searchPlaceholder}
                 aria-label={copy.searchAriaLabel}
-                className="h-11 sm:h-10 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-[border-color,box-shadow] focus:border-indigo-600 focus:outline-none focus:ring-3 focus:ring-indigo-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-400/20"
+                className="h-11 sm:h-10 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-[border-color,box-shadow] focus:border-indigo-600 focus:outline-none focus:ring-3 focus:ring-indigo-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-blue-400/20"
               />
             </div>
 
@@ -288,7 +288,7 @@ export function CustomersDirectory({
                     sortBy: e.target.value as CustomerSortKey,
                   }))
                 }
-                className="h-11 sm:h-10 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-3 focus:ring-indigo-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:focus:border-blue-400 cursor-pointer"
+                className="h-11 sm:h-10 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-3 focus:ring-indigo-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:focus:border-indigo-400 cursor-pointer"
               >
                 {CUSTOMER_SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -436,7 +436,7 @@ export function CustomersDirectory({
                               className={cn(
                                 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display text-xs font-bold transition-colors',
                                 customer.customer_type === 'corporate'
-                                  ? 'bg-[#0B1220] text-blue-400 dark:bg-[#1D4ED8] dark:text-white'
+                                  ? 'bg-[#102d2b] text-[#b4ded4] dark:bg-indigo-700 dark:text-white'
                                   : 'bg-slate-200/80 text-slate-800 dark:bg-slate-800 dark:text-slate-100'
                               )}
                             >
@@ -450,7 +450,7 @@ export function CustomersDirectory({
                                   openCustomerDetail(customer.id);
                                 }}
                                 aria-label={`${copy.detailDrawer.openDetailAriaPrefix} ${customer.full_name}`}
-                                className="rounded text-start font-semibold text-slate-950 transition-colors group-hover:text-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 cursor-pointer dark:text-slate-100 dark:group-hover:text-blue-400 dark:focus-visible:ring-offset-slate-900"
+                                className="rounded text-start font-semibold text-slate-950 transition-colors group-hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 cursor-pointer dark:text-slate-100 dark:group-hover:text-indigo-300 dark:focus-visible:ring-offset-slate-900"
                               >
                                 {customer.full_name}
                               </button>
@@ -519,7 +519,7 @@ export function CustomersDirectory({
                           <span className="inline-flex items-center justify-end gap-1.5">
                             <span>{formattedDate}</span>
                             <ChevronRight
-                              className="h-4 w-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#1D4ED8] rtl:rotate-180 rtl:group-hover:-translate-x-0.5 dark:text-slate-500 dark:group-hover:text-blue-400"
+                              className="h-4 w-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-700 rtl:rotate-180 rtl:group-hover:-translate-x-0.5 dark:text-slate-500 dark:group-hover:text-indigo-300"
                               aria-hidden="true"
                             />
                           </span>
@@ -550,7 +550,7 @@ export function CustomersDirectory({
                     key={customer.id}
                     onClick={() => openCustomerDetail(customer.id)}
                     className={cn(
-                      'cursor-pointer space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 active:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:active:bg-slate-800/70',
+                      'cursor-pointer space-y-3 rounded-xl border kiralis-surface p-4 transition-colors hover:border-indigo-300 active:bg-slate-50 dark:hover:border-slate-700 dark:active:bg-slate-800/70',
                       isSelected &&
                         'border-[#1D4ED8]/60 bg-blue-50/50 dark:border-blue-500/60 dark:bg-blue-950/35'
                     )}
@@ -576,7 +576,7 @@ export function CustomersDirectory({
                               openCustomerDetail(customer.id);
                             }}
                             aria-label={`${copy.detailDrawer.openDetailAriaPrefix} ${customer.full_name}`}
-                            className="max-w-full truncate rounded text-start text-sm font-semibold text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer dark:text-slate-100"
+                            className="max-w-full truncate rounded text-start text-sm font-semibold text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer dark:text-slate-100"
                           >
                             {customer.full_name}
                           </button>
