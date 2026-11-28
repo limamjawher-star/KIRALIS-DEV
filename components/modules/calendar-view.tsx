@@ -29,23 +29,12 @@ type DispatchCopy = {
   openBookings: string; activityLabel: string; eventCount: (n: number) => string;
   noBookings: string;
 };
-const DISPATCH_COPY: Record<SupportedLocale, DispatchCopy> = {
-  fr: {
-    pickup: 'Départ', return: 'Retour', in_use: 'En location', tentative: 'À confirmer',
-    openBookings: 'Ouvrir les réservations', activityLabel: 'Activités', eventCount: n => `${n} activité${n > 1 ? 's' : ''}`,
-    noBookings: 'Aucune réservation prévue pour ce jour.',
-  },
-  en: {
+const EN_DISPATCH_COPY: DispatchCopy = {
     pickup: 'Pickup', return: 'Return', in_use: 'In use', tentative: 'Tentative',
     openBookings: 'Open reservations', activityLabel: 'Activities', eventCount: n => `${n} activit${n === 1 ? 'y' : 'ies'}`,
     noBookings: 'No reservations scheduled for this day.',
-  },
-  ar: {
-    pickup: 'تسليم', return: 'إرجاع', in_use: 'قيد الكراء', tentative: 'بانتظار التأكيد',
-    openBookings: 'فتح الحجوزات', activityLabel: 'الأنشطة', eventCount: n => `${n} نشاط`,
-    noBookings: 'لا توجد حجوزات مبرمجة لهذا اليوم.',
-  },
-};
+  };
+const DISPATCH_COPY: Record<SupportedLocale, DispatchCopy> = {fr:EN_DISPATCH_COPY,en:EN_DISPATCH_COPY,ar:EN_DISPATCH_COPY};
 
 function parseIsoToMonth(isoDate: string): MonthCoordinates {
   const [year, month] = isoDate.split('-').map(Number);
