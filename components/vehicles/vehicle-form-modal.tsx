@@ -37,6 +37,7 @@ import { validateVehiclePayload } from '@/lib/vehicles/validation';
 
 export interface VehicleFormModalProps {
   open: boolean;
+  agencyId: string;
   mode: 'create' | 'edit';
   vehicle: VehicleRecord | null;
   currencyCode: string;
@@ -48,6 +49,7 @@ export interface VehicleFormModalProps {
 
 export function VehicleFormModal({
   open,
+  agencyId,
   mode,
   vehicle,
   currencyCode,
@@ -150,7 +152,8 @@ export function VehicleFormModal({
 
       const response = await fetch(endpoint, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-expected-agency-id': agencyId },
+        cache: 'no-store',
         body: JSON.stringify(validation.data),
       });
 
@@ -172,6 +175,11 @@ export function VehicleFormModal({
         return;
       }
 
+      if (payload.vehicle.agency_id !== agencyId) {
+        setFormError('The active agency changed. Reload before continuing.');
+        setSubmitting(false);
+        return;
+      }
       onSaved(payload.vehicle, mode);
     } catch {
       setFormError(copy.form.networkError);

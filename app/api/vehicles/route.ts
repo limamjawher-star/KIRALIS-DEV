@@ -185,6 +185,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // The browser supplies its intended workspace, never its authority.
+  if (request.headers.get('x-expected-agency-id') !== ctx.activeAgency.id) {
+    return NextResponse.json(
+      { ok: false, code: 'agency_changed', error: 'The active agency changed. Reload before saving.' },
+      { status: 409, headers: NO_STORE_CACHE_HEADERS }
+    );
+  }
+
   if (!canManageVehicles(ctx.activeMembership.role)) {
     return NextResponse.json(
       {

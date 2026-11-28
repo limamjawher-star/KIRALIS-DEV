@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 
 export interface AddCustomerModalProps {
   open: boolean;
+  agencyId: string;
   defaultCountryCode?: string;
   onClose: () => void;
   onCreated: (customer: CustomerRecord) => Promise<void> | void;
@@ -37,6 +38,7 @@ export interface AddCustomerModalProps {
 
 export function AddCustomerModal({
   open,
+  agencyId,
   defaultCountryCode = DEFAULT_CUSTOMER_COUNTRY_CODE,
   onClose,
   onCreated,
@@ -132,7 +134,7 @@ export function AddCustomerModal({
       setFieldErrors({});
       setFormError(null);
 
-      const result = await submitCreateCustomer(values);
+      const result = await submitCreateCustomer(values, fetch, agencyId);
 
       if (!result.ok) {
         if (result.fieldErrors) {

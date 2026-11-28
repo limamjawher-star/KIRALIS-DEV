@@ -1355,6 +1355,7 @@ export function VehiclesWorkspace({
         <VehicleFormModal
           key={`${modalState.mode}-${modalState.vehicle?.id ?? 'new'}-${modalState.open ? 'open' : 'closed'}`}
           open={modalState.open}
+          agencyId={agency.id}
           mode={modalState.mode}
           vehicle={modalState.vehicle}
           currencyCode={agency.currency_code || 'TND'}
