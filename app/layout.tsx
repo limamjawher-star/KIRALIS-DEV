@@ -12,6 +12,7 @@ import { getServerAgencyContext } from '@/lib/agency/server';
 import { isOnboardingPath, toAgencySummary } from '@/lib/agency/types';
 import { isPublicAuthPath } from '@/lib/auth/validation';
 import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
+import {getCommercialAccess} from '@/lib/saas/server';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -59,6 +60,8 @@ export default async function RootLayout({
     ? toAgencySummary(agencyCtx.activeMembership)
     : null;
 
+  const commercialAccess=activeAgency&&pathname&&!isPublicAuthPath(pathname)&&pathname!=='/platform-admin'&&!isOnboardingPath(pathname)?await getCommercialAccess(activeAgency.id):null;
+
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <body
@@ -71,6 +74,7 @@ export default async function RootLayout({
             supabasePublicEnv={supabasePublicEnv}
             activeAgency={activeAgency}
             agencies={agencies}
+            commercialAccess={commercialAccess}
           >
             {children}
           </AppShell>

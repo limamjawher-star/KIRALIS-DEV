@@ -8,6 +8,8 @@ import type { SupabasePublicEnv } from '@/lib/supabase/env';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
+import Link from 'next/link';
+import type {CommercialAccess} from '@/lib/saas/domain';
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -15,6 +17,7 @@ export interface AppShellProps {
   supabasePublicEnv?: SupabasePublicEnv | null;
   activeAgency?: AgencySummary | null;
   agencies?: AgencySummary[];
+  commercialAccess?:CommercialAccess|null;
 }
 
 export function AppShell({
@@ -23,6 +26,7 @@ export function AppShell({
   supabasePublicEnv = null,
   activeAgency = null,
   agencies = [],
+  commercialAccess=null,
 }: AppShellProps) {
   const pathname = usePathname();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -64,6 +68,7 @@ export function AppShell({
           tabIndex={-1}
           className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] outline-none sm:px-6 sm:pt-6 md:pb-8 lg:px-8 lg:pb-10"
         >
+          {commercialAccess?.read_only?<div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"><strong>Read-only workspace · {commercialAccess.status}</strong><p className="mt-1 text-xs">Existing authorized records remain available. Contact your agency owner or KIRALIS support to restore changes. <Link href="/settings" className="font-semibold underline">Settings</Link></p></div>:null}
           <div className="min-w-0">
             {children}
           </div>

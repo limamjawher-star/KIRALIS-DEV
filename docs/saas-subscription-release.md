@@ -13,3 +13,5 @@ ON CONFLICT DO NOTHING;
 Never put a real UUID or email in the public repository. No admin granted automatically. Revoke in trusted SQL editor by deleting the verified operator's registry row. Require MFA before real billing operations; admin rechecks registry and verified email in RPC. No service-role keys. Admin page /platform-admin and owner /settings/subscription. Admin directory paginated at 50 agencies; recent 20 confirmed terms.
 
 Migration source staged in main. Apply only after rollback SQL verification; historical live migration timestamp can differ from source filename. Test with synthetic actors, verify nonadmin denial, isolation, duplicate reference and stale version, new trial creation, and renewal math. Commercial hosting, SMTP, signed-in acceptance, billing legality and complete access enforcement remain gates. Do not automatically block expired agencies until all RLS and RPC paths are covered, including direct Data API access and read/export recovery.
+
+See [commercial access and revenue](commercial-access-and-revenue.md) for the follow-up controls and activation requirements.
