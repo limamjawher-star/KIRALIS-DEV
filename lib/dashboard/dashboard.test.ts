@@ -98,8 +98,8 @@ test('Authenticated route loads tenant-scoped real Supabase data; no demo random
   const view=read('components/modules/dashboard-view.tsx');
   const server=read('lib/reports/server.ts');
   assert.match(route,/requireActiveAgencyContext/);
-  assert.match(route,/listAgencyReportBookings/);
-  assert.match(route,/listAgencyVehicles/);
+  assert.match(route,/loadDashboardPage/);
+  assert.match(read('lib/dashboard/server.ts'),/dashboard_analytics_page/);
   assert.match(server,/\.eq\('agency_id', agencyId\)/);
   assert.match(view,/TrendChart/);
   assert.match(view,/analysis\.heatmap/);
