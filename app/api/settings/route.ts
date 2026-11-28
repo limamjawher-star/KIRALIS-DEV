@@ -1,3 +1,4 @@
+import {readBoundedJson,bodyError} from '@/lib/auth/request-security';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { validateAgencyProfile } from '@/lib/agency/settings';
@@ -24,15 +25,7 @@ export async function PATCH(request:NextRequest) {
     {ok:false,error:'Request too large.'},{status:413,headers:NO_STORE_CACHE_HEADERS}
   );
   let raw:unknown;
-  try {
-    const body=await request.text();
-    if(body.length>4096)return NextResponse.json(
-      {ok:false,error:'Request too large.'},{status:413,headers:NO_STORE_CACHE_HEADERS});
-    raw=JSON.parse(body);
-  }catch{
-    return NextResponse.json({ok:false,error:'Invalid JSON.'},
-      {status:400,headers:NO_STORE_CACHE_HEADERS});
-  }
+  try{raw=await readBoundedJson(request,4096);}catch(error){const failure=bodyError(error);return NextResponse.json({ok:false,error:failure.error},{status:failure.status,headers:NO_STORE_CACHE_HEADERS});}
   const version=request.headers.get('x-profile-version');
   if(!version||version.length>64||!Number.isFinite(Date.parse(version)))return NextResponse.json({ok:false,error:'Reload agency settings before saving.'},{status:409,headers:NO_STORE_CACHE_HEADERS});
   const checked=validateAgencyProfile(raw);

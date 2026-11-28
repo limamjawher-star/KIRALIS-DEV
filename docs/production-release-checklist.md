@@ -16,3 +16,11 @@ Live schema inventory: one agency, one membership, one vehicle, one customer, ze
 - Keep production on main; verify exact-head CI and deployment for each release.
 
 No claim of complete commercial readiness is made.
+
+## Acceptance evidence — 2026-11-28
+
+- Main 3bbbbf3: all GitHub code checks passed ([run 46163912087](https://github.com/limamjawher-star/KIRALIS-DEV/actions/runs/46163912087)); historical Vercel deployment status remains rate-limited. The public URL could not be fetched from the test environment.
+- Live finance, maintenance and staff migrations installed in the previous release step. Owner rollback smoke tests passed for reservation pricing/overlap, payment/refund/deposit limits, expense and service audit and duplicate protection.
+- Live SQL acceptance: two synthetic agencies and five synthetic auth rows, all within one rolled-back transaction. Verified owner promotion/demotion, suspension/reactivation and access loss, staff audit, dual role/status mutation rejection, invitation creation, wrong-email denial, verified acceptance and replay rejection, manager staff/profile write denial, manager expense/service/booking/contract creation, agent finance/service/audit read/write denial, agent contract insert denial and pickup inspection success, foreign-agency record reads and booking status transition denial. Verified after rollback: one original agency/user/membership/vehicle/customer, zero bookings/finance/service rows and zero retained QA agencies.
+- Remaining: actual browser login sessions, complete CRUD and print/CSV flows, two concurrent payment/booking sessions, return inspection acceptance, production revision parity, password and RPC advisor review, performance and lockfile. SQL simulations do not verify auth email delivery, real browser sessions, API behavior or device rendering.
+- Acceptance source fix: replace remaining unbounded JSON reads on staff changes, invitations, invitation acceptance, settings and onboarding with the existing byte-limited parser. New CI is required. No change to database or existing records in this source fix.

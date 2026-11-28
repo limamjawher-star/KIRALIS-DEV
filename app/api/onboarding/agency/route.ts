@@ -1,3 +1,4 @@
+import {readBoundedJson,bodyError} from '@/lib/auth/request-security';
 import { NextResponse, type NextRequest } from 'next/server';
 import { NO_STORE_CACHE_HEADERS } from '@/lib/auth/validation';
 import {
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
 
   let body: Record<string, unknown>;
   try {
-    const parsed: unknown = await request.json();
+    const parsed: unknown = await readBoundedJson(request,8192);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return NextResponse.json(
         {
@@ -79,14 +80,9 @@ export async function POST(request: NextRequest) {
       );
     }
     body = parsed as Record<string, unknown>;
-  } catch {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: 'Impossible de lire les données du formulaire.',
-      },
-      { status: 400, headers: NO_STORE_CACHE_HEADERS }
-    );
+  } catch(error) {
+    const failure=bodyError(error);
+    return NextResponse.json({ok:false,error:failure.error},{status:failure.status,headers:NO_STORE_CACHE_HEADERS});
   }
 
   const validation = validateOnboardingAgencyInput(body);

@@ -1,3 +1,4 @@
+import {readBoundedJson,bodyError} from '@/lib/auth/request-security';
 
 import {NextResponse,type NextRequest} from 'next/server';
 import {isTrustedOriginRequest} from '@/lib/agency/server';
@@ -15,7 +16,8 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
  if(ctx.activeMembership.role!=='owner')return send({ok:false,error:'Only owners can manage staff access.'},403);
  const {id}=await params;if(!isValidUuid(id))return send({ok:false,error:'Invalid membership.'},400);
  if(Number(request.headers.get('content-length')??0)>1024)return send({ok:false,error:'Request too large.'},413);
- let raw:unknown;try{const body=await request.text();if(body.length>1024)return send({ok:false,error:'Request too large.'},413);raw=JSON.parse(body);}catch{return send({ok:false,error:'Invalid request.'},400);}
+ let raw:unknown;
+  try{raw=await readBoundedJson(request,1024);}catch(error){const failure=bodyError(error);return send({ok:false,error:failure.error},failure.status);}
  const d=validateStaffChange(raw);if(!d)return send({ok:false,error:'Invalid role or access transition.'},400);
  const {data,error}=await ctx.supabase.from('agency_memberships').update({role:d.role,status:d.status})
  .eq('agency_id',ctx.activeAgency.id).eq('id',id).neq('id',ctx.activeMembership.id)

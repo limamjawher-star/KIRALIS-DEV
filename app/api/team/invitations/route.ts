@@ -1,3 +1,4 @@
+import {readBoundedJson,bodyError} from '@/lib/auth/request-security';
 import { NextResponse,type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { NO_STORE_CACHE_HEADERS } from '@/lib/auth/validation';
@@ -39,13 +40,7 @@ export async function POST(request:NextRequest){
     return NextResponse.json({ok:false,error:'Request too large.'},
       {status:413,headers:NO_STORE_CACHE_HEADERS});
   let raw:unknown;
-  try{
-    const body=await request.text();
-    if(body.length>2048)return NextResponse.json({ok:false,error:'Request too large.'},
-      {status:413,headers:NO_STORE_CACHE_HEADERS});
-    raw=JSON.parse(body);
-  }catch{return NextResponse.json({ok:false,error:'Invalid JSON.'},
-    {status:400,headers:NO_STORE_CACHE_HEADERS});}
+  try{raw=await readBoundedJson(request,2048);}catch(error){const failure=bodyError(error);return NextResponse.json({ok:false,error:failure.error},{status:failure.status,headers:NO_STORE_CACHE_HEADERS});}
   const parsed=validateInvitationInput(raw);
   if(!parsed.ok)return NextResponse.json({ok:false,error:parsed.error},
     {status:400,headers:NO_STORE_CACHE_HEADERS});

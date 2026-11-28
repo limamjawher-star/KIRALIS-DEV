@@ -40,3 +40,10 @@ test('Booking reads and writes detect stale agency context before pricing or mut
 test('Public health endpoint avoids database probes and internal diagnostics',()=>{
  const src=fs.readFileSync('app/api/health/supabase/route.ts','utf8');assert.doesNotMatch(src,/verifySupabaseConnection|\.from\(/);assert.match(src,/AbortSignal.timeout\(4000\)/);assert.match(src,/30000/);
 });
+
+
+test('Administrative and onboarding routes cap streamed JSON before validation or writes',()=>{
+ for(const path of ["app/api/team/members/[id]/route.ts","app/api/settings/route.ts","app/api/team/invitations/route.ts","app/api/team/accept/route.ts","app/api/onboarding/agency/route.ts"]){
+ const src=fs.readFileSync(path,'utf8');assert.match(src,/readBoundedJson\(request,\d+\)/,path);assert.match(src,/bodyError\(error\)/,path);assert.doesNotMatch(src,/await request\.(json|text)\(\)/,path);
+ }
+});
