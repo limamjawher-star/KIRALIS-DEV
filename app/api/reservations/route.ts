@@ -5,6 +5,7 @@ import { resolveAuthenticatedAgencyForApi } from '@/lib/vehicles/server';
 import {
   createAgencyReservation,
   RESERVATION_SELECT_COLUMNS,
+  RESERVATION_LIST_LIMIT,
 } from '@/lib/reservations/server';
 
 export const dynamic = 'force-dynamic';
@@ -19,13 +20,14 @@ export async function GET() {
     .select(RESERVATION_SELECT_COLUMNS)
     .eq('agency_id', ctx.activeAgency.id)
     .order('pickup_at', { ascending: false })
-    .limit(500);
+    .order('id', { ascending: true })
+    .limit(RESERVATION_LIST_LIMIT + 1);
   if (error) return NextResponse.json(
     { ok: false, error: 'Unable to load reservations.' },
     { status: 500, headers: NO_STORE_CACHE_HEADERS }
   );
   return NextResponse.json(
-    { ok: true, agencyId: ctx.activeAgency.id, reservations: data ?? [] },
+    { ok: true, agencyId: ctx.activeAgency.id, reservations: (data ?? []).slice(0, RESERVATION_LIST_LIMIT), limited: (data ?? []).length > RESERVATION_LIST_LIMIT },
     { headers: NO_STORE_CACHE_HEADERS }
   );
 }

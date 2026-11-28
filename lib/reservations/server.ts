@@ -22,9 +22,11 @@ export type ReservationResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; error: string };
 
+export const RESERVATION_LIST_LIMIT = 500;
+
 export async function listAgencyReservations(
   agencyId: string
-): Promise<{ reservations: ReservationRow[]; error: string | null }> {
+): Promise<{ reservations: ReservationRow[]; error: string | null; limited: boolean }> {
   try {
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
@@ -32,11 +34,13 @@ export async function listAgencyReservations(
       .select(RESERVATION_SELECT_COLUMNS)
       .eq('agency_id', agencyId)
       .order('pickup_at', { ascending: false })
-      .limit(500);
-    if (error) return { reservations: [], error: 'Unable to load reservations.' };
-    return { reservations: (data ?? []) as unknown as ReservationRow[], error: null };
+      .order('id', { ascending: true })
+      .limit(RESERVATION_LIST_LIMIT + 1);
+    if (error) return { reservations: [], error: 'Unable to load reservations.', limited: false };
+    const rows = (data ?? []) as unknown as ReservationRow[];
+    return { reservations: rows.slice(0, RESERVATION_LIST_LIMIT), error: null, limited: rows.length > RESERVATION_LIST_LIMIT };
   } catch {
-    return { reservations: [], error: 'Unable to load reservations.' };
+    return { reservations: [], error: 'Unable to load reservations.', limited: false };
   }
 }
 

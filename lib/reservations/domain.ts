@@ -20,6 +20,14 @@ export type ReservationDraftValidation =
 const OFFSET_ISO =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
 
+export function isStrictReservationInstant(value: string): boolean {
+  if (!OFFSET_ISO.test(value) || !isValidIsoCalendarDate(value.slice(0, 10))) return false;
+  const hour = Number(value.slice(11, 13));
+  const minute = Number(value.slice(14, 16));
+  const second = value[16] === ':' ? Number(value.slice(17, 19)) : 0;
+  return hour < 24 && minute < 60 && second < 60 && Number.isFinite(Date.parse(value));
+}
+
 export function agencyDateForInstant(iso: string, timeZone: string): string | null {
   const ms = new Date(iso).getTime();
   if (!Number.isFinite(ms)) return null;
@@ -84,8 +92,8 @@ export function validateReservationDraft(
   const pickupAt = data.pickupAt;
   const returnAt = data.returnAt;
   if (
-    typeof pickupAt !== 'string' || !OFFSET_ISO.test(pickupAt) ||
-    typeof returnAt !== 'string' || !OFFSET_ISO.test(returnAt)
+    typeof pickupAt !== 'string' || !isStrictReservationInstant(pickupAt) ||
+    typeof returnAt !== 'string' || !isStrictReservationInstant(returnAt)
   ) return { valid: false, error: 'Date-times must include a UTC offset.' };
   const from = new Date(pickupAt).getTime(), to = new Date(returnAt).getTime();
   if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to) {
@@ -110,8 +118,8 @@ export function validateReservationDraft(
   if (pickupLocation === false || returnLocation === false || notes === false)
     return { valid: false, error: 'Location or notes are too long.' };
   return { valid: true, data: {
-    vehicleId: String(data.vehicleId),
-    customerId: String(data.customerId),
+    vehicleId: String(data.vehicleId).trim(),
+    customerId: String(data.customerId).trim(),
     pickupAt: new Date(from).toISOString(),
     returnAt: new Date(to).toISOString(),
     pickupLocation, returnLocation, notes,
@@ -131,4 +139,11 @@ export function canTransitionReservation(
   if (from === 'confirmed') return to === 'active' || (to === 'cancelled' && role !== 'agent');
   if (from === 'active') return to === 'completed';
   return false;
+}
+
+/** Search only the reference and authorized customer/vehicle directory fields. */
+export function matchesReservationSearch(fields: readonly (string | null | undefined)[], search: string): boolean {
+  const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  const haystack = normalize(fields.filter(Boolean).join(' '));
+  return normalize(search).split(/\s+/).filter(Boolean).every(term => haystack.includes(term));
 }

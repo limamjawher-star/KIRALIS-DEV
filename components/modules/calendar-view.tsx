@@ -47,10 +47,11 @@ export interface CalendarViewProps {
   vehicles: VehicleRecord[];
   customers: CustomerRecord[];
   initialError: string | null;
+  limited?: boolean;
 }
 
 export function CalendarView({
-  agency, reservations, vehicles, customers, initialError,
+  agency, reservations, vehicles, customers, initialError, limited = false,
 }: CalendarViewProps) {
   const { dict, locale } = useAppPreferences();
   const moduleCopy = dict.modules.calendar;
@@ -64,16 +65,19 @@ export function CalendarView({
   const [coords, setCoords] = useState<MonthCoordinates>(() => parseIsoToMonth(todayIso));
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
+  const [vehicleFilter, setVehicleFilter] = useState('all');
+  const [includeTentative, setIncludeTentative] = useState(true);
+  const filteredReservations = useMemo(() => reservations.filter(r => (vehicleFilter === 'all' || r.vehicle_id === vehicleFilter) && (includeTentative || (r.status !== 'pending' && r.status !== 'draft'))), [reservations, vehicleFilter, includeTentative]);
 
   const cells = useMemo(() => buildMonthGrid(coords, todayIso), [coords, todayIso]);
   const indexed = useMemo(
-    () => buildDispatchEventIndex(reservations, cells.map(cell => cell.isoDate), agencyTimeZone),
-    [reservations, cells, agencyTimeZone]
+    () => buildDispatchEventIndex(filteredReservations, cells.map(cell => cell.isoDate), agencyTimeZone),
+    [filteredReservations, cells, agencyTimeZone]
   );
   const selectedEvents = indexed.get(selectedDate) ?? [];
   const monthReservations = useMemo(
-    () => getMonthReservations(reservations, coords.year, coords.month, agencyTimeZone),
-    [reservations, coords, agencyTimeZone]
+    () => getMonthReservations(filteredReservations, coords.year, coords.month, agencyTimeZone),
+    [filteredReservations, coords, agencyTimeZone]
   );
   const monthHeading = useMemo(() => formatMonthHeading(coords, locale), [coords, locale]);
   const vehiclesById = useMemo(() => new Map(vehicles.map(v => [v.id, v])), [vehicles]);
@@ -128,10 +132,15 @@ export function CalendarView({
         </Link>}
       />
       {initialError ? <AlertBanner variant="error">{initialError}</AlertBanner> : null}
+      {limited ? <AlertBanner variant="warning">Calendar includes only the latest 500 reservations. Missing activities do not prove availability; check the booking quote before confirming.</AlertBanner> : null}
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+        <label className="flex min-w-0 items-center gap-2 text-xs font-medium">Vehicle <select aria-label="Filter calendar by vehicle" value={vehicleFilter} onChange={e => setVehicleFilter(e.target.value)} className="min-w-0 max-w-[210px] rounded-md border border-slate-300 bg-white p-2 text-xs dark:border-slate-700 dark:bg-slate-900"><option value="all">All vehicles</option>{vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}</select></label>
+        <label className="flex items-center gap-2 text-xs font-medium"><input type="checkbox" checked={includeTentative} onChange={e => setIncludeTentative(e.target.checked)} className="h-4 w-4 accent-indigo-600" /> Include tentative bookings</label>
+      </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Surface className="overflow-hidden xl:col-span-2">
-          <div className="flex flex-col gap-3 border-b border-slate-200 bg-[#F4F6FA] px-4 py-3.5 dark:border-slate-800 dark:bg-slate-950/60 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-950/60 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
                 <button type="button" onClick={() => moveMonth(-1)}
@@ -170,7 +179,7 @@ export function CalendarView({
                 const hasReturn = events.some(e => e.kind === 'return');
                 return (
                   <button key={cell.isoDate} type="button"
-                    onClick={() => setSelectedDate(cell.isoDate)}
+                    onClick={() => { setSelectedDate(cell.isoDate); if (!cell.inCurrentMonth) setCoords(parseIsoToMonth(cell.isoDate)); }}
                     aria-pressed={isSelected}
                     aria-label={`${cell.isoDate}: ${copy.eventCount(events.length)}`}
                     className={cn(
@@ -207,9 +216,9 @@ export function CalendarView({
             </div>
           </div> : monthReservations.length === 0
             ? <EmptyState icon={<CalendarRange className="h-5 w-5" aria-hidden="true"/>}
-                title={moduleCopy.emptyTitle} description={dict.calendar.noScheduledEvents}/>
+                title={moduleCopy.emptyTitle} description={initialError || limited ? 'Calendar data may be incomplete.' : dict.calendar.noScheduledEvents}/>
             : <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {monthReservations.map(res => <Link href="/reservations" key={res.id}
+              {monthReservations.map(res => <Link href={`/reservations?reference=${encodeURIComponent(res.reference_code)}`} key={res.id}
                 className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-slate-800/30 sm:px-5">
                 <div className="min-w-0">
                   <p dir="ltr" className="font-mono text-xs font-bold text-slate-950 dark:text-white">{res.reference_code}</p>
@@ -226,17 +235,17 @@ export function CalendarView({
         </Surface>
 
         <Surface className="overflow-hidden self-start">
-          <div className="bg-[#0B1220] px-5 py-4 text-white">
+          <div className="border-b border-slate-200 bg-slate-50 px-5 py-4 text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-white">
             <p className="text-xs font-medium text-slate-400">{dict.calendar.selectedDateLabel}</p>
-            <p dir="ltr" className="mt-1 font-mono text-lg font-bold text-white tabular-nums">{selectedDate}</p>
+            <p dir="ltr" className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums dark:text-white">{selectedDate}</p>
             <p className="mt-1 text-xs text-slate-300">{copy.eventCount(selectedEvents.length)} · {agencyTimeZone}</p>
           </div>
           {selectedEvents.length === 0 ? <EmptyState
             icon={<CalendarRange className="h-5 w-5" aria-hidden="true"/>}
-            title={moduleCopy.emptyTitle} description={copy.noBookings} className="py-9"/>
+            title={moduleCopy.emptyTitle} description={initialError || limited ? 'Calendar data may be incomplete.' : copy.noBookings} className="py-9"/>
           : <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {selectedEvents.map((event, index) => <Link
-              href="/reservations"
+              href={`/reservations?reference=${encodeURIComponent(event.reservation.reference_code)}`}
               key={`${event.reservation.id}-${event.kind}-${index}`}
               className="block px-4 py-3.5 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-slate-800/40 sm:px-5">
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { fleetPage } from '@/lib/vehicles/validation';
 import {
   CalendarDays, Check, Clock3, CarFront, Plus, RefreshCw,
   Search, Users, X, ArrowRight, AlertCircle, Loader2,
@@ -17,7 +18,7 @@ import type { CustomerRecord } from '@/lib/customers/types';
 import type { VehicleRecord } from '@/lib/vehicles/types';
 import type { ReservationRow, ReservationStatus } from '@/lib/supabase/database.types';
 import { formatTndFromMillimes } from '@/lib/currency';
-import { agencyLocalTimeToUtc, canTransitionReservation, RESERVATION_STATUSES } from '@/lib/reservations/domain';
+import { agencyLocalTimeToUtc, canTransitionReservation, matchesReservationSearch, validateReservationDraft, RESERVATION_STATUSES } from '@/lib/reservations/domain';
 import { getReservationCopy } from '@/lib/reservations/copy';
 
 export interface ReservationsWorkspaceProps {
@@ -27,6 +28,8 @@ export interface ReservationsWorkspaceProps {
   initialVehicles: VehicleRecord[];
   initialCustomers: CustomerRecord[];
   initialError: string | null;
+  initialSearch?: string;
+  initialLimited?: boolean;
 }
 
 interface FormState {
@@ -51,7 +54,7 @@ const fieldClass = 'min-h-11 w-full rounded-xl border border-slate-300 bg-white 
 const labelClass = 'mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300';
 
 export function ReservationsWorkspace({
-  agency, role, initialReservations, initialVehicles, initialCustomers, initialError,
+  agency, role, initialReservations, initialVehicles, initialCustomers, initialError, initialSearch = '', initialLimited = false,
 }: ReservationsWorkspaceProps) {
   const router = useRouter();
   const { locale } = useAppPreferences();
@@ -60,7 +63,9 @@ export function ReservationsWorkspace({
   const [loadError, setLoadError] = useState(initialError);
   const [feedback, setFeedback] = useState('');
   const [filter, setFilter] = useState<'all' | ReservationStatus>('all');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [limited, setLimited] = useState(initialLimited);
   const [refreshing, setRefreshing] = useState(false);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>({ ...EMPTY_FORM });
@@ -71,6 +76,10 @@ export function ReservationsWorkspace({
   const [changingId, setChangingId] = useState<string | null>(null);
   const requestId = useRef(0);
   const creatingRef = useRef(false);
+  const quoteRequest = useRef<AbortController | null>(null);
+  const refreshRequest = useRef<AbortController | null>(null);
+  const transitionLock = useRef(false);
+  useEffect(() => () => { quoteRequest.current?.abort(); refreshRequest.current?.abort(); }, []);
   const firstField = useRef<HTMLSelectElement>(null);
 
   const eligibleVehicles = useMemo(
@@ -91,14 +100,11 @@ export function ReservationsWorkspace({
   const visible = useMemo(() => reservations.filter(r => {
     if (filter !== 'all' && r.status !== filter) return false;
     if (!search.trim()) return true;
-    const term = search.trim().toLocaleLowerCase();
     const v = vehiclesById.get(r.vehicle_id);
     const c = customersById.get(r.customer_id);
-    return [
-      r.reference_code, v?.plate_number, v?.brand, v?.model,
-      c?.full_name, c?.company_name,
-    ].some(s => typeof s === 'string' && s.toLocaleLowerCase().includes(term));
+    return matchesReservationSearch([r.reference_code, v?.plate_number, v?.brand, v?.model, c?.full_name, c?.company_name], search);
   }), [reservations, filter, search, vehiclesById, customersById]);
+  const visiblePage = useMemo(() => fleetPage(visible, pageNumber), [visible, pageNumber]);
   const summary = {
     total: reservations.length,
     pending: reservations.filter(r => r.status === 'pending' || r.status === 'draft').length,
@@ -116,16 +122,35 @@ export function ReservationsWorkspace({
   const quoteKey = JSON.stringify(form);
   const canBook = eligibleVehicles.length > 0 && initialCustomers.length > 0 && agency.currency_code === 'TND';
 
-  function editForm<K extends keyof FormState>(key: K, value: FormState[K]) {
+  function invalidateQuote() {
     requestId.current += 1;
+    quoteRequest.current?.abort();
+    quoteRequest.current = null;
+    setQuoteBusy(false);
+    setQuote(null);
+  }
+  function closeBooking() {
+    if (creatingRef.current) return;
+    invalidateQuote();
+    setOpen(false);
+  }
+  function openBooking() {
+    invalidateQuote();
+    setForm({ ...EMPTY_FORM });
+    setModalError('');
+    setOpen(true);
+  }
+  function editForm<K extends keyof FormState>(key: K, value: FormState[K]) {
+    if (creatingRef.current) return;
+    invalidateQuote();
     setForm(prev => ({ ...prev, [key]: value }));
     setQuote(null);
     setModalError('');
   }
   function buildPayload(): Record<string, string | null> | null {
     if (!form.vehicleId || !form.customerId || !form.pickupAt || !form.returnAt) return null;
-    const pickupAt = agencyLocalTimeToUtc(form.pickupAt, agency.timezone);
-    const returnAt = agencyLocalTimeToUtc(form.returnAt, agency.timezone);
+    const pickupAt = agencyLocalTimeToUtc(form.pickupAt, agency.timezone || 'Africa/Tunis');
+    const returnAt = agencyLocalTimeToUtc(form.returnAt, agency.timezone || 'Africa/Tunis');
     if (!pickupAt || !returnAt) return null;
     return {
       vehicleId: form.vehicleId, customerId: form.customerId, pickupAt, returnAt,
@@ -137,7 +162,12 @@ export function ReservationsWorkspace({
   async function calculateQuote() {
     const payload = buildPayload();
     if (!payload) { setModalError(copy.fromNow); return; }
+    if (creatingRef.current || quoteRequest.current) return;
+    const validated = validateReservationDraft(payload, agency.timezone || 'Africa/Tunis');
+    if (!validated.valid) { setModalError(validated.error); return; }
     const myId = ++requestId.current;
+    const controller = new AbortController();
+    quoteRequest.current = controller;
     const key = quoteKey;
     setQuote(null);
     setModalError('');
@@ -145,7 +175,7 @@ export function ReservationsWorkspace({
     try {
       const response = await fetch('/api/reservations/quote', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload), signal: controller.signal, cache: 'no-store',
       });
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean; quote?: Quote; error?: string;
@@ -159,7 +189,7 @@ export function ReservationsWorkspace({
     } catch {
       if (myId === requestId.current) setModalError(copy.actionError);
     } finally {
-      if (myId === requestId.current) setQuoteBusy(false);
+      if (myId === requestId.current) { quoteRequest.current = null; setQuoteBusy(false); }
     }
   }
   async function createBooking(event: React.FormEvent<HTMLFormElement>) {
@@ -187,7 +217,10 @@ export function ReservationsWorkspace({
         setQuote(null); // A fresh availability check is required.
         return;
       }
-      setReservations(prev => [data.reservation!, ...prev]);
+      if (data.reservation.agency_id !== agency.id) { setModalError('Active agency changed. Reload before continuing.'); setQuote(null); return; }
+      cancelRefresh();
+      setReservations(prev => [data.reservation!, ...prev.filter(r => r.id !== data.reservation!.id)]);
+      setPageNumber(1);
       setFeedback(copy.createSuccess);
       setOpen(false);
       setForm({ ...EMPTY_FORM });
@@ -196,23 +229,32 @@ export function ReservationsWorkspace({
     } catch { setModalError(copy.actionError); setQuote(null); }
     finally { creatingRef.current = false; setSaving(false); }
   }
+  function cancelRefresh() {
+    refreshRequest.current?.abort();
+    refreshRequest.current = null;
+    setRefreshing(false);
+  }
   async function refresh() {
-    if (refreshing) return;
+    if (refreshRequest.current) return;
+    const controller = new AbortController();
+    refreshRequest.current = controller;
     setRefreshing(true);
     try {
-      const response = await fetch('/api/reservations', { cache: 'no-store' });
+      const response = await fetch('/api/reservations', { cache: 'no-store', signal: controller.signal });
       const data = (await response.json().catch(() => null)) as {
-        ok?: boolean; reservations?: ReservationRow[]; error?: string; agencyId?: string;
+        ok?: boolean; reservations?: ReservationRow[]; error?: string; agencyId?: string; limited?: boolean;
       } | null;
-      if (!response.ok || !data?.ok || data.agencyId !== agency.id || !Array.isArray(data.reservations))
+      if (controller.signal.aborted || refreshRequest.current !== controller) return;
+      if (!response.ok || !data?.ok || data.agencyId !== agency.id || !Array.isArray(data.reservations) || data.reservations.some(row => row.agency_id !== agency.id))
         setLoadError(data?.error || copy.actionError);
-      else { setReservations(data.reservations); setLoadError(null); }
-    } catch { setLoadError(copy.actionError); }
-    finally { setRefreshing(false); }
+      else { setReservations(data.reservations); setLimited(Boolean(data.limited)); setLoadError(null); }
+    } catch { if (!controller.signal.aborted) setLoadError(copy.actionError); }
+    finally { if (refreshRequest.current === controller) { refreshRequest.current = null; setRefreshing(false); } }
   }
   async function changeStatus(reservation: ReservationRow, next: ReservationStatus) {
-    if (changingId) return;
+    if (transitionLock.current) return;
     if (next === 'cancelled' && !window.confirm(`${copy.cancel} ${reservation.reference_code}?`)) return;
+    transitionLock.current = true;
     setChangingId(reservation.id);
     setLoadError(null);
     try {
@@ -225,13 +267,16 @@ export function ReservationsWorkspace({
       } | null;
       if (!response.ok || !data?.ok || !data.reservation) {
         setLoadError(data?.error || copy.actionError);
+      } else if (data.reservation.agency_id !== agency.id || data.reservation.id !== reservation.id) {
+        setLoadError('Unexpected reservation response. Reload before continuing.');
       } else {
+        cancelRefresh();
         setReservations(prev => prev.map(r => r.id === reservation.id ? data.reservation! : r));
         setFeedback(copy.statusSuccess);
         router.refresh();
       }
     } catch { setLoadError(copy.actionError); }
-    finally { setChangingId(null); }
+    finally { transitionLock.current = false; setChangingId(null); }
   }
 
   useEffect(() => {
@@ -239,7 +284,11 @@ export function ReservationsWorkspace({
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const dismiss = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saving) setOpen(false);
+      if (e.key === 'Escape' && !creatingRef.current) {
+        requestId.current += 1;
+        quoteRequest.current?.abort(); quoteRequest.current = null;
+        setQuoteBusy(false); setQuote(null); setOpen(false);
+      }
     };
     document.addEventListener('keydown', dismiss);
     firstField.current?.focus();
@@ -247,7 +296,7 @@ export function ReservationsWorkspace({
       document.body.style.overflow = previous;
       document.removeEventListener('keydown', dismiss);
     };
-  }, [open, saving]);
+  }, [open]);
 
   function renderActions(reservation: ReservationRow) {
     return (
@@ -280,7 +329,7 @@ export function ReservationsWorkspace({
     </span>
   );
   return (
-    <main className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <PageHeader title={copy.title} description={copy.description}
         meta={`${agency.name} · ${agency.timezone}`}
         action={<div className="flex flex-wrap items-center gap-2">
@@ -288,13 +337,14 @@ export function ReservationsWorkspace({
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span className="hidden sm:inline">{copy.refresh}</span>
           </Button>
-          <Button variant="primary" onClick={() => { setForm({ ...EMPTY_FORM }); setModalError(''); setQuote(null); setOpen(true); }}
+          <Button variant="primary" onClick={openBooking}
             disabled={!canBook} title={!canBook ? copy.createDisabled : undefined}>
             <Plus className="h-4 w-4" aria-hidden="true" /> {copy.newBooking}
           </Button>
         </div>} />
       {feedback ? <AlertBanner variant="success" onDismiss={() => setFeedback('')} dismissLabel={copy.close}>{feedback}</AlertBanner> : null}
       {loadError ? <AlertBanner variant="error">{loadError}</AlertBanner> : null}
+      {limited ? <AlertBanner variant="warning">Showing the latest 500 reservations by pickup date. Older bookings are not included in counts or search. Availability is checked separately on the server.</AlertBanner> : null}
       {!canBook ? <AlertBanner variant="warning">
         {eligibleVehicles.length === 0 ? copy.noVehicle : initialCustomers.length === 0 ? copy.noCustomer : copy.noRates}
       </AlertBanner> : null}
@@ -306,49 +356,49 @@ export function ReservationsWorkspace({
           { label: copy.upcoming, value: summary.confirmed, icon: Check, border: 'border-blue-200 dark:border-blue-900/50' },
           { label: copy.ongoing, value: summary.active, icon: CarFront, border: 'border-emerald-200 dark:border-emerald-900/50' },
         ].map(item => <div key={item.label}
-          className={`rounded-2xl border ${item.border} bg-white p-4 shadow-[0_1px_3px_rgba(11,18,32,.04)] dark:bg-slate-900`}>
+          className={`rounded-lg border ${item.border} bg-white p-4 shadow-[0_1px_3px_rgba(11,18,32,.04)] dark:bg-slate-900`}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{item.label}</span>
             <item.icon className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
           </div>
-          <p className="mt-3 font-mono text-3xl font-bold tabular-nums tracking-tight text-slate-950 dark:text-white">{item.value}</p>
+          <p className="mt-3 font-mono text-3xl font-bold tabular-nums tracking-tight text-slate-950 dark:text-white">{loadError && reservations.length === 0 ? '—' : item.value}</p>
         </div>)}
       </section>
 
       <Surface className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-slate-200 bg-[#F4F6FA] px-4 py-4 dark:border-slate-800 dark:bg-slate-950/50 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50 px-4 py-4 dark:border-slate-800 dark:bg-slate-950/50 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute start-3 top-3.5 h-4 w-4 text-slate-500" aria-hidden="true" />
             <input aria-label={copy.search} placeholder={copy.search} value={search}
-              onChange={event => setSearch(event.target.value)}
+              onChange={event => { setSearch(event.target.value); setPageNumber(1); }}
               className={`${fieldClass} ps-10`} />
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor="reservation-filter" className="text-xs font-semibold text-slate-600 dark:text-slate-300">{copy.filters}</label>
             <select id="reservation-filter" value={filter}
-              onChange={e => setFilter(e.target.value as typeof filter)}
+              onChange={e => { setFilter(e.target.value as typeof filter); setPageNumber(1); }}
               className={fieldClass}>
               <option value="all">{copy.all}</option>
               {RESERVATION_STATUSES.map(status => <option key={status} value={status}>{copy.statuses[status]}</option>)}
             </select>
           </div>
         </div>
-        {visible.length === 0 ? <EmptyState
+        {loadError && reservations.length === 0 ? <p role="status" className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">Reservation data is unavailable. Retry above.</p> : visible.length === 0 ? <EmptyState
           icon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}
           title={reservations.length === 0 ? copy.empty : copy.noResults}
           description={reservations.length === 0 ? copy.emptyHint : copy.noResults}
           action={canBook && reservations.length === 0
-            ? <Button variant="primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" />{copy.newBooking}</Button>
+            ? <Button variant="primary" onClick={openBooking}><Plus className="h-4 w-4" />{copy.newBooking}</Button>
             : undefined}
         /> : <>
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full border-collapse text-start text-sm">
               <thead className="bg-slate-50 text-start text-[11px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-950/50 dark:text-slate-300">
-                <tr>{[copy.reference,copy.vehicle,copy.customer,copy.pickup,copy.return,copy.total,copy.status,copy.filters].map((col,i) =>
-                  <th key={i} className="px-4 py-3 text-start font-semibold">{col}</th>)}</tr>
+                <tr>{[copy.reference,copy.vehicle,copy.customer,copy.pickup,copy.return,copy.total,copy.status,'Actions'].map((col,i) =>
+                  <th key={i} scope="col" className="px-4 py-3 text-start font-semibold">{col}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {visible.map(r => <tr key={r.id} className="transition-colors hover:bg-slate-50/75 dark:hover:bg-slate-800/30">
+                {visiblePage.rows.map(r => <tr key={r.id} className="transition-colors hover:bg-slate-50/75 dark:hover:bg-slate-800/30">
                   <td className="px-4 py-4 font-mono text-xs font-bold text-slate-900 dark:text-white" dir="ltr">{r.reference_code}</td>
                   <td className="max-w-52 px-4 py-4 text-xs font-semibold text-slate-900 dark:text-white">{vehicleName(r.vehicle_id)}</td>
                   <td className="max-w-48 px-4 py-4 text-xs text-slate-700 dark:text-slate-200">{customerName(r.customer_id)}</td>
@@ -361,9 +411,9 @@ export function ReservationsWorkspace({
               </tbody>
             </table>
           </div>
-          <div className="grid grid-cols-1 gap-3 bg-[#F4F6FA] p-3 md:grid-cols-2 lg:hidden dark:bg-slate-950/50">
-            {visible.map(r => <article key={r.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_6px_rgba(11,18,32,.04)] dark:border-slate-800 dark:bg-slate-900">
+          <div className="grid grid-cols-1 gap-3 bg-slate-50 p-3 md:grid-cols-2 lg:hidden dark:bg-slate-950/50">
+            {visiblePage.rows.map(r => <article key={r.id}
+              className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_2px_6px_rgba(11,18,32,.04)] dark:border-slate-800 dark:bg-slate-900">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="font-mono text-sm font-bold text-slate-950 dark:text-white" dir="ltr">{r.reference_code}</p>
                 {badge(r.status)}
@@ -391,12 +441,13 @@ export function ReservationsWorkspace({
           </div>
         </>}
         <p className="border-t border-slate-200 bg-slate-50/80 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400">
-          {copy.count(visible.length)} · {agency.name}
+          {visiblePage.first}–{visiblePage.last} of {visible.length} loaded matches · {agency.name}
         </p>
+        <nav aria-label="Reservation pagination" className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-4 py-3 text-xs dark:border-slate-800"><Button size="sm" disabled={visiblePage.page <= 1} onClick={() => setPageNumber(visiblePage.page - 1)}>Previous</Button><span>{visiblePage.page} / {visiblePage.pageCount}</span><Button size="sm" disabled={visiblePage.page >= visiblePage.pageCount} onClick={() => setPageNumber(visiblePage.page + 1)}>Next</Button></nav>
       </Surface>
 
       {open ? <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
-        onMouseDown={event => { if (event.target === event.currentTarget && !saving) setOpen(false); }}>
+        onMouseDown={event => { if (event.target === event.currentTarget) closeBooking(); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="reservation-create-title"
           className="flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-700 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl dark:bg-slate-900">
           <div className="flex items-start justify-between gap-4 bg-[#0B1220] px-5 py-4 text-white sm:px-6">
@@ -404,13 +455,13 @@ export function ReservationsWorkspace({
               <h2 id="reservation-create-title" className="font-display text-xl font-bold tracking-tight text-white">{copy.formTitle}</h2>
               <p className="mt-1 text-xs text-slate-300">{copy.formSubtitle}</p>
             </div>
-            <button type="button" disabled={saving} onClick={() => setOpen(false)}
+            <button type="button" disabled={saving} onClick={closeBooking}
               aria-label={copy.close} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400">
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           <form onSubmit={createBooking} className="flex min-h-0 flex-1 flex-col">
-            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+            <fieldset disabled={saving} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
               {modalError ? <AlertBanner variant="error">{modalError}</AlertBanner> : null}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -466,7 +517,7 @@ export function ReservationsWorkspace({
                   value={form.notes} onChange={e => editForm('notes', e.target.value)}
                   className={fieldClass} />
               </div>
-              {quote?.key === quoteKey ? <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
+              {quote?.key === quoteKey ? <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
                 <p className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                   <Check className="h-4 w-4" aria-hidden="true"/>{copy.quoteSuccess} · {copy.days(quote.value.chargedDays)}
                 </p>
@@ -485,9 +536,9 @@ export function ReservationsWorkspace({
               </div> : <p className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                 <AlertCircle className="h-4 w-4" aria-hidden="true"/>{copy.quoteFirst}
               </p>}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-[#F4F6FA] px-5 py-4 dark:border-slate-800 dark:bg-slate-950/70 sm:px-6">
-              <Button variant="ghost" onClick={() => setOpen(false)} disabled={saving}>{copy.cancel}</Button>
+            </fieldset>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-950/70 sm:px-6">
+              <Button variant="ghost" onClick={closeBooking} disabled={saving}>{copy.cancel}</Button>
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="secondary" onClick={calculateQuote} disabled={quoteBusy || saving}>
                   {quoteBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -504,6 +555,6 @@ export function ReservationsWorkspace({
           </form>
         </section>
       </div> : null}
-    </main>
+    </div>
   );
 }
