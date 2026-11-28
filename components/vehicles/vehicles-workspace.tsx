@@ -95,7 +95,8 @@ export function VehiclesWorkspace({
 
   const {vehicles,summary,compliance:complianceSummary,count,page,incompleteCompliance}=data;
   const [loadError,setLoadError]=useState<string|null>(null);
-  const complianceSchemaReady=true,pricingSchemaReady=true;
+  const complianceSchemaReady=true;
+  const [pricingSchemaReady,setPricingSchemaReady]=useState(true);
   const [refreshing,startTransition]=useTransition();
   const [feedbackBanner,setFeedbackBanner]=useState<string|null>(null);
   const [filters,setFilterState]=useState<VehicleFilterState>(query);
