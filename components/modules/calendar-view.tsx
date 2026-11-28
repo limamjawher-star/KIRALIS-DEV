@@ -125,7 +125,7 @@ export function CalendarView({
         description={moduleCopy.description}
         meta={`${agency.name} · ${agencyTimeZone}`}
         action={<Link href="/reservations"
-          className="inline-flex h-10 items-center gap-2 rounded-xl border border-blue-700 bg-[#1D4ED8] px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-indigo-700 bg-indigo-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
           <CalendarRange className="h-4 w-4" aria-hidden="true"/>
           {copy.openBookings}
           <ArrowUpRight className="h-3.5 w-3.5 rtl:-rotate-90" aria-hidden="true"/>
@@ -133,29 +133,29 @@ export function CalendarView({
       />
       {initialError ? <AlertBanner variant="error">{initialError}</AlertBanner> : null}
       {limited ? <AlertBanner variant="warning">Calendar includes only the latest 500 reservations. Missing activities do not prove availability; check the booking quote before confirming.</AlertBanner> : null}
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-        <label className="flex min-w-0 items-center gap-2 text-xs font-medium">Vehicle <select aria-label="Filter calendar by vehicle" value={vehicleFilter} onChange={e => setVehicleFilter(e.target.value)} className="min-w-0 max-w-[210px] rounded-md border border-slate-300 bg-white p-2 text-xs dark:border-slate-700 dark:bg-slate-900"><option value="all">All vehicles</option>{vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}</select></label>
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <label className="flex min-w-0 items-center gap-2 text-xs font-medium">Vehicle <select aria-label="Filter calendar by vehicle" value={vehicleFilter} onChange={e => setVehicleFilter(e.target.value)} className="min-h-11 min-w-0 max-w-[210px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="all">All vehicles</option>{vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}</select></label>
         <label className="flex items-center gap-2 text-xs font-medium"><input type="checkbox" checked={includeTentative} onChange={e => setIncludeTentative(e.target.checked)} className="h-4 w-4 accent-indigo-600" /> Include tentative bookings</label>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <Surface className="overflow-hidden xl:col-span-2">
-          <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-950/60 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-3">
+        <Surface className="min-w-0 overflow-hidden xl:col-span-2">
+          <div className="flex flex-col gap-3 border-b border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-950/60 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
                 <button type="button" onClick={() => moveMonth(-1)}
                   aria-label={dict.calendar.previousMonth}
-                  className="inline-flex h-10 w-10 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-200 dark:hover:bg-slate-800">
+                  className="inline-flex h-11 w-11 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-200 dark:hover:bg-slate-800">
                   <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true"/>
                 </button>
                 <button type="button" onClick={() => moveMonth(1)}
                   aria-label={dict.calendar.nextMonth}
-                  className="inline-flex h-10 w-10 items-center justify-center border-s border-slate-300 text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                  className="inline-flex h-11 w-11 items-center justify-center border-s border-slate-300 text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                   <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true"/>
                 </button>
               </div>
               <Button variant="secondary" size="sm" onClick={handleToday}>{dict.calendar.today}</Button>
-              <h2 className="ms-1 font-display text-base font-bold tracking-tight text-slate-950 dark:text-white">
+              <h2 className="ms-1 font-display text-lg font-semibold tracking-tight text-slate-950 dark:text-white">
                 {monthHeading}
               </h2>
             </div>
@@ -181,11 +181,12 @@ export function CalendarView({
                   <button key={cell.isoDate} type="button"
                     onClick={() => { setSelectedDate(cell.isoDate); if (!cell.inCurrentMonth) setCoords(parseIsoToMonth(cell.isoDate)); }}
                     aria-pressed={isSelected}
+                    aria-current={cell.isToday ? "date" : undefined}
                     aria-label={`${cell.isoDate}: ${copy.eventCount(events.length)}`}
                     className={cn(
-                      'flex min-h-14 min-w-0 flex-col items-start justify-between rounded-xl border px-1.5 py-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[72px] sm:p-2',
+                      'flex min-h-16 min-w-0 flex-col items-center justify-between rounded-lg border px-0.5 py-2 sm:items-start text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[88px] sm:p-2',
                       isSelected
-                        ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600/20 dark:border-blue-500 dark:bg-blue-950/40'
+                        ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600/20 dark:border-indigo-500 dark:bg-indigo-950/40'
                         : 'border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800',
                       !cell.inCurrentMonth && !isSelected && 'bg-slate-50/80 dark:bg-slate-950/50'
                     )}
@@ -197,7 +198,7 @@ export function CalendarView({
                         : cell.inCurrentMonth ? 'font-semibold text-slate-900 dark:text-white'
                           : 'text-slate-400 dark:text-slate-500'
                     )}>{cell.dayOfMonth}</span>
-                    {events.length > 0 ? <span className="flex w-full flex-wrap items-center justify-start gap-1">
+                    {events.length > 0 ? <span className="flex w-full flex-wrap items-center justify-center gap-1 sm:justify-start">
                       <span className={cn('inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1 font-mono text-[10px] font-bold tabular-nums',
                         isSelected ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white')}>
                         {events.length}
@@ -234,9 +235,9 @@ export function CalendarView({
           }
         </Surface>
 
-        <Surface className="overflow-hidden self-start">
+        <Surface className="min-w-0 overflow-hidden self-start">
           <div className="border-b border-slate-200 bg-slate-50 px-5 py-4 text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-white">
-            <p className="text-xs font-medium text-slate-400">{dict.calendar.selectedDateLabel}</p>
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-300">{dict.calendar.selectedDateLabel}</p>
             <p dir="ltr" className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums dark:text-white">{selectedDate}</p>
             <p className="mt-1 text-xs text-slate-300">{copy.eventCount(selectedEvents.length)} · {agencyTimeZone}</p>
           </div>

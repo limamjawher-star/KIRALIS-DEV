@@ -38,12 +38,12 @@ export function StatStrip({ items, className }: StatStripProps) {
   const colsClass =
     items.length === 3
       ? 'grid-cols-1 sm:grid-cols-3'
-      : 'grid-cols-2 lg:grid-cols-4';
+      : 'grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4';
 
   return (
     <div
       className={cn(
-        'grid gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 shadow-[0_1px_3px_rgba(11,18,32,0.05)] dark:border-slate-800 dark:bg-slate-800 dark:shadow-none',
+        'grid min-w-0 gap-3',
         colsClass,
         className
       )}
@@ -53,24 +53,24 @@ export function StatStrip({ items, className }: StatStripProps) {
         return (
           <div
             key={item.id}
-            className="relative min-w-0 bg-white px-4 py-3.5 sm:px-5 sm:py-4 dark:bg-[#0F172A] dark:hover:bg-slate-900"
+            className="relative flex min-h-[132px] min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-[#111827]"
           >
             <div
               aria-hidden="true"
               className={cn('mb-2 h-[2px] w-5 rounded-full', TOP_BAR_TONE_CLASSES[tone])}
             />
-            <p className="truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <p className="break-words text-xs font-semibold text-slate-600 dark:text-slate-400">
               {item.label}
             </p>
             <p
               className={cn(
-                'mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-[26px] sm:leading-none',
+                'mt-2 break-words font-display text-2xl font-bold tracking-tight tabular-nums sm:text-[28px]',
                 VALUE_TONE_CLASSES[tone]
               )}
             >
               {item.value}
             </p>
-            <p className="mt-2 text-[11px] font-medium text-slate-500 sm:text-xs dark:text-slate-400">
+            <p className="mt-auto pt-3 text-xs font-medium text-slate-500 sm:text-xs dark:text-slate-400">
               {item.note}
             </p>
           </div>

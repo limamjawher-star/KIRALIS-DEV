@@ -19,7 +19,7 @@ type ProfileFields = {
   name:string;legalName:string;email:string;phone:string;city:string;address:string;
 };
 const INPUT = 'min-h-11 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:disabled:bg-slate-950/60';
-const PANEL = 'overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.12)] dark:border-slate-800 dark:bg-[#111827]';
+const PANEL = 'overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.12)] dark:border-slate-800 dark:bg-[#111827]';
 const value=(v:string|null)=>v??'';
 function initial(agency:AgencyRecord):ProfileFields{
   return {
@@ -98,7 +98,7 @@ export function SettingsView({agency,role}:SettingsViewProps) {
               <Building2 className="h-4 w-4"/>
             </span>
             <div>
-              <h2 className="text-sm font-bold text-slate-950 dark:text-white">Business profile</h2>
+              <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">Business profile</h2>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {canEdit?'These details are visible to your agency staff.':'Only the agency owner can edit these details.'}
               </p>
@@ -135,7 +135,7 @@ export function SettingsView({agency,role}:SettingsViewProps) {
         <div className="min-w-0 space-y-4">
           <section className={PANEL}>
             <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-              <h2 className="text-sm font-bold text-slate-950 dark:text-white">Workspace</h2>
+              <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">Workspace</h2>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Account and regional defaults</p>
             </div>
             <dl className="divide-y divide-slate-100 px-5 dark:divide-slate-800">
@@ -154,7 +154,7 @@ export function SettingsView({agency,role}:SettingsViewProps) {
           </section>
           <section className={PANEL}>
             <div className="px-5 py-4">
-              <h2 className="text-sm font-bold text-slate-950 dark:text-white">Appearance</h2>
+              <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">Appearance</h2>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Choose a comfortable workspace theme.</p>
               <button type="button" onClick={toggleTheme}
                 aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'}

@@ -50,7 +50,7 @@ const EN_TEXT: Copy = {
   };
 const TEXT: Record<'fr'|'en'|'ar',Copy> = {fr:EN_TEXT,en:EN_TEXT,ar:EN_TEXT};
 const CONDITION_VALUES: readonly VehicleCondition[]=['good','minor_wear','damage'];
-const PANEL='min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]';
+const PANEL='min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]';
 const FIELD='min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 const LABEL='mb-1.5 block text-[11px] font-semibold text-slate-700 dark:text-slate-300';
 
@@ -200,7 +200,7 @@ export function HandoverWorkspace({
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className={PANEL}>
           <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-950 dark:text-white">{copy.record}</h3>
+            <h3 className="font-display text-base font-semibold text-slate-950 dark:text-white">{copy.record}</h3>
             <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{copy.attestation}</p>
           </div>
           <form onSubmit={submit} onChange={event=>{if((event.target as HTMLElement).id!=='handover-attestation')setAttested(false);}} className="space-y-4 p-5">
@@ -308,7 +308,7 @@ export function HandoverWorkspace({
         </div>
         <div className={PANEL}>
           <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-950 dark:text-white">{copy.records}</h3>
+            <h3 className="font-display text-base font-semibold text-slate-950 dark:text-white">{copy.records}</h3>
             <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{copy.immutable}</p>
           </div>
           <div className="flex flex-wrap gap-2 border-b border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/40"><input type="search" aria-label="Search inspection history" placeholder="Booking or vehicle" value={historySearch} onChange={e=>{setHistorySearch(e.target.value);setHistoryPage(1);}} className={cn(FIELD,'min-w-0 flex-1')} /><select aria-label="Inspection type" value={historyKind} onChange={e=>{setHistoryKind(e.target.value as 'all'|InspectionKind);setHistoryPage(1);}} className="rounded-md border border-slate-300 bg-white px-2 text-xs dark:border-slate-700 dark:bg-slate-900"><option value="all">All inspections</option><option value="pickup">Pickup</option><option value="return">Return</option></select></div>

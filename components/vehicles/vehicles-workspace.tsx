@@ -426,7 +426,7 @@ export function VehiclesWorkspace({
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       <PageHeader
         title={copy.header.title}
         description={copy.header.description}
@@ -689,9 +689,10 @@ export function VehiclesWorkspace({
       )}
 
       {/* Inventory table & card surface */}
-      <Surface className="overflow-hidden">
+      <Surface className="min-w-0 overflow-hidden">
+        <div className="border-b border-slate-100 px-4 py-4 dark:border-slate-800 sm:px-5"><h2 className="font-display text-base font-semibold">Vehicle inventory</h2></div>
         {/* Toolbar: Search, status segmented control, mobile filter sheet trigger, desktop inline filters */}
-        <div className="space-y-3 border-b border-slate-200 bg-slate-50 p-3.5 sm:px-5 sm:py-4 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="space-y-3 border-b border-slate-200 bg-white p-3.5 sm:px-5 sm:py-4 dark:border-slate-800 dark:bg-slate-950/60">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex w-full items-center gap-2 lg:max-w-sm">
               <div className="relative min-w-0 flex-1">
@@ -936,31 +937,31 @@ export function VehiclesWorkspace({
           <>
             {/* Desktop high-density table (lg+ to avoid 8-column squeeze on 768px tablet) */}
             <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full border-collapse text-sm">
+              <table aria-label="Vehicle inventory" className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-white text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-[#0F172A] dark:text-slate-400">
-                    <th className="px-4 py-3 text-start">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-[#0F172A] dark:text-slate-400">
+                    <th scope="col" className="px-4 py-3 text-start">
                       {copy.list.colVehicle}
                     </th>
-                    <th className="px-4 py-3 text-start">
+                    <th scope="col" className="px-4 py-3 text-start">
                       {copy.list.colPlate}
                     </th>
-                    <th className="px-4 py-3 text-start">
+                    <th scope="col" className="px-4 py-3 text-start">
                       {copy.list.colSpecs}
                     </th>
-                    <th className="px-4 py-3 text-end">
+                    <th scope="col" className="px-4 py-3 text-end">
                       {copy.list.colOdometer}
                     </th>
-                    <th className="px-4 py-3 text-end">
+                    <th scope="col" className="px-4 py-3 text-end">
                       {copy.list.colDailyRate}
                     </th>
-                    <th className="px-4 py-3 text-start">
+                    <th scope="col" className="px-4 py-3 text-start">
                       {copy.list.colCompliance}
                     </th>
-                    <th className="px-4 py-3 text-start">
+                    <th scope="col" className="px-4 py-3 text-start">
                       {copy.list.colStatus}
                     </th>
-                    <th className="px-4 py-3 text-end">
+                    <th scope="col" className="px-4 py-3 text-end">
                       {copy.list.colActions}
                     </th>
                   </tr>
@@ -1192,7 +1193,7 @@ export function VehiclesWorkspace({
                 return (
                   <article
                     key={vehicle.id}
-                    className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
                   >
                     <button
                       type="button"

@@ -209,7 +209,7 @@ export function CustomersDirectory({
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       <PageHeader
         title={copy.title}
         description={copy.description}
@@ -298,9 +298,10 @@ export function CustomersDirectory({
         ]}
       />}
 
-      <Surface className="overflow-hidden" aria-busy={refreshing}>
+      <Surface className="min-w-0 overflow-hidden" aria-busy={refreshing}>
+        <div className="border-b border-slate-100 px-4 py-4 dark:border-slate-800 sm:px-5"><h2 className="font-display text-base font-semibold">Customer directory</h2></div>
         {/* Search, customer type filter & sort toolbar */}
-        <div className="space-y-3 border-b border-slate-200 bg-slate-50 p-4 sm:px-5 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="space-y-3 border-b border-slate-200 bg-white p-4 sm:px-5 dark:border-slate-800 dark:bg-slate-950/60">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative w-full lg:max-w-md">
               <Search
@@ -438,7 +439,7 @@ export function CustomersDirectory({
                 className="w-full border-collapse text-sm"
               >
                 <thead>
-                  <tr className="border-b border-slate-200 bg-white text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-[#0F172A] dark:text-slate-400">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-[#0F172A] dark:text-slate-400">
                     <th scope="col" className="px-5 py-3 text-start">
                       {copy.columns.customer}
                     </th>
@@ -599,7 +600,7 @@ export function CustomersDirectory({
                     key={customer.id}
                     onClick={() => openCustomerDetail(customer.id)}
                     className={cn(
-                      'cursor-pointer space-y-3 rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 active:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:active:bg-slate-800/70',
+                      'cursor-pointer space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 active:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:active:bg-slate-800/70',
                       isSelected &&
                         'border-[#1D4ED8]/60 bg-blue-50/50 dark:border-blue-500/60 dark:bg-blue-950/35'
                     )}

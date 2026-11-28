@@ -16,7 +16,7 @@ export interface TeamWorkspaceProps {
  initialInvitations:TeamInvitation[];
  schemaReady:boolean;limited:boolean;initialError:string|null;now:string;
 }
-const PANEL='overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
+const PANEL='overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
 const INPUT='min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 const BADGE='rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold capitalize text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300';
 
@@ -158,7 +158,7 @@ export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
          <section className={PANEL}>
            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-             <div><h2 className="text-sm font-bold text-slate-950 dark:text-white">Staff members</h2>
+             <div><h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">Staff members</h2>
                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">People with access to this agency</p></div>
              <span className={BADGE}>{error||!ready?'—':members.length+' loaded members'}</span>
            </div>
@@ -184,7 +184,7 @@ export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
          <section className={PANEL}>
            <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
              <UserPlus className="h-4 w-4 text-indigo-600 dark:text-indigo-300"/>
-             <h2 className="text-sm font-bold text-slate-950 dark:text-white">Invite staff</h2>
+             <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">Invite staff</h2>
            </div>
            <form onSubmit={createInvite} className="space-y-4 p-5">
              <div>
@@ -226,7 +226,7 @@ export function TeamWorkspace({agency,role,initialMembers,initialInvitations,
        </div>
        <section className={PANEL}>
          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-           <div><h2 className="text-sm font-bold text-slate-950 dark:text-white">Invitation history</h2>
+           <div><h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">Invitation history</h2>
              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Awaiting email verification and acceptance</p></div>
            <span className={BADGE}>{ready&&!error?awaiting.length+' loaded pending':'—'}</span>
          </div>

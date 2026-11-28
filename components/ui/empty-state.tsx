@@ -25,10 +25,10 @@ export function EmptyState({
         className
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-300/85 bg-[#F4F6FA] text-slate-700 shadow-[0_1px_2px_rgba(11,18,32,0.05)] dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300">
         {icon}
       </div>
-      <h2 className="font-display text-base font-bold tracking-tight text-slate-950 dark:text-white">
+      <h2 className="font-display text-lg font-semibold tracking-tight text-slate-950 dark:text-white">
         {title}
       </h2>
       <p className="mt-1.5 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">

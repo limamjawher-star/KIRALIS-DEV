@@ -69,7 +69,7 @@ export interface ContractsWorkspaceProps {
   inspectionLimited: boolean;
   inspectionError: string | null;
 }
-const PANEL = 'min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
+const PANEL = 'min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
 
 export function ContractsWorkspace({
   agency, role, reservations, vehicles, customers, reservationsLimited = false,
@@ -181,7 +181,7 @@ export function ContractsWorkspace({
             <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
               {agency.name} · {copy.privateDraft}
             </p>
-            <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+            <h1 className="mt-1 font-display text-[30px] font-bold tracking-tight text-slate-950 dark:text-white">
               {copy.title}
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -228,7 +228,7 @@ export function ContractsWorkspace({
         <section className={PANEL}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
             <div>
-              <h2 className="text-sm font-bold text-slate-950 dark:text-white">{copy.existing}</h2>
+              <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">{copy.existing}</h2>
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{copy.intro}</p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-[10.5px] font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
@@ -268,7 +268,7 @@ export function ContractsWorkspace({
         </section>
         <section className={PANEL}>
           <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-            <h2 className="text-sm font-bold text-slate-950 dark:text-white">{copy.ready}</h2>
+            <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">{copy.ready}</h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{copy.intro}</p>
           </div>
           <div className="max-h-[380px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
