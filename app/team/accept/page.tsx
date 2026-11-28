@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound,redirect } from 'next/navigation';
 import { getAuthenticatedUser } from '@/lib/supabase/server';
-import { hashInvitationToken } from '@/lib/team/domain';
+import { hashInvitationToken } from '@/lib/team/tokens';
 import { AcceptTeamInvitation } from '@/components/modules/accept-team-invitation';
 
 export const dynamic='force-dynamic';
