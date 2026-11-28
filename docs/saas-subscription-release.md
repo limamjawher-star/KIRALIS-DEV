@@ -15,3 +15,5 @@ Never put a real UUID or email in the public repository. No admin granted automa
 Migration source staged in main. Apply only after rollback SQL verification; historical live migration timestamp can differ from source filename. Test with synthetic actors, verify nonadmin denial, isolation, duplicate reference and stale version, new trial creation, and renewal math. Commercial hosting, SMTP, signed-in acceptance, billing legality and complete access enforcement remain gates. Do not automatically block expired agencies until all RLS and RPC paths are covered, including direct Data API access and read/export recovery.
 
 See [commercial access and revenue](commercial-access-and-revenue.md) for the follow-up controls and activation requirements.
+
+See [subscription confirmations, reminders and MFA](subscription-billing-security.md) for the current security and billing workflow.
