@@ -117,8 +117,8 @@ export function ResetPasswordForm({
     return (
       <div className="space-y-4">
         <AuthAlert variant="warning" title="Reset link expired">
-          Ouvrez le lien reçu par e-mail depuis votre messagerie pour définir un
-          nouveau mot de passe, ou demandez un nouveau lien ci-dessous.
+          Open your email reset link to choose a
+          new password, or request a new link below.
         </AuthAlert>
 
         <Link
