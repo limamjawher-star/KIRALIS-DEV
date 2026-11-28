@@ -29,7 +29,7 @@ export function AppShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isStandaloneShell =
-    isPublicAuthPath(pathname) || isOnboardingPath(pathname);
+    isPublicAuthPath(pathname) || isOnboardingPath(pathname) || pathname === '/team/accept';
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMobileMenuOpen(false));
