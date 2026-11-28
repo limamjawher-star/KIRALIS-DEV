@@ -42,9 +42,9 @@ test('Runtime displays English-only copy with no language switching',()=>{
 });
 test('Mobile staff navigation exposes bookings, not unfinished dummy modules',()=>{
   const visible=new Set(NAV_ITEMS.map(x=>x.key));
-  for(const moduleKey of ['dashboard','reservations','vehicles','customers','contracts','calendar','reports','settings','maintenance','team'])
+  for(const moduleKey of ['dashboard','reservations','vehicles','customers','contracts','calendar','reports','settings','maintenance','team','payments'])
     assert.ok(visible.has(moduleKey as typeof NAV_ITEMS[number]['key']),moduleKey);
-  for(const moduleKey of ['assistant','payments'])
+  for(const moduleKey of ['assistant'])
     assert.equal(visible.has(moduleKey as typeof NAV_ITEMS[number]['key']),false);
 });
 test('Profile API authenticates, authorizes, validates and scopes updates',()=>{
@@ -62,4 +62,13 @@ test('Layout is English-only with no untranslated switcher or fake phase labels'
   assert.doesNotMatch(read('components/layout/topbar.tsx'),/SUPPORTED_LOCALES|setLocale/);
   assert.doesNotMatch(read('components/layout/sidebar.tsx'),/SUPPORTED_LOCALES|setLocale/);
   assert.doesNotMatch(read('components/ui/page-header.tsx'),/noDatabaseConnected|phase1Label/);
+});
+
+test('Finance route exposes a real role-gated workflow, not a placeholder',()=>{
+ const page=fs.readFileSync(path.join(process.cwd(),'app/payments/page.tsx'),'utf8');
+ const api=fs.readFileSync(path.join(process.cwd(),'app/api/payments/route.ts'),'utf8');
+ assert.match(page,/canManageFinance\(activeMembership.role\)/);
+ assert.match(page,/loadFinance\(activeAgency.id\)/);
+ assert.match(api,/canManageFinance\(ctx.activeMembership.role\)/);
+ assert.match(api,/validateFinanceDraft/);
 });
