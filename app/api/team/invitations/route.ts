@@ -3,8 +3,8 @@ import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { NO_STORE_CACHE_HEADERS } from '@/lib/auth/validation';
 import { resolveAuthenticatedAgencyForApi } from '@/lib/vehicles/server';
 import { listAgencyTeam } from '@/lib/team/server';
+import { createInvitationToken,hashInvitationToken } from '@/lib/team/tokens';
 import {
- createInvitationToken,hashInvitationToken,
  validateInvitationInput,isTeamSchemaMissing,
 } from '@/lib/team/domain';
 
