@@ -78,7 +78,7 @@ BEGIN
  IF enabled IS FALSE THEN RETURN; END IF;
  SELECT * INTO s FROM public.agency_subscriptions WHERE agency_id=p_agency_id FOR SHARE;
  IF NOT FOUND OR s.approval_status<>'approved' OR NOT
- (s.trial_ends_at>now() OR (s.paid_started_at<=now() AND s.paid_ends_at>now())) THEN
+ (s.trial_ends_at>now() OR COALESCE(s.paid_started_at<=now() AND s.paid_ends_at>now(),false)) THEN
   RAISE EXCEPTION 'Workspace read-only: approval or subscription required' USING ERRCODE='42501';
  END IF;
 END $guard$;
