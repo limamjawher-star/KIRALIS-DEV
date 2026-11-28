@@ -172,3 +172,5 @@ body {
 .kiralis-shell #main-content :where(tbody td,tbody th) { border-bottom:1px solid color-mix(in srgb,var(--kiralis-border) 60%,transparent); }
 .kiralis-shell #main-content :where(tbody tr:last-child td,tbody tr:last-child th) { border-bottom:0; }
 .kiralis-shell #main-content :where(table button,table a):focus-visible { outline:2px solid var(--kiralis-accent); outline-offset:2px; }
+
+body.kiralis-detail-lock { overflow:hidden; }

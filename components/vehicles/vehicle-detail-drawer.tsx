@@ -89,8 +89,8 @@ function VehicleDetailDrawerContent({
   function jump(id:string){panel.current?.querySelector<HTMLElement>('#'+id)?.scrollIntoView({block:'start'});}
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const alreadyLocked=document.body.classList.contains('kiralis-detail-lock');
+    document.body.classList.add('kiralis-detail-lock');
 
     function handleKeyDown(event: KeyboardEvent) {
       if(event.key==='Tab'&&panel.current){const items=Array.from(panel.current.querySelectorAll<HTMLElement>('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])')).filter(el=>el.getClientRects().length>0);const first=items[0],last=items.at(-1);if(first&&last){if(event.shiftKey&&(document.activeElement===first||!panel.current.contains(document.activeElement))){event.preventDefault();last.focus();}else if(!event.shiftKey&&(document.activeElement===last||!panel.current.contains(document.activeElement))){event.preventDefault();first.focus();}}}
@@ -100,7 +100,7 @@ function VehicleDetailDrawerContent({
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      if(!alreadyLocked)document.body.classList.remove('kiralis-detail-lock');
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mutating, onClose]);
