@@ -19,23 +19,7 @@ type PreviewCopy = {
   priceNote: string; print: string; back: string; notSigned: string; notPaid: string;
   pickupPlace: string; returnPlace: string;
 };
-const COPY: Record<'fr'|'en'|'ar',PreviewCopy> = {
-  fr: {
-    overline:'KIRALIS · fiche de préparation',title:'Fiche de location',draft:'DOCUMENT DE TRAVAIL',
-    disclaimer:'Aperçu non contractuel tiré des données actuelles. Aucune clause juridique, signature électronique ou émission de contrat n’est fournie.',
-    liveRecords:'Données actuelles · aucune version juridique figée',
-    agency:'Agence',renter:'Locataire',vehicle:'Véhicule',rentalDetails:'Période de location',
-    summary:'Réservations et montants',bookedValue:'Montant réservé',deposit:'Caution prévue',
-    currencyNote:'Montants réservés, pas nécessairement encaissés.',
-    pickup:'Départ prévu',return:'Retour prévu',plate:'Immatriculation',model:'Modèle',
-    odometer:'Kilométrage enregistré',insurance:'Échéance assurance',
-    bookingRef:'Référence réservation',customerPhone:'Téléphone client',
-    priceNote:'Les taxes et conditions de paiement doivent être validées selon le pays et le contrat réel.',
-    print:'Imprimer / enregistrer en PDF',back:'Retour aux contrats',
-    notSigned:'Non signé',notPaid:'Aucun paiement attesté par ce document',
-    pickupPlace:'Lieu de départ',returnPlace:'Lieu de retour',
-  },
-  en: {
+const EN_COPY: PreviewCopy = {
     overline:'KIRALIS · preparation sheet',title:'Rental summary',draft:'WORKING DOCUMENT',
     disclaimer:'Non-binding preview from current live records. No approved legal terms, electronic signatures or contract issuance are provided.',
     liveRecords:'Current data · no immutable legal snapshot',
@@ -49,23 +33,8 @@ const COPY: Record<'fr'|'en'|'ar',PreviewCopy> = {
     print:'Print / save as PDF',back:'Back to contracts',
     notSigned:'Not signed',notPaid:'No payment is certified by this sheet',
     pickupPlace:'Pickup location',returnPlace:'Return location',
-  },
-  ar: {
-    overline:'KIRALIS · ورقة تحضير',title:'ملخص الكراء',draft:'وثيقة عمل داخلية',
-    disclaimer:'معاينة غير ملزمة مستخرجة من البيانات الحالية. لا تتضمن شروطاً قانونية معتمدة أو توقيعاً إلكترونياً أو إصدار عقد.',
-    liveRecords:'بيانات حالية · ليست نسخة قانونية ثابتة',
-    agency:'الوكالة',renter:'المكتري',vehicle:'السيارة',rentalDetails:'مدة الكراء',
-    summary:'الحجز والمبالغ',bookedValue:'المبلغ المحجوز',deposit:'الضمان المتوقع',
-    currencyNote:'مبالغ الحجز وليست بالضرورة مبالغ مقبوضة.',
-    pickup:'موعد التسليم',return:'موعد الإرجاع',plate:'الترقيم',model:'الطراز',
-    odometer:'عداد الكيلومترات',insurance:'انتهاء التأمين',
-    bookingRef:'مرجع الحجز',customerPhone:'هاتف العميل',
-    priceNote:'تُراجع الضرائب وشروط الدفع حسب القوانين المحلية والعقد القانوني النهائي.',
-    print:'طباعة / حفظ PDF',back:'الرجوع إلى العقود',
-    notSigned:'غير موقّع',notPaid:'هذه الورقة لا تثبت قبض أي دفعة',
-    pickupPlace:'مكان التسليم',returnPlace:'مكان الإرجاع',
-  }
-};
+  };
+const COPY: Record<'fr'|'en'|'ar',PreviewCopy> = {fr:EN_COPY,en:EN_COPY,ar:EN_COPY};
 
 type Props = { agency:AgencyRecord; booking:ReservationRow;
   vehicle:VehicleRecord; customer:CustomerRecord; };
