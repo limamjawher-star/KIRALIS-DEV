@@ -2,21 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { motion } from 'motion/react';
 import { isOnboardingPath, type AgencySummary } from '@/lib/agency/types';
 import { isPublicAuthPath } from '@/lib/auth/validation';
-import type { SupportedLocale } from '@/lib/currency';
 import type { SupabasePublicEnv } from '@/lib/supabase/env';
-import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
-
-const FOOTER_BRAND_BY_LOCALE: Record<SupportedLocale, string> = {
-  fr: 'KIRALIS · Plateforme de gestion d’agence de location',
-  en: 'KIRALIS · Car rental agency management platform',
-  ar: 'KIRALIS · منصة إدارة وكالات كراء السيارات',
-};
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -34,12 +25,11 @@ export function AppShell({
   agencies = [],
 }: AppShellProps) {
   const pathname = usePathname();
-  const { locale } = useAppPreferences();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isStandaloneShell =
-    isPublicAuthPath(pathname) || isOnboardingPath(pathname);
+    isPublicAuthPath(pathname) || isOnboardingPath(pathname) || pathname === '/team/accept';
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMobileMenuOpen(false));
@@ -51,7 +41,8 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-[#ECEFF4] text-slate-950 dark:bg-[#070B14] dark:text-slate-100">
+    <div className="kiralis-shell flex min-h-screen bg-[var(--kiralis-canvas)] text-slate-950 dark:text-slate-100">
+      <a href="#main-content" className="sr-only z-[70] rounded-md bg-white px-4 py-3 font-semibold text-indigo-700 focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:ring-2 focus:ring-indigo-600 dark:bg-slate-900 dark:text-indigo-300">Skip to main content</a>
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -59,7 +50,7 @@ export function AppShell({
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="kiralis-shell-content flex min-w-0 flex-1 flex-col">
         <Topbar
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           userEmail={userEmail}
@@ -70,33 +61,15 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-5 pb-24 sm:px-6 sm:pt-6 md:pb-8 lg:px-8 lg:pb-10"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] outline-none sm:px-6 sm:pt-6 md:pb-8 lg:px-8 lg:pb-10"
         >
-          <motion.div
-            key={pathname}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          >
+          <div className="min-w-0">
             {children}
-          </motion.div>
+          </div>
         </main>
 
-        <footer className="mt-auto hidden border-t border-slate-300/75 bg-white/60 px-6 py-3 text-xs text-slate-500 lg:block lg:px-8 dark:border-slate-800/90 dark:bg-slate-950/40 dark:text-slate-400">
-          <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4">
-            <span className="font-medium text-slate-600 dark:text-slate-300">
-              {FOOTER_BRAND_BY_LOCALE[locale]}
-            </span>
-            <span
-              dir="ltr"
-              className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400"
-            >
-              {activeAgency
-                ? `${activeAgency.name} · ${activeAgency.slug} · TND · Africa/Tunis`
-                : 'TND · Africa/Tunis'}
-            </span>
-          </div>
-        </footer>
+
       </div>
 
       <MobileBottomNav

@@ -1,14 +1,21 @@
-import type { Metadata } from 'next';
-import { TableModuleView } from '@/components/modules/table-module-view';
-import { requireActiveAgencyContext } from '@/lib/agency/server';
 
-export const dynamic = 'force-dynamic';
-
-export const metadata: Metadata = {
-  title: 'Maintenance — KIRALIS',
-};
-
-export default async function MaintenancePage() {
-  await requireActiveAgencyContext();
-  return <TableModuleView moduleKey="maintenance" />;
+import type {Metadata} from 'next';
+import {requireActiveAgencyContext} from '@/lib/agency/server';
+import {listAgencyVehicles} from '@/lib/vehicles/server';
+import {getTodayIsoDateInTimeZone} from '@/lib/vehicles/compliance';
+import {ComplianceView} from '@/components/modules/compliance-view';
+import {MaintenanceWorkspace} from '@/components/maintenance/maintenance-workspace';
+import {loadMaintenance} from '@/lib/maintenance/server';
+import {canManageFinance} from '@/lib/finance/domain';
+export const dynamic='force-dynamic';
+export const metadata:Metadata={title:'Maintenance — KIRALIS'};
+export default async function MaintenancePage(){
+ const {activeAgency,activeMembership}=await requireActiveAgencyContext();
+ const manage=canManageFinance(activeMembership.role);
+ const [fleet,service]=await Promise.all([listAgencyVehicles(activeAgency.id),manage?loadMaintenance(activeAgency.id):Promise.resolve(null)]);
+ const today=getTodayIsoDateInTimeZone(activeAgency.timezone);
+ return <div className="space-y-8" key={activeAgency.id+':'+activeMembership.role}>
+ {service?<MaintenanceWorkspace agencyId={activeAgency.id} vehicles={fleet.vehicles} today={today} {...service} error={service.error||fleet.error}/>:<p className="text-sm text-slate-500">Service records and costs are restricted to owners and managers. Document compliance remains available below.</p>}
+ <ComplianceView agency={activeAgency} vehicles={fleet.vehicles} error={fleet.error} schemaReady={fleet.complianceSchemaReady} today={today}/>
+ </div>;
 }

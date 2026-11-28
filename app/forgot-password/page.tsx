@@ -7,12 +7,12 @@ import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Mot de passe oublié — KIRALIS',
+  title: 'Forgot password — KIRALIS',
 };
 
 const ERROR_MESSAGES: Record<string, string> = {
   recovery_link_invalid:
-    'Ce lien de réinitialisation est invalide ou a expiré. Veuillez saisir votre adresse e-mail pour en recevoir un nouveau.',
+    'This reset link is invalid or expired. Enter your email to request a new one.',
 };
 
 interface ForgotPasswordPageProps {
@@ -30,17 +30,17 @@ export default async function ForgotPasswordPage({
 
   return (
     <AuthShell
-      title="Mot de passe oublié"
-      subtitle="Indiquez votre adresse e-mail pour recevoir un lien de réinitialisation."
+      title="Forgot password"
+      subtitle="Enter your email to reset your password."
       supabaseConfigured={Boolean(supabasePublicEnv)}
       footer={
         <p>
-          Vous vous souvenez de votre mot de passe ?{' '}
+          Remember your password?{' '}
           <Link
             href="/login"
             className="font-semibold text-blue-700 hover:text-blue-800 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
           >
-            Retour à la connexion
+            Back to sign in
           </Link>
         </p>
       }

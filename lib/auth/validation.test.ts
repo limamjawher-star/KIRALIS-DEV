@@ -69,26 +69,26 @@ test('email and password validators enforce French validation rules', () => {
   assert.equal(validatePasswordConfirmation('StrongPass123', 'StrongPass123'), null);
 });
 
-test('mapSupabaseAuthErrorToFrench translates known auth failures cleanly without leaking internals', () => {
+test('mapSupabaseAuthErrorToFrench maps known auth failures to English cleanly without leaking internals', () => {
   assert.equal(
     mapSupabaseAuthErrorToFrench('Invalid login credentials', 'invalid_credentials'),
-    'Adresse e-mail ou mot de passe incorrect.'
+    'Incorrect email or password.'
   );
   assert.match(
     mapSupabaseAuthErrorToFrench('Email not confirmed', 'email_not_confirmed'),
-    /pas encore vérifiée/
+    /not verified/
   );
   assert.match(
     mapSupabaseAuthErrorToFrench('User already registered'),
-    /existe déjà/
+    /already exists/
   );
   assert.match(
     mapSupabaseAuthErrorToFrench('Token has expired', 'otp_expired'),
-    /expiré/
+    /expired/
   );
   assert.match(
     mapSupabaseAuthErrorToFrench('Missing NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'),
-    /pas encore configurée/
+    /not configured/
   );
 });
 

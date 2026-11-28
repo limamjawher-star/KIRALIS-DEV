@@ -8,20 +8,20 @@ import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Connexion — KIRALIS',
+  title: 'Sign in — KIRALIS',
 };
 
 const ERROR_MESSAGES: Record<string, string> = {
   auth_callback_error:
-    'Le lien de connexion ou de vérification est invalide ou a expiré. Veuillez réessayer.',
+    'Your sign-in link is invalid or expired. Please try again.',
   verification_link_invalid:
-    'Ce lien de vérification d’e-mail est invalide ou a expiré. Demandez un nouvel e-mail.',
+    'This verification link is invalid or expired. Request a new email.',
 };
 
 const NOTICE_MESSAGES: Record<string, string> = {
   password_updated:
-    'Votre mot de passe a été mis à jour. Vous pouvez maintenant vous connecter.',
-  signed_out: 'Vous avez été déconnecté en toute sécurité.',
+    'Your password has been updated. You can sign in.',
+  signed_out: 'You have signed out.',
 };
 
 interface LoginPageProps {
@@ -43,8 +43,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <AuthShell
-      title="Connexion"
-      subtitle="Accédez à votre espace de gestion KIRALIS."
+      title="Sign in"
+      subtitle="Access your agency workspace."
       supabaseConfigured={Boolean(supabasePublicEnv)}
       localizedText={{
         fr: {
@@ -71,12 +71,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       }}
       footer={
         <p>
-          Pas encore de compte ?{' '}
+          New to KIRALIS?{' '}
           <Link
             href="/signup"
             className="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] hover:underline dark:text-blue-400 dark:hover:text-blue-300"
           >
-            Créer un compte
+            Create account
           </Link>
         </p>
       }

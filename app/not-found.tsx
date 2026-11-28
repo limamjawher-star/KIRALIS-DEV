@@ -7,16 +7,16 @@ export default function NotFound() {
         404
       </p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 dark:text-slate-50">
-        Page introuvable
+        Page not found
       </h1>
       <p className="mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">
-        La route demandée ne correspond à aucun module de l’application KIRALIS.
+        This page is not available in KIRALIS.
       </p>
       <Link
         href="/"
         className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-blue-700 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
       >
-        Retour au tableau de bord
+        Back to dashboard
       </Link>
     </div>
   );

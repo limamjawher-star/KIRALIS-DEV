@@ -119,7 +119,7 @@ test('correct login succeeds with sanitized next redirect and incorrect password
     password: 'WrongPassword!',
   });
   assert.equal(badResult.ok, false);
-  assert.equal(badResult.error, 'Adresse e-mail ou mot de passe incorrect.');
+  assert.equal(badResult.error, 'Incorrect email or password.');
 });
 
 test('unverified email login flags resend path and resend verification targets /auth/callback', async () => {

@@ -8,11 +8,13 @@ import { listAgencyVehicles } from '@/lib/vehicles/server';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Réservations — KIRALIS',
+  title: 'Reservations — KIRALIS',
 };
 
 /** Real RLS-scoped agency reservations. Nothing synthetic or hardcoded. */
-export default async function ReservationsPage() {
+export default async function ReservationsPage({ searchParams }: { searchParams: Promise<{ reference?: string | string[] }> }) {
+  const { reference } = await searchParams;
+  const initialSearch = typeof reference === 'string' ? reference.slice(0, 120) : '';
   const { activeAgency, activeMembership } = await requireActiveAgencyContext();
   const [reservations, vehicles, customers] = await Promise.all([
     listAgencyReservations(activeAgency.id),
@@ -25,6 +27,8 @@ export default async function ReservationsPage() {
       agency={activeAgency}
       role={activeMembership.role}
       initialReservations={reservations.reservations}
+      initialSearch={initialSearch}
+      initialLimited={reservations.limited}
       initialVehicles={vehicles.vehicles}
       initialCustomers={customers.customers}
       initialError={reservations.error || vehicles.error || customers.error}

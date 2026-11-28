@@ -6,7 +6,7 @@ import { listAgencyCustomers } from '@/lib/customers/server';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Clients — KIRALIS',
+  title: 'Customers — KIRALIS',
 };
 
 export default async function CustomersPage() {
@@ -15,6 +15,7 @@ export default async function CustomersPage() {
 
   return (
     <CustomersDirectory
+      key={`${activeAgency.id}:${activeMembership.role}`}
       agency={activeAgency}
       role={activeMembership.role}
       initialCustomers={customers}

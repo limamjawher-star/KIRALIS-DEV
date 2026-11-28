@@ -37,7 +37,7 @@ export function VerifyEmailCard({
 
     if (!supabasePublicEnv) {
       setErrorMessage(
-        'L’authentification Supabase n’est pas configurée dans cet environnement.'
+        'Sign-in is not configured. Contact the administrator.'
       );
       return;
     }
@@ -57,17 +57,17 @@ export function VerifyEmailCard({
       if (!result.ok) {
         setErrorMessage(
           result.error ??
-            'Impossible de renvoyer l’e-mail de vérification pour le moment.'
+            'Unable to resend the verification email.'
         );
         return;
       }
 
       setSuccessMessage(
-        'Un nouvel e-mail de vérification vient d’être envoyé. Vérifiez votre boîte de réception ainsi que vos courriers indésirables.'
+        'A new verification email has been sent. Check your inbox and spam folder.'
       );
     } catch {
       setErrorMessage(
-        'Impossible de joindre le service d’authentification. Vérifiez votre connexion.'
+        'Cannot reach the sign-in service. Check your connection.'
       );
     } finally {
       setSending(false);
@@ -81,8 +81,8 @@ export function VerifyEmailCard({
           <MailCheck className="h-6 w-6" aria-hidden="true" />
         </div>
         <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          Nous avons envoyé un lien de confirmation à votre adresse e-mail.
-          Cliquez sur ce lien pour activer votre compte KIRALIS et accéder à
+          We sent a confirmation link to your email address.
+          Open that link to activate your KIRALIS account and access
           votre espace.
         </p>
         {initialEmail ? (
@@ -103,8 +103,8 @@ export function VerifyEmailCard({
       <form onSubmit={handleResend} noValidate className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
         <FormField
           id="verify-email-address"
-          label="Vous n’avez rien reçu ?"
-          helperText="Indiquez votre adresse e-mail pour renvoyer le lien de vérification."
+          label="Didn't receive an email?"
+          helperText="Enter your email to request another link."
         >
           <input
             id="verify-email-address"
@@ -134,7 +134,7 @@ export function VerifyEmailCard({
           ) : (
             <>
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              <span>Renvoyer l’e-mail de vérification</span>
+              <span>Resend verification email</span>
             </>
           )}
         </Button>
@@ -146,7 +146,7 @@ export function VerifyEmailCard({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-800 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Retour à la connexion</span>
+          <span>Back to sign in</span>
         </Link>
       </div>
     </div>

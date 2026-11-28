@@ -6,10 +6,10 @@ import {
 } from './navigation';
 import { DICTIONARIES, SUPPORTED_LOCALES } from './i18n/dictionaries';
 
-test('all 11 required KIRALIS routes are defined and unique', () => {
-  assert.equal(NAV_ITEMS.length, 11);
+test('all 12 active B2B staff routes are defined and unique', () => {
+  assert.equal(NAV_ITEMS.length, 12);
   const hrefs = new Set(NAV_ITEMS.map((i) => i.href));
-  assert.equal(hrefs.size, 11);
+  assert.equal(hrefs.size, 12);
 });
 
 test('getNavItemByPathname resolves exact and nested paths accurately', () => {

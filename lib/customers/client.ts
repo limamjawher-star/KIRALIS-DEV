@@ -186,17 +186,20 @@ export async function submitCreateCustomer(
 export async function fetchAgencyCustomersDirectory(
   fetchFn: FetchLike = fetch,
   fallbackError = 'Impossible d’actualiser le répertoire clients depuis Supabase.',
-  networkError = 'Erreur réseau lors du chargement des clients.'
+  networkError = 'Erreur réseau lors du chargement des clients.',
+  scope?: { agencyId: string; signal?: AbortSignal }
 ): Promise<RefreshCustomersResult> {
   try {
     const response = await fetchFn('/api/customers', {
       method: 'GET',
       cache: 'no-store',
+      ...(scope?.signal ? { signal: scope.signal } : {}),
     });
 
     const payload = (await response.json().catch(() => null)) as {
       ok?: boolean;
       customers?: CustomerRecord[];
+      agencyId?: string;
       error?: string;
     } | null;
 
@@ -208,6 +211,9 @@ export async function fetchAgencyCustomersDirectory(
       };
     }
 
+    if (scope && (payload.agencyId !== scope.agencyId || payload.customers.some(customer => customer.agency_id !== scope.agencyId))) {
+      return { ok: false, status: 409, error: 'The active agency changed. Reload the workspace before continuing.' };
+    }
     return {
       ok: true,
       customers: payload.customers,

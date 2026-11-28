@@ -407,7 +407,9 @@ export function filterAndSortCustomers(
   customers: readonly CustomerRecord[],
   filters: CustomerFilterState
 ): CustomerRecord[] {
-  const query = filters.search.trim().toLowerCase();
+  const query = normalizeCustomerSearch(filters.search);
+  const terms = query.split(' ').filter(Boolean);
+  const phoneQuery = /^[+\d\s().-]+$/.test(query) ? query.replace(/\D/g, '') : '';
 
   const filtered = customers.filter((customer) => {
     if (
@@ -418,16 +420,15 @@ export function filterAndSortCustomers(
     }
 
     if (query) {
-      const haystack = [
+      const haystack = normalizeCustomerSearch([
         customer.full_name,
         customer.phone,
         customer.email ?? '',
         customer.company_name ?? '',
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      if (!haystack.includes(query)) {
+        customer.city ?? '',
+      ].join(' '));
+      const matchesPhone = phoneQuery.length > 0 && customer.phone.replace(/\D/g, '').includes(phoneQuery);
+      if (!matchesPhone && !terms.every(term => haystack.includes(term))) {
         return false;
       }
     }
@@ -485,4 +486,8 @@ export function computeCustomerSummary(
     corporateCount,
     withEmailCount,
   };
+}
+
+export function normalizeCustomerSearch(value: string): string {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').trim().toLowerCase().replace(/\s+/g, ' ');
 }

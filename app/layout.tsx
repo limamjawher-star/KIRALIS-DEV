@@ -15,20 +15,21 @@ import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'KIRALIS — Gestion de location de véhicules',
+  title: 'KIRALIS — Car rental operations',
   description:
-    'Plateforme SaaS de gestion d’agence de location de véhicules pour la Tunisie et la région MENA.',
+    'Car rental agency operations, fleet, bookings and business management.',
   openGraph: {
-    title: 'KIRALIS — Gestion de location de véhicules',
+    title: 'KIRALIS — Car rental operations',
     description:
-      'Plateforme SaaS de gestion d’agence de location de véhicules pour la Tunisie et la région MENA.',
+      'Car rental agency operations, fleet, bookings and business management.',
     type: 'website',
   },
+  robots: { index: false, follow: false },
   twitter: {
     card: 'summary_large_image',
-    title: 'KIRALIS — Gestion de location de véhicules',
+    title: 'KIRALIS — Car rental operations',
     description:
-      'Plateforme SaaS de gestion d’agence de location de véhicules pour la Tunisie et la région MENA.',
+      'Car rental agency operations, fleet, bookings and business management.',
   },
 };
 
@@ -59,10 +60,10 @@ export default async function RootLayout({
     : null;
 
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#ECEFF4] text-slate-950 antialiased dark:bg-[#070B14] dark:text-slate-100"
+        className="min-h-screen bg-[#F3F5F9] text-slate-950 antialiased dark:bg-[#070B14] dark:text-slate-100"
       >
         <AppPreferencesProvider>
           <AppShell

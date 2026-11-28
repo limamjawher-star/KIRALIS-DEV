@@ -8,7 +8,7 @@ import { listAgencyCustomers } from '@/lib/customers/server';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Calendrier — KIRALIS',
+  title: 'Calendar — KIRALIS',
 };
 
 export default async function CalendarPage() {
@@ -23,6 +23,7 @@ export default async function CalendarPage() {
       key={activeAgency.id}
       agency={activeAgency}
       reservations={reservations.reservations}
+      limited={reservations.limited}
       vehicles={vehicles.vehicles}
       customers={customers.customers}
       initialError={reservations.error || vehicles.error || customers.error}

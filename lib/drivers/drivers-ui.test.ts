@@ -837,8 +837,8 @@ test('15. Add Driver UI preserves Owner/Manager RBAC, security boundaries, and F
 
   // Exact French primary button copy requirement
   assert.equal(
-    DICTIONARIES.fr.customersDirectory.detailDrawer.drivers.addForm.addButtonLabel,
-    'Ajouter un conducteur'
+    DICTIONARIES.en.customersDirectory.detailDrawer.drivers.addForm.addButtonLabel,
+    'Add driver'
   );
 });
 
@@ -861,8 +861,8 @@ test('16. Edit Driver RBAC: Owner and Manager can edit; Agent remains strictly r
     /canManageDrivers &&[\s\S]*activePanel\?\.kind === 'edit'/
   );
   assert.equal(
-    DICTIONARIES.fr.customersDirectory.detailDrawer.drivers.editForm.editButtonLabel,
-    'Modifier'
+    DICTIONARIES.en.customersDirectory.detailDrawer.drivers.editForm.editButtonLabel,
+    'Edit'
   );
 });
 
@@ -1783,3 +1783,16 @@ test('27. Phase 6B.4A UI compatibility: all 4 material fields trigger verified-d
 
 
 
+
+
+test('Driver directory filters status and normalized names without searching private notes', async () => {
+  const { filterDriverDirectory } = await import('./directory');
+  const drivers = [
+    { full_name: 'Amélie Ben Salem', is_active: true, verification_status: 'verified', eligibility: { status: 'checks_passed_manual_review_required' }, verification_notes: 'private-secret' },
+    { full_name: 'Ali', is_active: false, verification_status: 'unverified', eligibility: { status: 'blocked' }, verification_notes: 'private-secret' },
+  ] as const;
+  assert.deepEqual(filterDriverDirectory(drivers, 'verified', 'salem amelie'), [drivers[0]]);
+  assert.deepEqual(filterDriverDirectory(drivers, 'blocked', ''), [drivers[1]]);
+  assert.deepEqual(filterDriverDirectory(drivers, 'inactive', ''), [drivers[1]]);
+  assert.deepEqual(filterDriverDirectory(drivers, 'all', 'private-secret'), []);
+});

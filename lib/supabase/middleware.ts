@@ -62,7 +62,7 @@ export async function updateSupabaseSession(
     if (decision.action === 'redirect') {
       if (pathname.startsWith('/api/')) {
         return NextResponse.json(
-          { ok: false, error: 'Configuration Supabase manquante.' },
+          { ok: false, error: 'Supabase configuration unavailable.' },
           { status: 503, headers: NO_STORE_CACHE_HEADERS }
         );
       }
@@ -82,6 +82,7 @@ export async function updateSupabaseSession(
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
+          requestHeaders.set('cookie', request.cookies.toString());
         });
 
         supabaseResponse = NextResponse.next({
@@ -113,7 +114,7 @@ export async function updateSupabaseSession(
   if (decision.action === 'redirect') {
     if (pathname.startsWith('/api/')) {
       return NextResponse.json(
-        { ok: false, error: 'Authentification requise.' },
+        { ok: false, error: 'Authentication required.' },
         { status: 401, headers: NO_STORE_CACHE_HEADERS }
       );
     }

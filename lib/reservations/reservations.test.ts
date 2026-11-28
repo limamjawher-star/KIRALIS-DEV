@@ -7,6 +7,7 @@ import {
   agencyLocalTimeToUtc,
   canTransitionReservation,
   validateReservationDraft,
+  matchesReservationSearch,
 } from './domain';
 import { getReservationCopy } from './copy';
 
@@ -93,4 +94,24 @@ test('Reservation API enforces agency scope, server quotation and RPC confirmati
   assert.match(patch, /transition_reservation_status/);
   assert.match(patch, /canTransitionReservation/);
   assert.match(page, /key=\{activeAgency\.id\}/);
+});
+
+
+test('Reservation draft rejects impossible calendar timestamps', () => {
+  for (const pickupAt of ['2026-11-31T10:00:00Z', '2026-12-01T24:00:00Z', '2026-12-01T10:60:00Z']) {
+    assert.equal(validateReservationDraft({ ...validDraft, pickupAt }, 'Africa/Tunis').valid, false);
+  }
+});
+
+test('Reservation search supports normalized multi-field terms', () => {
+  assert.equal(matchesReservationSearch(['KRL-123', 'Citroën C3', 'Amélie Salem'], 'salem citroen'), true);
+  assert.equal(matchesReservationSearch(['KRL-123'], 'other'), false);
+});
+
+test('Booking quote invalidation aborts old requests and unlocks the quote control', () => {
+  const source = fs.readFileSync(path.join(process.cwd(), 'components/reservations/reservations-workspace.tsx'), 'utf8');
+  const invalidation = source.slice(source.indexOf('function invalidateQuote'), source.indexOf('function closeBooking'));
+  assert.match(invalidation, /quoteRequest\.current\?\.abort\(\)/);
+  assert.match(invalidation, /setQuoteBusy\(false\)/);
+  assert.match(source, /function editForm[\s\S]*invalidateQuote\(\)/);
 });

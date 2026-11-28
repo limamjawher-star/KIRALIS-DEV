@@ -16,7 +16,7 @@ import { useAppPreferences } from '@/components/providers/app-preferences-provid
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import {
-  analyzeCommandCenter, percentChange, DASHBOARD_RANGES,
+  analyzeCommandCenter, percentChange, dashboardAxis, formatDashboardAxisTick, DASHBOARD_RANGES,
   DASHBOARD_STATUSES, type CommandCenterAnalytics, type DashboardMetric,
   type DashboardRange,
 } from '@/lib/dashboard/analytics';
@@ -36,7 +36,7 @@ export interface DashboardViewProps {
 }
 
 const PANEL =
-  'min-w-0 overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827] dark:shadow-[0_8px_28px_-15px_rgba(0,0,0,.7)]';
+  'min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#111827]';
 
 const STATUS_TONES: Record<ReservationStatus, string> = {
   draft: 'bg-slate-400',
@@ -74,7 +74,7 @@ function Sparkline({ values }: { values: readonly number[] }) {
   const pts = last.map((n, i) =>
     `${(i / Math.max(1, last.length - 1) * 92).toFixed(1)},${(28 - n / max * 24).toFixed(1)}`).join(' ');
   return (
-    <svg aria-hidden="true" viewBox="0 0 96 32" className="h-8 w-24 shrink-0 opacity-70">
+    <svg aria-hidden="true" viewBox="0 0 96 32" className="hidden h-7 w-12 shrink-0 opacity-75 2xl:block">
       <polyline points={pts} fill="none" stroke="#4f46e5" strokeWidth="2"
         strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -89,9 +89,8 @@ function TrendChart({ summary, metric, compare, locale, money }: {
   const current = summary.current[metric];
   const previous = summary.previous[metric];
   const all = compare ? current.concat(previous) : current;
-  const high = Math.max(1, ...all);
-  const maxValue = Math.ceil(high / Math.max(1, 10 ** Math.floor(Math.log10(high)) / 2))
-    * Math.max(1, 10 ** Math.floor(Math.log10(high)) / 2);
+  const { maxValue, ticks } = dashboardAxis(all);
+  const gradientId = React.useId();
   const n = current.length;
   const width = 760, height = 238;
   const padX = 47, padR = 16, padY = 18, padB = 32;
@@ -126,24 +125,25 @@ function TrendChart({ summary, metric, compare, locale, money }: {
     .filter((value, index, arr) => arr.indexOf(value) === index);
 
   return (
-    <div className="relative w-full">
+    <div>
+      <div className="overflow-x-auto overscroll-x-contain">
+      <div className="relative min-w-[520px]">
       <svg viewBox={`0 0 ${width} ${height}`} role="img"
         aria-label={`${formatValue(summary.totals[metric])} · ${summary.startDate} – ${summary.endDate}`}
         className="block h-auto w-full touch-pan-y"
         onPointerMove={onPointerMove} onPointerLeave={() => setHover(null)}>
         <defs>
-          <linearGradient id="kiralis-trend-fill" x1="0" x2="0" y1="0" y2="1">
+          <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor="#6366f1" stopOpacity=".23"/>
             <stop offset="100%" stopColor="#6366f1" stopOpacity="0"/>
           </linearGradient>
         </defs>
-        {[0,.25,.5,.75,1].map((scale, i) => {
-          const v = maxValue * scale;
-          return <g key={i}>
+        {ticks.map(v => {
+          return <g key={v}>
             <line x1={padX} x2={width-padR} y1={Y(v)} y2={Y(v)}
               stroke="currentColor" strokeOpacity=".11" strokeDasharray="3 5"/>
             <text x={padX - 9} y={Y(v)+4} textAnchor="end" fill="currentColor"
-              className="text-slate-500 dark:text-slate-400" fontSize="11">{money ? (v / 1000).toFixed(0) : v.toFixed(0)}</text>
+              className="text-slate-500 dark:text-slate-400" fontSize="11">{formatDashboardAxisTick(v, money)}</text>
           </g>;
         })}
         {xLabels.map(i => <text key={i} x={X(i)} y={height-7}
@@ -154,7 +154,7 @@ function TrendChart({ summary, metric, compare, locale, money }: {
         {compare ? <path d={previousPath} fill="none" stroke="#94a3b8"
           strokeDasharray="6 5" strokeWidth="1.7" strokeLinecap="round"/> : null}
         <path d={`${chartPath} L${X(n-1)},${height-padB} L${X(0)},${height-padB} Z`}
-          fill="url(#kiralis-trend-fill)"/>
+          fill={`url(#${gradientId})`}/>
         <path d={chartPath} fill="none" stroke="#6366f1" strokeWidth="2.6"
           strokeLinecap="round" strokeLinejoin="round"/>
         {selected !== null ? <g>
@@ -177,6 +177,18 @@ function TrendChart({ summary, metric, compare, locale, money }: {
           {formatValue(previous[selected])} ↔
         </p> : null}
       </div> : null}
+      </div>
+      </div>
+      <details className="mt-3 border-t border-slate-200 pt-2 text-xs dark:border-slate-700">
+        <summary className="cursor-pointer rounded-sm py-2 font-medium text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300">View chart data</summary>
+        <div className="max-h-64 overflow-auto">
+          <table className="w-full text-start tabular-nums">
+            <caption className="sr-only">Chart values by period start date</caption>
+            <thead><tr className="text-slate-500 dark:text-slate-400"><th scope="col" className="p-2 text-start">Period start</th><th scope="col" className="p-2 text-end">Current</th>{compare ? <th scope="col" className="p-2 text-end">Previous (aligned)</th> : null}</tr></thead>
+            <tbody>{summary.labels.map((date, i) => <tr key={date} className="border-t border-slate-100 dark:border-slate-800"><th scope="row" className="p-2 text-start font-medium">{formatDate(date)}</th><td className="p-2 text-end">{formatValue(current[i])}</td>{compare ? <td className="p-2 text-end">{formatValue(previous[i])}</td> : null}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
     </div>
   );
 }
@@ -256,27 +268,21 @@ export function DashboardView({
     { day: 'numeric', month: 'short', timeZone }).format(new Date(iso));
 
   return (
-    <main className="min-w-0 space-y-4 pb-7 sm:space-y-5">
-      <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-white to-indigo-50/60 p-4 shadow-sm dark:border-slate-800 dark:from-[#101827] dark:via-[#111827] dark:to-[#17213e] sm:p-5">
+    <div className="min-w-0 space-y-4 pb-7 sm:space-y-5">
+      <section className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
         <div className="flex min-w-0 items-center gap-3">
-          <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-gradient-to-br from-indigo-700 via-blue-600 to-cyan-600 text-lg font-black text-white shadow-[0_7px_20px_-9px_rgba(67,56,202,.9)]">
-            {agency.name.trim().slice(0,1).toLocaleUpperCase()}
-          </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-600 dark:text-indigo-300">
+            <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-300">
               {copy.workspace} · {agency.name}
             </p>
-            <h1 className="mt-0.5 font-display text-[22px] font-extrabold tracking-[-.035em] text-slate-950 dark:text-white sm:text-[26px]">
+            <h1 className="mt-0.5 font-display text-[24px] font-semibold tracking-tight text-slate-950 dark:text-white sm:text-[26px]">
               {copy.heading}
             </h1>
             <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">{copy.subtitle}</p>
           </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[10.5px] font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"/>
-            {copy.liveFromDb}
-          </span>
+          {initialError || partial ? <span className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Incomplete data</span> : null}
           <span className="rounded-full border border-slate-200 px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
             {formatAgencyRoleLabel(role, locale)}
           </span>
@@ -315,14 +321,14 @@ export function DashboardView({
         </div>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label={copy.heading}>
-        {kpis.map(item => <div key={item.id} className={cn(PANEL, 'relative flex min-h-[145px] flex-col justify-between p-4 sm:p-[18px]')}>
+      <section className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 shadow-sm min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 dark:border-slate-800 dark:bg-slate-800" aria-label={copy.heading}>
+        {kpis.map(item => <div key={item.id} className="relative flex min-w-0 min-h-[112px] flex-col justify-between bg-white p-3.5 dark:bg-[#111827] sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{item.label}</p>
             <item.icon className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden="true"/>
           </div>
           <div className="mt-2 flex items-end justify-between gap-1.5">
-            <p dir="auto" className="min-w-0 break-words font-display text-[24px] font-extrabold tracking-[-.04em] text-slate-950 dark:text-white sm:text-[27px]">
+            <p dir="auto" className="min-w-0 break-words font-display text-[22px] font-semibold tracking-tight tabular-nums text-slate-950 dark:text-white sm:text-[24px]">
               {item.value}
             </p>
             {item.series && (item.id !== 'value' || moneySupported) ? <Sparkline values={item.series}/> : null}
@@ -592,6 +598,6 @@ export function DashboardView({
       <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
         {copy.valueInfo} · {agency.timezone}
       </p>
-    </main>
+    </div>
   );
 }

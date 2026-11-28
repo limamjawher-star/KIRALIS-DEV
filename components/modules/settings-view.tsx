@@ -1,282 +1,175 @@
 'use client';
 
-import React from 'react';
-import { Building2, Globe, ShieldCheck } from 'lucide-react';
-import {
-  formatAgencyRoleLabel,
-  formatCountryLabel,
-  formatVatRateFromBps,
-  type AgencyRecord,
-  type AgencyRole,
-} from '@/lib/agency/types';
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { Building2, LockKeyhole, Moon, Save, ShieldCheck, Sun } from 'lucide-react';
+import type { AgencyRecord, AgencyRole } from '@/lib/agency/types';
+import { formatAgencyRoleLabel, formatCountryLabel } from '@/lib/agency/types';
+import { validateAgencyProfile } from '@/lib/agency/settings';
 import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { AlertBanner } from '@/components/ui/alert-banner';
-import {
-  FormField,
-  INPUT_BASE_CLASSES,
-  getInputStateClasses,
-} from '@/components/ui/form-field';
 import { PageHeader } from '@/components/ui/page-header';
-import { Surface } from '@/components/ui/surface';
-import { cn } from '@/lib/utils';
 
 export interface SettingsViewProps {
   agency: AgencyRecord;
   role: AgencyRole;
 }
 
-const LOCALE_NAMES: Record<'fr' | 'en' | 'ar', string> = {
-  fr: 'Français (FR)',
-  en: 'English (EN)',
-  ar: 'العربية (AR)',
+type ProfileFields = {
+  name:string;legalName:string;email:string;phone:string;city:string;address:string;
 };
+const INPUT = 'min-h-11 w-full rounded-md border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:disabled:bg-slate-950/60';
+const PANEL = 'overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.12)] dark:border-slate-800 dark:bg-[#111827]';
+const value=(v:string|null)=>v??'';
+function initial(agency:AgencyRecord):ProfileFields{
+  return {
+    name:agency.name,legalName:value(agency.legal_name),
+    email:value(agency.email),phone:value(agency.phone),
+    city:value(agency.city),address:value(agency.address),
+  };
+}
 
-export function SettingsView({ agency, role }: SettingsViewProps) {
-  const { dict, locale } = useAppPreferences();
-  const moduleCopy = dict.modules.settings;
-  const copy = dict.settings;
-  const roleLabel = formatAgencyRoleLabel(role, locale);
-  const countryLabel = formatCountryLabel(agency.country_code, locale);
-  const vatFormatted = formatVatRateFromBps(agency.vat_rate_bps, locale);
+export function SettingsView({agency,role}:SettingsViewProps) {
+  const router=useRouter();
+  const {theme,toggleTheme}=useAppPreferences();
+  const [form,setForm]=React.useState<ProfileFields>(()=>initial(agency));
+  const [baseline,setBaseline]=React.useState<ProfileFields>(()=>initial(agency));
+  const [version,setVersion]=React.useState(agency.updated_at);
+  const [saving,setSaving]=React.useState(false);
+  const busy=React.useRef(false);
+  const [error,setError]=React.useState('');
+  const [success,setSuccess]=React.useState('');
+  const canEdit=role==='owner';
+  const dirty=Object.entries(baseline).some(([key,original])=>
+    form[key as keyof ProfileFields]!==original);
 
-  const createdDate = new Intl.DateTimeFormat('fr-TN', {
-    dateStyle: 'long',
-    timeZone: agency.timezone || 'Africa/Tunis',
-  }).format(new Date(agency.created_at));
+  const fields: Array<{
+    key:keyof ProfileFields;label:string;placeholder?:string;type?:string;
+    span?:boolean;autoComplete?:string;
+  }> = [
+    {key:'name',label:'Agency name',autoComplete:'organization'},
+    {key:'legalName',label:'Legal business name'},
+    {key:'email',label:'Business email',type:'email',autoComplete:'email'},
+    {key:'phone',label:'Phone number',type:'tel',autoComplete:'tel'},
+    {key:'city',label:'City',autoComplete:'address-level2'},
+    {key:'address',label:'Business address',span:true,autoComplete:'street-address'},
+  ];
 
-  const readOnlyInputClass = cn(
-    INPUT_BASE_CLASSES,
-    getInputStateClasses(false),
-    'bg-[#F4F6FA] text-slate-950 dark:bg-slate-950/75 dark:text-slate-100'
-  );
+  async function save(event:React.FormEvent) {
+    event.preventDefault();
+    if(!canEdit||busy.current||!dirty)return;
+    const checked=validateAgencyProfile(form);
+    if(!checked.ok){setError(checked.error);return;}
+    busy.current=true;setSaving(true);setError('');setSuccess('');
+    try {
+      const response=await fetch('/api/settings',{
+        method:'PATCH',
+        headers:{'Content-Type':'application/json','x-profile-version':version,'x-expected-agency-id':agency.id},
+        body:JSON.stringify(form),
+      });
+      const result=await response.json().catch(()=>null) as {
+        ok?:boolean;error?:string;agencyId?:string;agency?:Pick<AgencyRecord,'id'|'name'|'legal_name'|'email'|'phone'|'city'|'address'|'updated_at'>;
+      }|null;
+      if(!response.ok||!result?.ok||result.agencyId!==agency.id||result.agency?.id!==agency.id||!result.agency.updated_at){
+        setError(result?.error||'Could not save changes.');
+      }else{
+        const saved=result.agency;
+        const next={name:saved.name,legalName:value(saved.legal_name),email:value(saved.email),phone:value(saved.phone),city:value(saved.city),address:value(saved.address)};
+        setForm(next);setBaseline(next);setVersion(saved.updated_at);
+        setSuccess('Agency details saved.');
+        router.refresh();
+      }
+    }catch{setError('Connection lost. Try again.');}
+    finally{busy.current=false;setSaving(false);}
+  }
+  const roleText=formatAgencyRoleLabel(role,'en');
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={`${moduleCopy.title} — ${agency.name}`}
-        description="Paramètres persistés de votre agence chargés en direct depuis Supabase PostgreSQL avec isolation par agence (RLS)."
-        meta={`Agence active · Rôle : ${roleLabel} · Créée le ${createdDate}`}
-      />
-
-      <AlertBanner
-        variant="success"
-        title="Agence synchronisée avec Supabase PostgreSQL"
-      >
-        Les informations ci-dessous proviennent directement de votre fiche
-        agence enregistrée lors de l’onboarding. L’édition avancée des
-        paramètres et la gestion d’équipe seront ajoutées lors de la phase
-        dédiée.
-      </AlertBanner>
-
-      {/* Identity section */}
-      <Surface className="overflow-hidden">
-        <div className="flex items-start gap-3 border-b border-slate-200 bg-[#F4F6FA] px-5 py-4 sm:px-6 dark:border-slate-800 dark:bg-slate-950/60">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B1220] text-blue-400 dark:bg-slate-800">
-            <Building2 className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="font-display text-base font-bold tracking-tight text-slate-950 dark:text-white">
-              {copy.identitySectionTitle}
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              {copy.identitySectionDesc}
-            </p>
+    <div className="min-w-0 space-y-5 pb-8">
+      <PageHeader title="Agency settings"
+        description="Manage your workspace and business contact details."
+        meta={`${agency.name} · ${roleText}`}/>
+      {error?<AlertBanner variant="error">{error}</AlertBanner>:null}
+      {success?<AlertBanner variant="success">{success}</AlertBanner>:null}
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <section className={PANEL}>
+          <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+              <Building2 className="h-4 w-4"/>
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-slate-950 dark:text-white">Business profile</h2>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                {canEdit?'These details are visible to your agency staff.':'Only the agency owner can edit these details.'}
+              </p>
+            </div>
+          </div>
+          <form onSubmit={save} className="space-y-4 p-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {fields.map(field=><div key={field.key} className={field.span?'sm:col-span-2':''}>
+                <label htmlFor={`agency-${field.key}`} className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {field.label}
+                </label>
+                <input id={`agency-${field.key}`}
+                  type={field.type||'text'}
+                  autoComplete={field.autoComplete}
+                  required={field.key==='name'}
+                  maxLength={{name:120,legalName:160,email:254,phone:40,city:100,address:260}[field.key]}
+                  value={form[field.key]}
+                  disabled={!canEdit||saving}
+                  onChange={e=>{setForm(prev=>({...prev,[field.key]:e.target.value}));setSuccess('');}}
+                  className={INPUT}/>
+              </div>)}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <p className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <LockKeyhole className="h-3.5 w-3.5"/> Owner-only edits
+              </p>
+              {canEdit?<div className="flex gap-2"><button type="button" disabled={!dirty||saving} onClick={()=>{setForm(baseline);setError('');setSuccess('');}} className="rounded-md border px-4 text-xs disabled:opacity-40">Reset</button><button type="submit" disabled={!dirty||saving}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-40">
+                <Save className="h-4 w-4"/>{saving?'Saving…':'Save changes'}
+              </button></div>:null}
+            </div>
+          </form>
+        </section>
+        <div className="min-w-0 space-y-4">
+          <section className={PANEL}>
+            <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-white">Workspace</h2>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Account and regional defaults</p>
+            </div>
+            <dl className="divide-y divide-slate-100 px-5 dark:divide-slate-800">
+              {[
+                ['Workspace',agency.slug],
+                ['Region',formatCountryLabel(agency.country_code,'en')],
+                ['Currency',agency.currency_code],
+                ['Time zone',agency.timezone],
+                ['Language','English'],
+                ['Your access',roleText],
+              ].map(([label,val])=><div key={label} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
+                <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
+                <dd dir="ltr" className="max-w-[65%] break-all text-end font-semibold text-slate-900 dark:text-white">{val}</dd>
+              </div>)}
+            </dl>
+          </section>
+          <section className={PANEL}>
+            <div className="px-5 py-4">
+              <h2 className="text-sm font-bold text-slate-950 dark:text-white">Appearance</h2>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Choose a comfortable workspace theme.</p>
+              <button type="button" onClick={toggleTheme}
+                aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'}
+                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800">
+                {theme==='dark'?<Sun className="h-4 w-4"/>:<Moon className="h-4 w-4"/>}
+                {theme==='dark'?'Use light theme':'Use dark theme'}
+              </button>
+            </div>
+          </section>
+          <div className="flex items-start gap-2.5 rounded-xl bg-indigo-50 px-4 py-3 text-xs text-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-200">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0"/>
+            <p>Only signed-in agency staff can access this workspace. Changes are restricted by staff role.</p>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 p-5 sm:p-6 md:grid-cols-2">
-          <FormField id="settings-agency-name" label={copy.fields.agencyName}>
-            <input
-              id="settings-agency-name"
-              type="text"
-              value={agency.name}
-              readOnly
-              className={readOnlyInputClass}
-            />
-          </FormField>
-
-          <FormField id="settings-legal-name" label={copy.fields.legalName}>
-            <input
-              id="settings-legal-name"
-              type="text"
-              value={agency.legal_name ?? 'Non renseigné'}
-              readOnly
-              className={readOnlyInputClass}
-            />
-          </FormField>
-
-          <FormField
-            id="settings-slug"
-            label="Identifiant unique (slug)"
-            helperText="Identifiant unique de votre espace agence."
-          >
-            <input
-              id="settings-slug"
-              type="text"
-              value={agency.slug}
-              readOnly
-              className={cn(readOnlyInputClass, 'font-mono')}
-            />
-          </FormField>
-
-          <FormField
-            id="settings-tax-id"
-            label={copy.fields.taxId}
-            helperText={copy.fields.taxIdHelp}
-          >
-            <input
-              id="settings-tax-id"
-              type="text"
-              value={agency.tax_id ?? 'Non renseigné'}
-              readOnly
-              className={cn(readOnlyInputClass, 'font-mono')}
-            />
-          </FormField>
-
-          <FormField id="settings-email" label={copy.fields.email}>
-            <input
-              id="settings-email"
-              type="email"
-              value={agency.email ?? 'Non renseigné'}
-              readOnly
-              className={readOnlyInputClass}
-            />
-          </FormField>
-
-          <FormField id="settings-phone" label={copy.fields.phone}>
-            <input
-              id="settings-phone"
-              type="tel"
-              value={agency.phone ?? 'Non renseigné'}
-              readOnly
-              className={cn(readOnlyInputClass, 'font-mono tabular-nums')}
-            />
-          </FormField>
-
-          <FormField id="settings-city" label={copy.fields.city}>
-            <input
-              id="settings-city"
-              type="text"
-              value={agency.city ?? 'Non renseignée'}
-              readOnly
-              className={readOnlyInputClass}
-            />
-          </FormField>
-
-          <FormField id="settings-country" label="Pays">
-            <input
-              id="settings-country"
-              type="text"
-              value={`${countryLabel} (${agency.country_code})`}
-              readOnly
-              className={readOnlyInputClass}
-            />
-          </FormField>
-
-          <FormField
-            id="settings-address"
-            label={copy.fields.address}
-            className="md:col-span-2"
-          >
-            <input
-              id="settings-address"
-              type="text"
-              value={agency.address ?? 'Non renseignée'}
-              readOnly
-              className={readOnlyInputClass}
-            />
-          </FormField>
-        </div>
-      </Surface>
-
-      {/* Regional & tax defaults */}
-      <Surface className="overflow-hidden">
-        <div className="flex items-start gap-3 border-b border-slate-200 bg-[#F4F6FA] px-5 py-4 sm:px-6 dark:border-slate-800 dark:bg-slate-950/60">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
-            <Globe className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="font-display text-base font-bold tracking-tight text-slate-950 dark:text-white">
-              {copy.regionalSectionTitle}
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              {copy.regionalSectionDesc}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 p-5 sm:p-6 md:grid-cols-2">
-          <FormField id="settings-currency" label={copy.fields.currency}>
-            <input
-              id="settings-currency"
-              type="text"
-              value={`${agency.currency_code} (${agency.currency_minor_unit} décimales)`}
-              readOnly
-              className={cn(readOnlyInputClass, 'font-mono tabular-nums')}
-            />
-          </FormField>
-
-          <FormField id="settings-timezone" label={copy.fields.timezone}>
-            <input
-              id="settings-timezone"
-              type="text"
-              value={agency.timezone}
-              readOnly
-              className={cn(readOnlyInputClass, 'font-mono')}
-            />
-          </FormField>
-
-          <FormField
-            id="settings-default-language"
-            label={copy.fields.defaultLanguage}
-          >
-            <input
-              id="settings-default-language"
-              type="text"
-              value={
-                LOCALE_NAMES[agency.default_locale] ?? agency.default_locale
-              }
-              readOnly
-              className={readOnlyInputClass}
-            />
-          </FormField>
-
-          <FormField
-            id="settings-vat"
-            label={copy.fields.vatRatePercent}
-            helperText="Valeur par défaut configurable pour démonstration (non présentée comme règle légale universelle)."
-          >
-            <input
-              id="settings-vat"
-              type="text"
-              value={vatFormatted}
-              readOnly
-              className={cn(readOnlyInputClass, 'font-mono tabular-nums')}
-            />
-          </FormField>
-        </div>
-      </Surface>
-
-      {/* Tenant Security Summary */}
-      <Surface variant="dark" padded className="flex items-start gap-3.5">
-        <span
-          aria-hidden="true"
-          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-blue-400"
-        >
-          <ShieldCheck className="h-4 w-4" />
-        </span>
-        <div className="space-y-1 text-xs text-slate-300">
-          <p className="font-display text-sm font-bold text-white">
-            Accès vérifié · Rôle {roleLabel}
-          </p>
-          <p className="leading-relaxed text-slate-400">
-            Votre adhésion active à l’agence{' '}
-            <strong className="font-semibold text-white">{agency.name}</strong>{' '}
-            est vérifiée côté serveur à chaque requête via Supabase Auth et les
-            politiques Row Level Security (RLS).
-          </p>
-        </div>
-      </Surface>
+      </div>
     </div>
   );
 }

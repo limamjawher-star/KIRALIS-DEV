@@ -70,14 +70,14 @@ export function ResetPasswordForm({
 
     if (!supabasePublicEnv) {
       setErrorMessage(
-        'L’authentification Supabase n’est pas configurée dans cet environnement.'
+        'Sign-in is not configured. Contact the administrator.'
       );
       return;
     }
 
     if (!sessionReady) {
       setErrorMessage(
-        'Aucune session de réinitialisation active n’a été détectée. Demandez un nouveau lien par e-mail.'
+        'The reset session has expired. Request a new link by email.'
       );
       return;
     }
@@ -93,7 +93,7 @@ export function ResetPasswordForm({
       if (!result.ok) {
         setErrorMessage(
           result.error ??
-            'Impossible de mettre à jour votre mot de passe. Veuillez réessayer.'
+            'Could not update your password. Try again.'
         );
         return;
       }
@@ -106,7 +106,7 @@ export function ResetPasswordForm({
       router.refresh();
     } catch {
       setErrorMessage(
-        'Impossible de joindre le service d’authentification. Vérifiez votre connexion.'
+        'Cannot reach the sign-in service. Check your connection.'
       );
     } finally {
       setSubmitting(false);
@@ -116,16 +116,16 @@ export function ResetPasswordForm({
   if (supabaseConfigured && !sessionReady) {
     return (
       <div className="space-y-4">
-        <AuthAlert variant="warning" title="Lien expiré ou session manquante">
-          Ouvrez le lien reçu par e-mail depuis votre messagerie pour définir un
-          nouveau mot de passe, ou demandez un nouveau lien ci-dessous.
+        <AuthAlert variant="warning" title="Reset link expired">
+          Open your email reset link to choose a
+          new password, or request a new link below.
         </AuthAlert>
 
         <Link
           href="/forgot-password"
           className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-blue-700 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
         >
-          Demander un nouveau lien
+          Request a new link
         </Link>
       </div>
     );
@@ -139,9 +139,9 @@ export function ResetPasswordForm({
 
       <FormField
         id="reset-password"
-        label="Nouveau mot de passe"
+        label="New password"
         required
-        helperText={`Au moins ${MIN_PASSWORD_LENGTH} caractères.`}
+        helperText={`At least ${MIN_PASSWORD_LENGTH} characters.`}
       >
         <div className="relative">
           <input
@@ -153,7 +153,7 @@ export function ResetPasswordForm({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={submitting}
-            placeholder="Choisissez un nouveau mot de passe"
+            placeholder="Choose a new password"
             className={cn(
               INPUT_BASE_CLASSES,
               getInputStateClasses(false),
@@ -165,8 +165,8 @@ export function ResetPasswordForm({
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={
               showPassword
-                ? 'Masquer le mot de passe'
-                : 'Afficher le mot de passe'
+                ? 'Hide password'
+                : 'Show password'
             }
             className="absolute inset-y-0 end-0 inline-flex w-10 items-center justify-center text-slate-400 transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:text-blue-700 dark:text-slate-500 dark:hover:text-slate-200 cursor-pointer"
           >
@@ -181,7 +181,7 @@ export function ResetPasswordForm({
 
       <FormField
         id="reset-confirm-password"
-        label="Confirmer le nouveau mot de passe"
+        label="Confirm new password"
         required
       >
         <input
@@ -193,7 +193,7 @@ export function ResetPasswordForm({
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           disabled={submitting}
-          placeholder="Confirmez le nouveau mot de passe"
+          placeholder="Re-enter the new password"
           className={cn(INPUT_BASE_CLASSES, getInputStateClasses(false))}
         />
       </FormField>
@@ -207,12 +207,12 @@ export function ResetPasswordForm({
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Mise à jour…</span>
+            <span>Updating…</span>
           </>
         ) : (
           <>
             <KeyRound className="h-4 w-4" aria-hidden="true" />
-            <span>Mettre à jour le mot de passe</span>
+            <span>Update password</span>
           </>
         )}
       </Button>

@@ -8,7 +8,7 @@ import { getAuthenticatedUser } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Réinitialiser le mot de passe — KIRALIS',
+  title: 'Reset password — KIRALIS',
 };
 
 export default async function ResetPasswordPage() {
@@ -17,8 +17,8 @@ export default async function ResetPasswordPage() {
 
   return (
     <AuthShell
-      title="Réinitialiser le mot de passe"
-      subtitle="Définissez un nouveau mot de passe sécurisé pour votre compte KIRALIS."
+      title="Reset password"
+      subtitle="Choose a new password for your account."
       supabaseConfigured={Boolean(supabasePublicEnv)}
       footer={
         <p>
@@ -26,7 +26,7 @@ export default async function ResetPasswordPage() {
             href="/login"
             className="font-semibold text-blue-700 hover:text-blue-800 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
           >
-            Retour à la connexion
+            Back to sign in
           </Link>
         </p>
       }

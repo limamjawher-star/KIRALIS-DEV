@@ -23,6 +23,7 @@ import { AlertBanner } from '@/components/ui/alert-banner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getCustomerCountryLabel } from '@/lib/customers/types';
+import { filterDriverDirectory, type DriverDirectoryFilter } from '@/lib/drivers/directory';
 import {
   createCustomerDriversController,
   createDriverSingleFlightGuard,
@@ -179,6 +180,8 @@ export function CustomerDriversSection({
   const [state, setState] = useState<CustomerDriversViewState>(
     INITIAL_CUSTOMER_DRIVERS_STATE
   );
+  const [driverFilter, setDriverFilter] = useState<DriverDirectoryFilter>('all');
+  const [driverSearch, setDriverSearch] = useState('');
   const [activePanel, setActivePanel] = useState<
     | { kind: 'add'; customerId: string }
     | { kind: 'edit'; customerId: string; driverId: string }
@@ -458,6 +461,8 @@ export function CustomerDriversSection({
       ? statusBanner
       : null;
 
+  const hasOpenPanel = isAddFormOpen || activeEditingDriverId !== null || activeVerifyingDriverId !== null || activeConfirmDeactivateDriverId !== null || activeTogglingDriverId !== null;
+  const visibleDrivers = hasOpenPanel ? drivers : filterDriverDirectory(drivers, driverFilter, driverSearch);
   const driverCountLabel =
     drivers.length === 1
       ? `1 ${driversCopy.driverCountSingular}`
@@ -594,7 +599,7 @@ export function CustomerDriversSection({
       ) : null}
 
       {effectiveStatus === 'ready' && drivers.length === 0 ? (
-        <div className="mt-3 rounded-2xl border border-slate-300/80 bg-[#F4F6FA] px-4 py-6 text-center dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="mt-3 rounded-lg border border-slate-300/80 bg-slate-50 px-4 py-6 text-center dark:border-slate-800 dark:bg-slate-900/60">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300/80 bg-white text-slate-600 shadow-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
             <Users className="h-4 w-4" aria-hidden="true" />
           </div>
@@ -609,8 +614,16 @@ export function CustomerDriversSection({
 
       {effectiveStatus === 'ready' && drivers.length > 0 ? (
         <div className="mt-3 space-y-3">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-950/40">
+            <input type="search" aria-label="Search authorized drivers" placeholder="Search driver name" value={driverSearch} disabled={hasOpenPanel} onChange={event => setDriverSearch(event.target.value)} className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+            <select aria-label="Filter authorized drivers" value={driverFilter} disabled={hasOpenPanel} onChange={event => setDriverFilter(event.target.value as DriverDirectoryFilter)} className="rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+              <option value="all">All drivers</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="blocked">Blocked pre-check</option><option value="attention">Needs attention</option><option value="verified">Verified</option>
+            </select>
+            <span role="status" className="text-xs text-slate-500 dark:text-slate-400">{visibleDrivers.length} / {drivers.length}</span>
+          </div>
+          {visibleDrivers.length === 0 ? <p className="rounded-lg border border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">No drivers match these filters.</p> : null}
           <ul aria-label={driversCopy.sectionTitle} className="space-y-3">
-            {drivers.map((driver) => {
+            {visibleDrivers.map((driver) => {
               const formattedExpiry = formatDriverExpiryDate(
                 driver.licence_expires_on,
                 locale
@@ -642,12 +655,12 @@ export function CustomerDriversSection({
               return (
                 <li
                   key={driver.id}
-                  className={`rounded-2xl border p-4 transition-colors ${
+                  className={`rounded-lg border p-4 transition-colors ${
                     isInlinePanelActive
                       ? 'border-blue-400/80 bg-blue-50/45 shadow-xs dark:border-blue-800 dark:bg-blue-950/25'
                       : driver.is_active
                         ? 'border-slate-300/85 bg-white shadow-[0_1px_2px_rgba(11,18,32,0.04)] dark:border-slate-800 dark:bg-slate-900/80'
-                        : 'border-slate-300/75 bg-[#F4F6FA] dark:border-slate-800 dark:bg-slate-900/40'
+                        : 'border-slate-300/75 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40'
                   }`}
                 >
                   {isEditingThisDriver ? (

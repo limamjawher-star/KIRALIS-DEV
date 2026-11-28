@@ -6,7 +6,7 @@ import { listAgencyVehicles } from '@/lib/vehicles/server';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Véhicules — KIRALIS',
+  title: 'Fleet — KIRALIS',
 };
 
 export default async function VehiclesPage() {

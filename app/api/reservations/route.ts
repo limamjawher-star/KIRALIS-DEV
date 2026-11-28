@@ -1,3 +1,4 @@
+import { readBoundedJson, bodyError } from '@/lib/auth/request-security';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { NO_STORE_CACHE_HEADERS } from '@/lib/auth/validation';
@@ -5,6 +6,7 @@ import { resolveAuthenticatedAgencyForApi } from '@/lib/vehicles/server';
 import {
   createAgencyReservation,
   RESERVATION_SELECT_COLUMNS,
+  RESERVATION_LIST_LIMIT,
 } from '@/lib/reservations/server';
 
 export const dynamic = 'force-dynamic';
@@ -15,17 +17,18 @@ export async function GET() {
     { ok: false, error: ctx.error },
     { status: ctx.status, headers: NO_STORE_CACHE_HEADERS }
   );
-  const { data, error } = await ctx.supabase.from('reservations')
-    .select(RESERVATION_SELECT_COLUMNS)
+  const { data, error, count } = await ctx.supabase.from('reservations')
+    .select(RESERVATION_SELECT_COLUMNS,{count:'exact'})
     .eq('agency_id', ctx.activeAgency.id)
     .order('pickup_at', { ascending: false })
-    .limit(500);
+    .order('id', { ascending: true })
+    .limit(RESERVATION_LIST_LIMIT + 1);
   if (error) return NextResponse.json(
     { ok: false, error: 'Unable to load reservations.' },
     { status: 500, headers: NO_STORE_CACHE_HEADERS }
   );
   return NextResponse.json(
-    { ok: true, agencyId: ctx.activeAgency.id, reservations: data ?? [] },
+    { ok: true, agencyId: ctx.activeAgency.id, reservations: (data ?? []).slice(0, RESERVATION_LIST_LIMIT), limited: count === null || count > Math.min((data ?? []).length, RESERVATION_LIST_LIMIT) },
     { headers: NO_STORE_CACHE_HEADERS }
   );
 }
@@ -40,16 +43,14 @@ export async function POST(request: NextRequest) {
     { ok: false, error: ctx.error },
     { status: ctx.status, headers: NO_STORE_CACHE_HEADERS }
   );
+  if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return NextResponse.json({ok:false,error:'The active agency changed. Reload before continuing.'},{status:409,headers:NO_STORE_CACHE_HEADERS});
   if (Number(request.headers.get('content-length') ?? 0) > 8192)
     return NextResponse.json({ ok: false, error: 'Request too large.' },
       { status: 413, headers: NO_STORE_CACHE_HEADERS });
 
   let body: unknown;
-  try { body = await request.json(); }
-  catch { return NextResponse.json(
-    { ok: false, error: 'Invalid request JSON.' },
-    { status: 400, headers: NO_STORE_CACHE_HEADERS }
-  ); }
+  try { body = await readBoundedJson(request,8192); }
+  catch (error) { const failure=bodyError(error); return NextResponse.json({ok:false,error:failure.error},{status:failure.status,headers:NO_STORE_CACHE_HEADERS}); }
   const result = await createAgencyReservation(ctx.supabase, {
     agencyId: ctx.activeAgency.id, userId: ctx.user.id,
     timeZone: ctx.activeAgency.timezone, currencyCode: ctx.activeAgency.currency_code,

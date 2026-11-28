@@ -25,42 +25,7 @@ export interface LoginFormProps {
   initialNotice?: string | null;
 }
 
-const LOGIN_COPY: Record<
-  SupportedLocale,
-  {
-    emailLabel: string;
-    emailPlaceholder: string;
-    passwordLabel: string;
-    passwordPlaceholder: string;
-    forgotPassword: string;
-    showPassword: string;
-    hidePassword: string;
-    submit: string;
-    submitting: string;
-    resendVerification: string;
-    missingConfig: string;
-    genericError: string;
-    networkError: string;
-  }
-> = {
-  fr: {
-    emailLabel: 'Adresse e-mail',
-    emailPlaceholder: 'nom@agence.tn',
-    passwordLabel: 'Mot de passe',
-    passwordPlaceholder: 'Votre mot de passe',
-    forgotPassword: 'Mot de passe oublié ?',
-    showPassword: 'Afficher le mot de passe',
-    hidePassword: 'Masquer le mot de passe',
-    submit: 'Se connecter',
-    submitting: 'Connexion en cours…',
-    resendVerification: 'Renvoyer l’e-mail de vérification',
-    missingConfig:
-      'L’authentification Supabase n’est pas configurée dans cet environnement.',
-    genericError: 'Impossible de vous connecter. Veuillez réessayer.',
-    networkError:
-      'Impossible de joindre le service d’authentification. Vérifiez votre connexion.',
-  },
-  en: {
+const EN_LOGIN_COPY = {
     emailLabel: 'Email address',
     emailPlaceholder: 'name@agency.tn',
     passwordLabel: 'Password',
@@ -76,23 +41,8 @@ const LOGIN_COPY: Record<
     genericError: 'Unable to sign in. Please try again.',
     networkError:
       'Unable to reach the authentication service. Check your connection.',
-  },
-  ar: {
-    emailLabel: 'البريد الإلكتروني',
-    emailPlaceholder: 'name@agency.tn',
-    passwordLabel: 'كلمة المرور',
-    passwordPlaceholder: 'كلمة المرور الخاصة بك',
-    forgotPassword: 'هل نسيت كلمة المرور؟',
-    showPassword: 'إظهار كلمة المرور',
-    hidePassword: 'إخفاء كلمة المرور',
-    submit: 'تسجيل الدخول',
-    submitting: 'جارٍ تسجيل الدخول…',
-    resendVerification: 'إعادة إرسال بريد التحقق',
-    missingConfig: 'المصادقة عبر Supabase غير مهيأة في هذه البيئة.',
-    genericError: 'تعذر تسجيل الدخول. يرجى المحاولة مجدداً.',
-    networkError: 'تعذر الاتصال بخدمة المصادقة. تحقق من اتصال الإنترنت.',
-  },
-};
+  };
+const LOGIN_COPY: Record<SupportedLocale,typeof EN_LOGIN_COPY> = {fr:EN_LOGIN_COPY,en:EN_LOGIN_COPY,ar:EN_LOGIN_COPY};
 
 export function LoginForm({
   supabasePublicEnv,

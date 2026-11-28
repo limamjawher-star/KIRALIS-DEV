@@ -6,7 +6,7 @@ import { listAgencyVehicles } from '@/lib/vehicles/server';
 import { agencyDateForInstant } from '@/lib/reservations/domain';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Tableau de bord — KIRALIS' };
+export const metadata: Metadata = { title: 'Overview — KIRALIS' };
 
 export default async function DashboardPage() {
   const { activeAgency, activeMembership } = await requireActiveAgencyContext();

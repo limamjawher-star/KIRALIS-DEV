@@ -71,8 +71,8 @@ export function OnboardingShell({
             onClick={toggleTheme}
             aria-label={
               theme === 'dark'
-                ? 'Activer le thème clair'
-                : 'Activer le thème sombre'
+                ? 'Switch to light appearance'
+                : 'Switch to dark appearance'
             }
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer"
           >
@@ -99,7 +99,7 @@ export function OnboardingShell({
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            aria-label="Se déconnecter"
+            aria-label="Sign out"
             className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 whitespace-nowrap transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
             {signingOut ? (
@@ -107,7 +107,7 @@ export function OnboardingShell({
             ) : (
               <LogOut className="h-4 w-4" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">Déconnexion</span>
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </header>
@@ -122,18 +122,18 @@ export function OnboardingShell({
           <div className="space-y-2 border-b border-slate-300/80 pb-6 dark:border-slate-800">
             <p className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">
               {hasExistingAgency
-                ? 'Nouvelle agence KIRALIS'
-                : 'Étape unique · Configuration initiale de votre agence'}
+                ? 'New KIRALIS agency'
+                : 'Set up your agency'}
             </p>
             <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-slate-950 sm:text-3xl dark:text-slate-50 [text-wrap:balance]">
               {hasExistingAgency
-                ? 'Ajouter une nouvelle agence'
-                : 'Configurez votre agence de location'}
+                ? 'Add another agency'
+                : 'Set up your rental agency'}
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {hasExistingAgency
-                ? 'Créez un nouvel espace agence entièrement isolé. Vous pourrez basculer entre vos agences depuis la barre supérieure.'
-                : 'Renseignez les informations de votre agence pour activer votre espace de gestion sécurisé dans KIRALIS.'}
+                ? 'Create a separate workspace for another rental agency.'
+                : 'Enter your agency details to get started.'}
             </p>
           </div>
 
@@ -143,9 +143,9 @@ export function OnboardingShell({
 
       <footer className="mt-auto border-t border-slate-300/75 bg-white/60 px-4 py-3.5 text-xs text-slate-500 sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
         <div className="mx-auto flex max-w-[900px] flex-wrap items-center justify-between gap-2">
-          <span>KIRALIS · Gestion de location automobile</span>
+          <span>KIRALIS · Car rental operations</span>
           <span className="font-mono text-[11px] tabular-nums">
-            Tunisie · TND · Africa/Tunis
+            TND · Africa/Tunis
           </span>
         </div>
       </footer>

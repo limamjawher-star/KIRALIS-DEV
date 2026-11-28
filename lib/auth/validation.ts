@@ -115,10 +115,10 @@ export function sanitizeNextRedirectPath(
 export function validateEmail(rawEmail: string): string | null {
   const email = rawEmail.trim();
   if (!email) {
-    return 'Veuillez saisir votre adresse e-mail.';
+    return 'Enter your email address.';
   }
   if (!EMAIL_PATTERN.test(email)) {
-    return 'Veuillez saisir une adresse e-mail valide.';
+    return 'Enter a valid email address.';
   }
   return null;
 }
@@ -128,13 +128,13 @@ export function validatePassword(
   options: { requireMinimumLength?: boolean } = {}
 ): string | null {
   if (!password) {
-    return 'Veuillez saisir un mot de passe.';
+    return 'Enter your password.';
   }
   if (
     options.requireMinimumLength !== false &&
     password.length < MIN_PASSWORD_LENGTH
   ) {
-    return `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`;
+    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
   }
   return null;
 }
@@ -144,16 +144,16 @@ export function validatePasswordConfirmation(
   confirmation: string
 ): string | null {
   if (!confirmation) {
-    return 'Veuillez confirmer votre mot de passe.';
+    return 'Confirm your password.';
   }
   if (password !== confirmation) {
-    return 'Les deux mots de passe ne correspondent pas.';
+    return 'Passwords do not match.';
   }
   return null;
 }
 
 /**
- * Translates Supabase Auth error codes/messages into clear French user messages
+ * Translates Supabase Auth error codes/messages into clear English user messages
  * without exposing raw internal error traces.
  */
 export function mapSupabaseAuthErrorToFrench(
@@ -168,14 +168,14 @@ export function mapSupabaseAuthErrorToFrench(
     normalizedMsg.includes('invalid login credentials') ||
     normalizedMsg.includes('invalid_credentials')
   ) {
-    return 'Adresse e-mail ou mot de passe incorrect.';
+    return 'Incorrect email or password.';
   }
 
   if (
     normalizedCode === 'email_not_confirmed' ||
     normalizedMsg.includes('email not confirmed')
   ) {
-    return 'Votre adresse e-mail n’est pas encore vérifiée. Consultez votre boîte de réception pour activer votre compte.';
+    return 'Your email is not verified. Check your inbox to activate your account.';
   }
 
   if (
@@ -183,21 +183,21 @@ export function mapSupabaseAuthErrorToFrench(
     normalizedMsg.includes('user already registered') ||
     normalizedMsg.includes('already been registered')
   ) {
-    return 'Un compte existe déjà avec cette adresse e-mail.';
+    return 'An account already exists with this email address.';
   }
 
   if (
     normalizedCode === 'weak_password' ||
     normalizedMsg.includes('password should be at least')
   ) {
-    return `Le mot de passe est trop faible. Utilisez au moins ${MIN_PASSWORD_LENGTH} caractères.`;
+    return `Password is too weak. Use at least ${MIN_PASSWORD_LENGTH} characters.`;
   }
 
   if (
     normalizedCode === 'same_password' ||
     normalizedMsg.includes('new password should be different')
   ) {
-    return 'Le nouveau mot de passe doit être différent de l’ancien.';
+    return 'Choose a password different from your previous one.';
   }
 
   if (
@@ -207,7 +207,7 @@ export function mapSupabaseAuthErrorToFrench(
     normalizedMsg.includes('too many requests') ||
     normalizedMsg.includes('for security purposes')
   ) {
-    return 'Trop de tentatives effectuées récemment. Veuillez patienter quelques instants avant de réessayer.';
+    return 'Too many attempts. Please try again later.';
   }
 
   if (
@@ -216,15 +216,15 @@ export function mapSupabaseAuthErrorToFrench(
     normalizedMsg.includes('invalid token') ||
     normalizedMsg.includes('token has expired')
   ) {
-    return 'Ce lien de vérification ou de réinitialisation a expiré ou n’est plus valide. Veuillez en demander un nouveau.';
+    return 'This link has expired or is invalid. Request a new one.';
   }
 
   if (
     normalizedMsg.includes('missing or invalid next_public_supabase') ||
     normalizedMsg.includes('missing next_public_supabase')
   ) {
-    return 'L’authentification Supabase n’est pas encore configurée dans cet environnement (NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY requises).';
+    return 'Sign-in is not configured for this application.';
   }
 
-  return 'Une erreur est survenue lors de l’authentification. Veuillez réessayer.';
+  return 'Sign-in failed. Please try again.';
 }

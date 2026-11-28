@@ -75,3 +75,11 @@ test('Optimized dispatch index matches single-day events', () => {
     assert.deepEqual(index.get(day), getDayDispatchEvents(cases, day, 'Africa/Tunis'));
   }
 });
+
+
+test('Same-kind dispatch events sort by actual scheduled instant', () => {
+  const early = { ...base, reference_code: 'KRL-Z', pickup_at: '2026-12-01T08:00:00Z' };
+  const late = { ...base, reference_code: 'KRL-A', pickup_at: '2026-12-01T11:00:00Z' };
+  assert.deepEqual(getDayDispatchEvents([late, early], '2026-12-01', 'Africa/Tunis').map(e => e.reservation.reference_code), ['KRL-Z','KRL-A']);
+  assert.deepEqual(buildDispatchEventIndex([late, early], ['2026-12-01'], 'Africa/Tunis').get('2026-12-01'), getDayDispatchEvents([late, early], '2026-12-01', 'Africa/Tunis'));
+});

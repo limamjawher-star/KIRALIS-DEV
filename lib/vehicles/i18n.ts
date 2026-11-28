@@ -312,397 +312,6 @@ export interface VehiclesCopy {
   };
 }
 
-const FR_COPY: VehiclesCopy = {
-  roles: {
-    owner: 'Propriétaire',
-    manager: 'Gestionnaire',
-    agent: 'Agent (lecture seule)',
-  },
-  statuses: {
-    available: 'Disponible',
-    rented: 'En location',
-    maintenance: 'Maintenance',
-    retired: 'Retiré',
-  },
-  categories: {
-    economy: 'Économique',
-    compact: 'Compacte',
-    sedan: 'Berline',
-    suv: 'SUV / 4x4',
-    utility: 'Utilitaire',
-    luxury: 'Luxe',
-    minibus: 'Minibus',
-  },
-  transmissions: {
-    manual: 'Manuelle',
-    automatic: 'Automatique',
-  },
-  fuels: {
-    petrol: 'Essence',
-    diesel: 'Diesel',
-    hybrid: 'Hybride',
-    electric: 'Électrique',
-    lpg: 'GPL',
-  },
-  sortOptions: {
-    newest: 'Ajoutés récemment',
-    oldest: 'Plus anciens',
-    rate_asc: 'Tarif croissant',
-    rate_desc: 'Tarif décroissant',
-    mileage_asc: 'Kilométrage croissant',
-    mileage_desc: 'Kilométrage décroissant',
-    brand_asc: 'Marque (A–Z)',
-    year_desc: 'Année (récent)',
-  },
-  complianceStatuses: {
-    valid: 'Valide',
-    expiring_soon: 'Expire bientôt',
-    expired: 'Expiré',
-    not_provided: 'Non renseigné',
-  },
-  complianceDocuments: {
-    insurance: { label: 'Assurance', shortLabel: 'Assurance' },
-    technical_inspection: {
-      label: 'Visite technique',
-      shortLabel: 'Visite tech.',
-    },
-    vignette: { label: 'Vignette', shortLabel: 'Vignette' },
-  },
-  header: {
-    title: 'Véhicules',
-    description:
-      'Gérez votre parc automobile, les tarifs en TND, les cautions et le suivi des échéances administratives.',
-    refresh: 'Actualiser',
-    refreshAria: 'Actualiser la flotte',
-    addVehicle: 'Ajouter un véhicule',
-    exportCsv: 'Exporter CSV',
-    exportCsvAria: 'Télécharger les véhicules affichés au format CSV',
-  },
-  migrations: {
-    complianceBannerTitle: 'Migration des échéances en attente',
-    complianceBannerPrefix: 'Appliquez',
-    complianceBannerSuffix:
-      'dans Supabase SQL Editor pour activer la sauvegarde des dates d’assurance, visite technique et vignette. La gestion de flotte existante reste pleinement opérationnelle.',
-    pricingBannerTitle: 'Migration de tarification avancée en attente',
-    pricingBannerPrefix: 'Appliquez',
-    pricingBannerSuffix:
-      'dans Supabase SQL Editor pour activer les forfaits 7/30 jours et les tarifs saisonniers. Le tarif journalier, la gestion de flotte et les échéances restent pleinement opérationnels.',
-    formPricingPrefix: 'La migration Supabase',
-    formPricingSuffix:
-      'doit être installée avant d’enregistrer les forfaits 7 et 30 jours. Le tarif journalier et la caution restent pleinement modifiables.',
-    formCompliancePrefix: 'La migration Supabase',
-    formComplianceSuffix:
-      'doit être appliquée avant de pouvoir enregistrer ces dates. Vous pouvez laisser ces champs vides pour enregistrer le véhicule dès maintenant.',
-    advancedPricingDisabledTitle: 'Tarification avancée désactivée',
-    advancedPricingDisabledPrefix: 'Installez la migration',
-    advancedPricingDisabledSuffix:
-      'dans Supabase pour enregistrer des forfaits 7/30 jours et des tarifs saisonniers. Le tarif journalier existant reste pleinement actif.',
-    installMigration0005Tooltip:
-      'Installez la migration 0005 dans Supabase pour activer cette action.',
-    availableAfterMigration0005:
-      'Disponible après installation de la migration 0005.',
-  },
-  kpis: {
-    totalLabel: 'Total flotte',
-    totalNote: 'Véhicules enregistrés',
-    retiredNote: (count) => `Dont ${count} retiré${count > 1 ? 's' : ''}`,
-    availableLabel: 'Disponibles',
-    availableNote: 'Prêts à la location',
-    rentedLabel: 'En location',
-    rentedNote: 'Actuellement en circulation',
-    maintenanceLabel: 'Maintenance',
-    maintenanceNote: 'Immobilisés pour entretien',
-  },
-  compliance: {
-    expiredDocsLabel: 'Documents expirés',
-    expiringDocsLabel: (days) => `Expirent sous ${days} jours`,
-    onVehiclesCount: (count) => `sur ${count} véhicule${count > 1 ? 's' : ''}`,
-    filterActive: 'Filtre actif',
-    viewExpired: 'Voir les expirés',
-    viewExpiringSoon: 'Voir à renouveler',
-    allCompliantBanner: (days) =>
-      `Aucune échéance expirée ni à renouveler sous ${days} jours.`,
-    informationalNotice:
-      'Alerte informative calculée dans le fuseau horaire de l’agence — ne modifie pas automatiquement le statut du véhicule.',
-    refPrefix: 'Réf.',
-    thresholdLabel: (days) => `Seuil : ${days} j`,
-    notProvidedDate: 'Non renseignée',
-    expiredCountBadge: (count) => `${count} expirés`,
-    expiringCountBadge: (count) => `${count} à renouveler`,
-  },
-  toolbar: {
-    searchPlaceholder: 'Rechercher plaque, marque, modèle...',
-    searchAria: 'Rechercher dans la flotte',
-    filtersButton: 'Filtres',
-    filtersOpenAria: 'Ouvrir les filtres et le tri',
-    filtersSheetTitle: 'Filtres et tri',
-    filtersCloseAria: 'Fermer les filtres',
-    statusFilterAria: 'Filtrer par statut opérationnel',
-    allStatuses: 'Tous',
-    complianceFilterAria: 'Filtrer par échéances administratives',
-    complianceFilterLabel: 'Échéances administratives',
-    allCompliance: 'Toutes échéances',
-    complianceExpired: 'Documents expirés',
-    complianceExpiringSoon: (days) => `Expirent bientôt (≤ ${days} j)`,
-    complianceValid: 'Échéances valides',
-    complianceNotProvided: 'Dates non renseignées',
-    categoryFilterAria: 'Filtrer par catégorie',
-    categoryLabel: 'Catégorie',
-    allCategories: 'Toutes catégories',
-    transmissionFilterAria: 'Filtrer par transmission',
-    transmissionLabel: 'Transmission',
-    allTransmissions: 'Toutes transmissions',
-    allTransmissionsShort: 'Toutes',
-    fuelFilterAria: 'Filtrer par carburant',
-    fuelLabel: 'Carburant',
-    allFuels: 'Tous carburants',
-    allFuelsShort: 'Tous',
-    sortAria: 'Trier les véhicules',
-    sortByLabel: 'Trier par',
-    sortPrefix: 'Tri :',
-    reset: 'Réinitialiser',
-    resetFilters: 'Réinitialiser les filtres',
-    applyCount: (count) => `Afficher ${count} véhicule${count > 1 ? 's' : ''}`,
-    countRatio: (shown, total) =>
-      `${shown} sur ${total} véhicule${total > 1 ? 's' : ''}`,
-    removeChipAria: (label) => `Retirer le filtre ${label}`,
-  },
-  emptyStates: {
-    fleetEmptyTitle: 'Aucun véhicule dans votre flotte',
-    fleetEmptyManageDesc:
-      'Votre agence ne possède encore aucun véhicule enregistré dans Supabase. Ajoutez votre premier véhicule pour démarrer l’inventaire.',
-    fleetEmptyAgentDesc:
-      'Votre agence ne possède encore aucun véhicule enregistré. Demandez à un propriétaire ou gestionnaire d’ajouter les véhicules du parc.',
-    addFirstVehicle: 'Ajouter un premier véhicule',
-    filteredEmptyTitle: 'Aucun véhicule ne correspond à vos critères',
-    filteredEmptyDesc:
-      'Modifiez votre recherche ou réinitialisez les filtres actifs pour afficher l’ensemble du parc.',
-  },
-  list: {
-    colVehicle: 'Véhicule',
-    colPlate: 'Immatriculation',
-    colSpecs: 'Spécifications',
-    colOdometer: 'Kilométrage',
-    colDailyRate: 'Tarif / jour',
-    colCompliance: 'Échéances',
-    colStatus: 'Statut',
-    colActions: 'Actions',
-    seatsShort: (count) => `${count} pl.`,
-    seatsFull: (count) => `${count} places`,
-    perDayShort: '/j',
-    depositPrefix: 'Caution :',
-    packagesPrefix: 'Forfaits',
-    daysShort7: '7j',
-    daysShort30: '30j',
-    details: 'Détails',
-    edit: 'Modifier',
-    viewVehicleAria: (name) => `Voir la fiche de ${name}`,
-    editVehicleAria: (name) => `Modifier ${name}`,
-    footerCount: (shown, total) =>
-      `${shown} sur ${total} véhicule${total > 1 ? 's' : ''} affiché${shown > 1 ? 's' : ''}`,
-    agentReadOnlyFooter: 'Mode consultation (Agent)',
-    close: 'Fermer',
-    retry: 'Réessayer',
-  },
-  feedback: {
-    vehicleAdded: (name, plate) =>
-      `Véhicule ${name} (${plate}) ajouté à la flotte.`,
-    vehicleUpdated: (name, plate) => `Fiche de ${name} (${plate}) mise à jour.`,
-    vehicleRetired: (plate) =>
-      `Le véhicule ${plate} a été retiré du parc actif.`,
-    vehicleStatusChanged: (plate, statusLabel) =>
-      `Le véhicule ${plate} est désormais « ${statusLabel} ».`,
-    refreshError:
-      'Impossible d’actualiser la liste des véhicules depuis Supabase.',
-    refreshNetworkError: 'Erreur réseau lors du chargement des véhicules.',
-  },
-  drawer: {
-    closeAria: 'Fermer la fiche véhicule',
-    expiredBannerTitle: (count) =>
-      count === 1
-        ? '1 échéance administrative dépassée'
-        : `${count} échéances administratives dépassées`,
-    expiredBannerDesc:
-      'Vérifiez les justificatifs correspondants et mettez à jour la date après renouvellement. Le statut opérationnel du véhicule n’est pas modifié automatiquement.',
-    expiringBannerTitle: (count, days) =>
-      count === 1
-        ? `1 échéance arrive à terme sous ${days} jours`
-        : `${count} échéances arrivent à terme sous ${days} jours`,
-    expiringBannerDesc:
-      'Pensez à planifier le renouvellement avant la date limite.',
-    sectionCompliance: 'Échéances administratives',
-    sectionSpecs: 'Caractéristiques techniques',
-    sectionNotes: 'Notes internes',
-    sectionAudit: 'Suivi de la fiche',
-    specCategory: 'Catégorie',
-    specTransmission: 'Transmission',
-    specFuel: 'Carburant',
-    specSeats: 'Places',
-    specOdometer: 'Kilométrage',
-    specYear: 'Année',
-    specVin: 'Numéro de châssis (VIN)',
-    specCurrency: 'Devise',
-    emptyNotes: 'Aucune note enregistrée pour ce véhicule.',
-    createdAt: 'Créé le',
-    updatedAt: 'Dernière mise à jour',
-    retireTitle: 'Confirmer le retrait de ce véhicule du parc actif ?',
-    retireDesc:
-      'Le véhicule passera en statut « Retiré » sans suppression définitive afin de préserver l’historique de votre agence.',
-    retireConfirm: 'Confirmer le retrait',
-    reactivateTitle: 'Remettre ce véhicule en statut Disponible ?',
-    reactivateDesc:
-      'Le véhicule redeviendra visible dans la flotte active en statut « Disponible ».',
-    reactivateConfirm: 'Confirmer la réactivation',
-    processing: 'Traitement...',
-    cancel: 'Annuler',
-    retireButton: 'Retirer du parc',
-    reactivateButton: 'Réactiver',
-    agentReadOnlyNotice:
-      'Accès en lecture seule (rôle Agent). Seuls les propriétaires et gestionnaires peuvent modifier un véhicule.',
-    statusUpdateError: 'Impossible de mettre à jour le statut du véhicule.',
-    statusUpdateNetworkError: 'Erreur réseau lors de la mise à jour du statut.',
-  },
-  form: {
-    createTitle: 'Ajouter un véhicule',
-    editTitle: 'Modifier le véhicule',
-    createSubtitle:
-      'Renseignez les informations techniques et tarifaires du véhicule.',
-    closeAria: 'Fermer la fenêtre',
-    fixFieldsError: 'Veuillez corriger les champs indiqués ci-dessous.',
-    saveErrorFallback:
-      'Impossible d’enregistrer le véhicule. Veuillez réessayer.',
-    networkError: 'Erreur réseau lors de la communication avec le serveur.',
-    sectionIdentification: 'Identification du véhicule',
-    fieldPlate: 'Immatriculation',
-    fieldPlateHelper: 'Unique au sein de votre agence (ex. 214 TU 4821).',
-    fieldStatus: 'Statut opérationnel',
-    fieldBrand: 'Marque',
-    fieldBrandPlaceholder: 'Peugeot, Hyundai, Renault...',
-    fieldModel: 'Modèle',
-    fieldModelPlaceholder: '208, i20, Duster...',
-    fieldYear: 'Année',
-    fieldYearHelper: 'Entre 1980 et 2100 (optionnel).',
-    fieldVin: 'Numéro de châssis (VIN)',
-    fieldVinHelper: 'Optionnel, 32 caractères maximum.',
-    sectionSpecs: 'Caractéristiques techniques',
-    fieldCategory: 'Catégorie',
-    fieldTransmission: 'Transmission',
-    fieldFuel: 'Carburant',
-    fieldSeats: 'Nombre de places',
-    fieldOdometer: 'Kilométrage (km)',
-    sectionPricing: (currency) =>
-      `Tarification (${currency}, précision 3 décimales)`,
-    seasonalManagedInDrawer: 'Tarifs saisonniers gérés dans la fiche véhicule',
-    fieldDailyRate: (currency) => `Tarif journalier (${currency})`,
-    fieldDailyRateHelper: 'Ex. 120,000 ou 95.500',
-    fieldDeposit: (currency) => `Caution (${currency})`,
-    fieldDepositHelper: 'Ex. 1500,000 (0 par défaut)',
-    fieldWeeklyRate: (currency) => `Forfait 7 jours (${currency})`,
-    fieldWeeklyRateHelper: 'Optionnel · forfait fixe pour 7 jours standards',
-    fieldMonthlyRate: (currency) => `Forfait 30 jours (${currency})`,
-    fieldMonthlyRateHelper: 'Optionnel · forfait fixe pour 30 jours standards',
-    recordedPreview: (amount) => `Enregistré : ${amount}`,
-    recordedForDaysPreview: (amount, days) =>
-      `Enregistré : ${amount} pour ${days} jours`,
-    sectionCompliance: 'Échéances administratives (optionnel)',
-    datesOnlyNotice: 'Dates uniquement · aucun fichier requis',
-    fieldInsuranceExpiry: 'Expiration assurance',
-    fieldInspectionExpiry: 'Expiration visite technique',
-    fieldVignetteExpiry: 'Expiration vignette',
-    fieldNotes: 'Notes internes',
-    fieldNotesHelper:
-      'Observations d’état, équipements ou consignes d’exploitation (optionnel).',
-    fieldNotesPlaceholder:
-      'Ex. GPS intégré, siège bébé disponible sur demande...',
-    saving: 'Enregistrement...',
-    saveChanges: 'Enregistrer les modifications',
-    createVehicle: 'Créer le véhicule',
-  },
-  pricing: {
-    sectionTitle: 'Tarification',
-    editRates: 'Modifier les tarifs',
-    dailyRate: 'Tarif journalier',
-    deposit: 'Caution',
-    weeklyPackage: 'Forfait 7 jours',
-    monthlyPackage: 'Forfait 30 jours',
-    notDefined: 'Non défini',
-    seasonalRatesTitle: 'Tarifs saisonniers',
-    addPeriod: 'Ajouter une période',
-    editSeasonalTitle: 'Modifier le tarif saisonnier',
-    newSeasonalTitle: 'Nouveau tarif saisonnier',
-    seasonalLabel: 'Libellé (optionnel)',
-    seasonalLabelPlaceholder: 'Ex. Haute saison été, Vacances scolaires...',
-    seasonalStartDate: 'Date de début (incluse)',
-    seasonalEndDate: 'Date de fin (incluse)',
-    seasonalDailyRate: (currency) =>
-      `Tarif journalier saisonnier (${currency})`,
-    seasonalDailyRateHelper: 'Ex. 165,000 (précision 3 décimales)',
-    recordedPerDayPreview: (amount) => `Enregistré : ${amount} / jour`,
-    saveRule: 'Enregistrer la règle',
-    updateRule: 'Mettre à jour',
-    noSeasonalRates: 'Aucun tarif saisonnier configuré pour ce véhicule.',
-    defaultSeasonalLabel: 'Période saisonnière',
-    active: 'Actif',
-    inactive: 'Inactif',
-    perDayUnit: '/ j',
-    vsStandard: 'vs std.',
-    editSeasonalAria: (name) => `Modifier le tarif saisonnier ${name}`,
-    deactivateSeasonalAria: (name) => `Désactiver le tarif saisonnier ${name}`,
-    reactivateSeasonalAria: (name) => `Réactiver le tarif saisonnier ${name}`,
-    deactivateTitle: 'Désactiver',
-    reactivateTitle: 'Réactiver',
-    precedenceSummary:
-      'Les tarifs saisonniers actifs s’appliquent jour par jour sur leurs dates incluses et sont prioritaires sur le tarif journalier standard. Les forfaits 7 jours et 30 jours s’appliquent uniquement aux blocs continus de jours standards, sans jamais traverser une période saisonnière, selon la combinaison la moins chère.',
-    loadRatesError: 'Impossible de charger les tarifs saisonniers du véhicule.',
-    loadRatesNetworkError:
-      'Erreur réseau lors du chargement des tarifs saisonniers.',
-    saveRuleError: 'Impossible d’enregistrer ce tarif saisonnier.',
-    saveRuleNetworkError:
-      'Erreur réseau lors de la sauvegarde du tarif saisonnier.',
-    toggleRuleError: 'Impossible de modifier l’état de ce tarif saisonnier.',
-    toggleRuleNetworkError:
-      'Erreur réseau lors de la mise à jour du tarif saisonnier.',
-    ruleUpdatedFeedback: 'Tarif saisonnier mis à jour.',
-    ruleCreatedFeedback: 'Nouveau tarif saisonnier enregistré.',
-    ruleActivatedFeedback: 'Tarif saisonnier réactivé.',
-    ruleDeactivatedFeedback: 'Tarif saisonnier désactivé.',
-  },
-  simulator: {
-    title: 'Simulateur de tarif',
-    intervalMeta: (tz) => `Intervalle [départ, retour) · ${tz}`,
-    quickDurationLabel: 'Durée rapide',
-    presetDays: (days) => `${days}j`,
-    pickupDate: 'Date de prise en charge',
-    returnDate: 'Date de restitution (exclue)',
-    chargedDuration: 'Durée facturée',
-    daysCount: (days) => `${days} ${days > 1 ? 'jours' : 'jour'}`,
-    standardDailyRate: 'Tarif jour std.',
-    deltaVsStandard: 'Écart vs std.',
-    perDayUnit: '/ j',
-    perPackageUnit: '/ forfait',
-    indicativeSubtotal: (days) =>
-      `Sous-total indicatif (${days} ${days > 1 ? 'jours' : 'jour'})`,
-    disclaimer:
-      'Simulation indicative — hors caution, taxes éventuelles et frais supplémentaires.',
-    errors: {
-      invalid_pickup_date:
-        'Indiquez une date de prise en charge valide (AAAA-MM-JJ).',
-      invalid_return_date:
-        'Indiquez une date de restitution valide (AAAA-MM-JJ).',
-      invalid_date_range:
-        'La date de restitution doit être strictement postérieure à la date de prise en charge (au moins 1 jour facturé).',
-      range_too_long:
-        'La durée de simulation ne peut pas dépasser 3 650 jours (10 ans).',
-      invalid_vehicle_rates:
-        'Les tarifs du véhicule doivent être des entiers positifs ou nuls en millimes.',
-      invalid_seasonal_rule:
-        'Une règle tarifaire saisonnière active contient des dates ou un montant invalide.',
-      overlapping_seasonal_rules:
-        'Conflit de tarifs saisonniers actifs : deux périodes actives se chevauchent.',
-    },
-  },
-};
-
 const EN_COPY: VehiclesCopy = {
   roles: {
     owner: 'Owner',
@@ -1085,389 +694,13 @@ const EN_COPY: VehiclesCopy = {
   },
 };
 
-const AR_COPY: VehiclesCopy = {
-  roles: {
-    owner: 'المالك',
-    manager: 'المدير',
-    agent: 'وكيل (قراءة فقط)',
-  },
-  statuses: {
-    available: 'متاحة',
-    rented: 'مؤجرة',
-    maintenance: 'صيانة',
-    retired: 'مسحوبة',
-  },
-  categories: {
-    economy: 'اقتصادية',
-    compact: 'مدمجة',
-    sedan: 'سيدان',
-    suv: 'دفع رباعي / SUV',
-    utility: 'نفعية',
-    luxury: 'فاخرة',
-    minibus: 'حافلة صغيرة',
-  },
-  transmissions: {
-    manual: 'يدوي',
-    automatic: 'أوتوماتيكي',
-  },
-  fuels: {
-    petrol: 'بنزين',
-    diesel: 'ديزل',
-    hybrid: 'هجين',
-    electric: 'كهربائي',
-    lpg: 'غاز (GPL)',
-  },
-  sortOptions: {
-    newest: 'الأحدث إضافة',
-    oldest: 'الأقدم أولاً',
-    rate_asc: 'السعر: من الأقل إلى الأعلى',
-    rate_desc: 'السعر: من الأعلى إلى الأقل',
-    mileage_asc: 'العداد: من الأقل إلى الأعلى',
-    mileage_desc: 'العداد: من الأعلى إلى الأقل',
-    brand_asc: 'الماركة (أ–ي)',
-    year_desc: 'السنة (الأحدث)',
-  },
-  complianceStatuses: {
-    valid: 'سارية',
-    expiring_soon: 'تنتهي قريباً',
-    expired: 'منتهية',
-    not_provided: 'غير محددة',
-  },
-  complianceDocuments: {
-    insurance: { label: 'التأمين', shortLabel: 'التأمين' },
-    technical_inspection: { label: 'الفحص الفني', shortLabel: 'الفحص الفني' },
-    vignette: { label: 'معلوم الجولان', shortLabel: 'معلوم الجولان' },
-  },
-  header: {
-    title: 'السيارات',
-    description:
-      'أدر أسطول السيارات والتعريفات بالدينار التونسي والضمانات ومواعيد الوثائق الإدارية.',
-    refresh: 'تحديث',
-    refreshAria: 'تحديث قائمة السيارات',
-    addVehicle: 'إضافة سيارة',
-    exportCsv: 'تصدير CSV',
-    exportCsvAria: 'تنزيل السيارات المعروضة في ملف CSV',
-  },
-  migrations: {
-    complianceBannerTitle: 'ترحيل الوثائق الإدارية قيد الانتظار',
-    complianceBannerPrefix: 'قم بتطبيق',
-    complianceBannerSuffix:
-      'في محرر Supabase SQL لتفعيل حفظ تواريخ التأمين والفحص الفني ومعلوم الجولان. تبقى إدارة الأسطول الحالية فعالة بالكامل.',
-    pricingBannerTitle: 'ترحيل التسعير المتقدم قيد الانتظار',
-    pricingBannerPrefix: 'قم بتطبيق',
-    pricingBannerSuffix:
-      'في محرر Supabase SQL لتفعيل باقات 7 و30 يوماً والتعريفات الموسمية. يبقى السعر اليومي وإدارة الأسطول والمواعيد فعالة بالكامل.',
-    formPricingPrefix: 'يجب تثبيت ترحيل Supabase',
-    formPricingSuffix:
-      'قبل حفظ باقات 7 و30 يوماً. يبقى السعر اليومي ومبلغ الضمان قابلين للتعديل بالكامل.',
-    formCompliancePrefix: 'يجب تطبيق ترحيل Supabase',
-    formComplianceSuffix:
-      'قبل حفظ هذه التواريخ. يمكنك ترك هذه الحقول فارغة لحفظ السيارة الآن.',
-    advancedPricingDisabledTitle: 'التسعير المتقدم غير مفعّل',
-    advancedPricingDisabledPrefix: 'قم بتثبيت الترحيل',
-    advancedPricingDisabledSuffix:
-      'في Supabase لحفظ باقات 7 و30 يوماً والتعريفات الموسمية. يبقى التسعير اليومي الحالي نشطاً بالكامل.',
-    installMigration0005Tooltip:
-      'قم بتثبيت الترحيل 0005 في Supabase لتفعيل هذا الإجراء.',
-    availableAfterMigration0005: 'متاح بعد تثبيت الترحيل 0005.',
-  },
-  kpis: {
-    totalLabel: 'إجمالي الأسطول',
-    totalNote: 'السيارات المسجلة',
-    retiredNote: (count) => `منها ${count} مسحوبة`,
-    availableLabel: 'متاحة',
-    availableNote: 'جاهزة للإيجار',
-    rentedLabel: 'مؤجرة',
-    rentedNote: 'في الخدمة حالياً',
-    maintenanceLabel: 'صيانة',
-    maintenanceNote: 'متوقفة للصيانة',
-  },
-  compliance: {
-    expiredDocsLabel: 'وثائق منتهية',
-    expiringDocsLabel: (days) => `تنتهي خلال ${days} يوماً`,
-    onVehiclesCount: (count) => `على ${count} سيارة`,
-    filterActive: 'الفلتر نشط',
-    viewExpired: 'عرض المنتهية',
-    viewExpiringSoon: 'عرض القريبة الانتهاء',
-    allCompliantBanner: (days) =>
-      `لا توجد وثائق منتهية ولا مواعيد تجديد خلال ${days} يوماً.`,
-    informationalNotice:
-      'تنبيه معلوماتي محسوب حسب التوقيت المحلي للوكالة — لا يغيّر حالة السيارة التشغيلية تلقائياً.',
-    refPrefix: 'المرجع',
-    thresholdLabel: (days) => `الحد: ${days} يوم`,
-    notProvidedDate: 'غير محددة',
-    expiredCountBadge: (count) => `${count} منتهية`,
-    expiringCountBadge: (count) => `${count} للتجديد`,
-  },
-  toolbar: {
-    searchPlaceholder: 'ابحث بالترقيم، الماركة، الموديل...',
-    searchAria: 'البحث في الأسطول',
-    filtersButton: 'الفلاتر',
-    filtersOpenAria: 'فتح الفلاتر والترتيب',
-    filtersSheetTitle: 'الفلاتر والترتيب',
-    filtersCloseAria: 'إغلاق الفلاتر',
-    statusFilterAria: 'تصفية حسب الحالة التشغيلية',
-    allStatuses: 'الكل',
-    complianceFilterAria: 'تصفية حسب الوثائق الإدارية',
-    complianceFilterLabel: 'الوثائق الإدارية',
-    allCompliance: 'كل الوثائق',
-    complianceExpired: 'وثائق منتهية',
-    complianceExpiringSoon: (days) => `تنتهي قريباً (≤ ${days} يوم)`,
-    complianceValid: 'وثائق سارية',
-    complianceNotProvided: 'تواريخ غير محددة',
-    categoryFilterAria: 'تصفية حسب الفئة',
-    categoryLabel: 'الفئة',
-    allCategories: 'كل الفئات',
-    transmissionFilterAria: 'تصفية حسب ناقل الحركة',
-    transmissionLabel: 'ناقل الحركة',
-    allTransmissions: 'كل نواقل الحركة',
-    allTransmissionsShort: 'الكل',
-    fuelFilterAria: 'تصفية حسب الوقود',
-    fuelLabel: 'الوقود',
-    allFuels: 'كل أنواع الوقود',
-    allFuelsShort: 'الكل',
-    sortAria: 'ترتيب السيارات',
-    sortByLabel: 'الترتيب حسب',
-    sortPrefix: 'الترتيب:',
-    reset: 'إعادة ضبط',
-    resetFilters: 'إعادة ضبط الفلاتر',
-    applyCount: (count) => `عرض ${count} سيارة`,
-    countRatio: (shown, total) => `${shown} من ${total} سيارة`,
-    removeChipAria: (label) => `إزالة الفلتر ${label}`,
-  },
-  emptyStates: {
-    fleetEmptyTitle: 'لا توجد سيارات في أسطولك بعد',
-    fleetEmptyManageDesc:
-      'لا تحتوي وكالتك على أي سيارات مسجلة في Supabase حالياً. أضف أول سيارة لبدء إدارة الأسطول.',
-    fleetEmptyAgentDesc:
-      'لا تحتوي وكالتك على أي سيارات مسجلة بعد. اطلب من المالك أو المدير إضافة سيارات الأسطول.',
-    addFirstVehicle: 'إضافة أول سيارة',
-    filteredEmptyTitle: 'لا توجد سيارات مطابقة لمعايير البحث',
-    filteredEmptyDesc:
-      'عدّل كلمات البحث أو أعد ضبط الفلاتر النشطة لعرض كامل الأسطول.',
-  },
-  list: {
-    colVehicle: 'السيارة',
-    colPlate: 'لوحة الترقيم',
-    colSpecs: 'المواصفات',
-    colOdometer: 'العداد',
-    colDailyRate: 'السعر اليومي',
-    colCompliance: 'الوثائق',
-    colStatus: 'الحالة',
-    colActions: 'الإجراءات',
-    seatsShort: (count) => `${count} مقاعد`,
-    seatsFull: (count) => `${count} مقاعد`,
-    perDayShort: '/يوم',
-    depositPrefix: 'الضمان:',
-    packagesPrefix: 'باقات',
-    daysShort7: '7أ',
-    daysShort30: '30أ',
-    details: 'التفاصيل',
-    edit: 'تعديل',
-    viewVehicleAria: (name) => `عرض بطاقة ${name}`,
-    editVehicleAria: (name) => `تعديل ${name}`,
-    footerCount: (shown, total) => `عرض ${shown} من ${total} سيارة`,
-    agentReadOnlyFooter: 'وضع القراءة فقط (وكيل)',
-    close: 'إغلاق',
-    retry: 'إعادة المحاولة',
-  },
-  feedback: {
-    vehicleAdded: (name, plate) =>
-      `تمت إضافة السيارة ${name} (${plate}) إلى الأسطول.`,
-    vehicleUpdated: (name, plate) => `تم تحديث بطاقة ${name} (${plate}).`,
-    vehicleRetired: (plate) => `تم سحب السيارة ${plate} من الأسطول النشط.`,
-    vehicleStatusChanged: (plate, statusLabel) =>
-      `أصبحت حالة السيارة ${plate} «${statusLabel}».`,
-    refreshError: 'تعذر تحديث قائمة السيارات من Supabase.',
-    refreshNetworkError: 'خطأ في الشبكة أثناء تحميل السيارات.',
-  },
-  drawer: {
-    closeAria: 'إغلاق بطاقة السيارة',
-    expiredBannerTitle: (count) =>
-      count === 1 ? 'وثيقة إدارية واحدة منتهية' : `${count} وثائق إدارية منتهية`,
-    expiredBannerDesc:
-      'تحقق من الوثائق المعنية وحدّث التاريخ بعد التجديد. لا تتغير الحالة التشغيلية للسيارة تلقائياً.',
-    expiringBannerTitle: (count, days) =>
-      count === 1
-        ? `وثيقة واحدة تنتهي خلال ${days} يوماً`
-        : `${count} وثائق تنتهي خلال ${days} يوماً`,
-    expiringBannerDesc: 'احرص على جدولة التجديد قبل حلول تاريخ الانتهاء.',
-    sectionCompliance: 'المواعيد والوثائق الإدارية',
-    sectionSpecs: 'المواصفات التقنية',
-    sectionNotes: 'ملاحظات داخلية',
-    sectionAudit: 'سجل البطاقة',
-    specCategory: 'الفئة',
-    specTransmission: 'ناقل الحركة',
-    specFuel: 'الوقود',
-    specSeats: 'المقاعد',
-    specOdometer: 'العداد',
-    specYear: 'السنة',
-    specVin: 'رقم الهيكل (VIN)',
-    specCurrency: 'العملة',
-    emptyNotes: 'لا توجد ملاحظات مسجلة لهذه السيارة.',
-    createdAt: 'تاريخ الإنشاء',
-    updatedAt: 'آخر تحديث',
-    retireTitle: 'تأكيد سحب هذه السيارة من الأسطول النشط؟',
-    retireDesc:
-      'ستتحول حالة السيارة إلى «مسحوبة» دون حذف نهائي للحفاظ على سجل الوكالة.',
-    retireConfirm: 'تأكيد السحب',
-    reactivateTitle: 'إعادة السيارة إلى حالة متاحة؟',
-    reactivateDesc: 'ستظهر السيارة مجدداً ضمن الأسطول النشط بحالة «متاحة».',
-    reactivateConfirm: 'تأكيد إعادة التفعيل',
-    processing: 'جارٍ التنفيذ...',
-    cancel: 'إلغاء',
-    retireButton: 'سحب من الأسطول',
-    reactivateButton: 'إعادة التفعيل',
-    agentReadOnlyNotice:
-      'صلاحية قراءة فقط (دور الوكيل). يمكن للمالكين والمديرين فقط تعديل السيارات.',
-    statusUpdateError: 'تعذر تحديث حالة السيارة.',
-    statusUpdateNetworkError: 'خطأ في الشبكة أثناء تحديث الحالة.',
-  },
-  form: {
-    createTitle: 'إضافة سيارة',
-    editTitle: 'تعديل السيارة',
-    createSubtitle: 'أدخل المواصفات التقنية وقواعد التسعير الخاصة بالسيارة.',
-    closeAria: 'إغلاق النافذة',
-    fixFieldsError: 'يرجى تصحيح الحقول المحددة أدناه.',
-    saveErrorFallback: 'تعذر حفظ السيارة. يرجى المحاولة مجدداً.',
-    networkError: 'خطأ في الشبكة أثناء الاتصال بالخادم.',
-    sectionIdentification: 'تعريف السيارة',
-    fieldPlate: 'لوحة الترقيم',
-    fieldPlateHelper: 'فريدة داخل وكالتك (مثال: 214 TU 4821).',
-    fieldStatus: 'الحالة التشغيلية',
-    fieldBrand: 'الماركة',
-    fieldBrandPlaceholder: 'Peugeot, Hyundai, Renault...',
-    fieldModel: 'الموديل',
-    fieldModelPlaceholder: '208, i20, Duster...',
-    fieldYear: 'السنة',
-    fieldYearHelper: 'بين 1980 و2100 (اختياري).',
-    fieldVin: 'رقم الهيكل (VIN)',
-    fieldVinHelper: 'اختياري، 32 حرفاً كحد أقصى.',
-    sectionSpecs: 'المواصفات التقنية',
-    fieldCategory: 'الفئة',
-    fieldTransmission: 'ناقل الحركة',
-    fieldFuel: 'الوقود',
-    fieldSeats: 'عدد المقاعد',
-    fieldOdometer: 'العداد (كم)',
-    sectionPricing: (currency) => `التسعير (${currency}، دقة 3 أرقام عشرية)`,
-    seasonalManagedInDrawer: 'تُدار التعريفات الموسمية من داخل بطاقة السيارة',
-    fieldDailyRate: (currency) => `السعر اليومي (${currency})`,
-    fieldDailyRateHelper: 'مثال: 120,000 أو 95.500',
-    fieldDeposit: (currency) => `مبلغ الضمان (${currency})`,
-    fieldDepositHelper: 'مثال: 1500,000 (0 افتراضياً)',
-    fieldWeeklyRate: (currency) => `باقة 7 أيام (${currency})`,
-    fieldWeeklyRateHelper: 'اختياري · سعر ثابت لمدة 7 أيام قياسية',
-    fieldMonthlyRate: (currency) => `باقة 30 يوماً (${currency})`,
-    fieldMonthlyRateHelper: 'اختياري · سعر ثابت لمدة 30 يوماً قياسياً',
-    recordedPreview: (amount) => `القيمة المحفوظة: ${amount}`,
-    recordedForDaysPreview: (amount, days) =>
-      `القيمة المحفوظة: ${amount} لمدة ${days} يوماً`,
-    sectionCompliance: 'الوثائق الإدارية (اختياري)',
-    datesOnlyNotice: 'تواريخ فقط · لا حاجة لرفع ملفات',
-    fieldInsuranceExpiry: 'انتهاء التأمين',
-    fieldInspectionExpiry: 'انتهاء الفحص الفني',
-    fieldVignetteExpiry: 'انتهاء معلوم الجولان',
-    fieldNotes: 'ملاحظات داخلية',
-    fieldNotesHelper: 'ملاحظات الحالة أو التجهيزات أو تعليمات التشغيل (اختياري).',
-    fieldNotesPlaceholder: 'مثال: نظام ملاحة GPS، مقعد أطفال متاح عند الطلب...',
-    saving: 'جارٍ الحفظ...',
-    saveChanges: 'حفظ التعديلات',
-    createVehicle: 'إنشاء السيارة',
-  },
-  pricing: {
-    sectionTitle: 'التسعير',
-    editRates: 'تعديل الأسعار',
-    dailyRate: 'السعر اليومي',
-    deposit: 'الضمان',
-    weeklyPackage: 'باقة 7 أيام',
-    monthlyPackage: 'باقة 30 يوماً',
-    notDefined: 'غير محدد',
-    seasonalRatesTitle: 'التعريفات الموسمية',
-    addPeriod: 'إضافة فترة',
-    editSeasonalTitle: 'تعديل التعريفة الموسمية',
-    newSeasonalTitle: 'تعريفة موسمية جديدة',
-    seasonalLabel: 'التسمية (اختياري)',
-    seasonalLabelPlaceholder: 'مثال: ذروة الصيف، العطلة المدرسية...',
-    seasonalStartDate: 'تاريخ البداية (مشمول)',
-    seasonalEndDate: 'تاريخ النهاية (مشمول)',
-    seasonalDailyRate: (currency) => `السعر اليومي الموسمي (${currency})`,
-    seasonalDailyRateHelper: 'مثال: 165,000 (دقة 3 أرقام عشرية)',
-    recordedPerDayPreview: (amount) => `القيمة المحفوظة: ${amount} / يوم`,
-    saveRule: 'حفظ القاعدة',
-    updateRule: 'تحديث القاعدة',
-    noSeasonalRates: 'لم يتم إعداد أي تعريفة موسمية لهذه السيارة.',
-    defaultSeasonalLabel: 'فترة موسمية',
-    active: 'نشط',
-    inactive: 'غير نشط',
-    perDayUnit: '/ يوم',
-    vsStandard: 'مقابل القياسي',
-    editSeasonalAria: (name) => `تعديل التعريفة الموسمية ${name}`,
-    deactivateSeasonalAria: (name) => `تعطيل التعريفة الموسمية ${name}`,
-    reactivateSeasonalAria: (name) => `إعادة تفعيل التعريفة الموسمية ${name}`,
-    deactivateTitle: 'تعطيل',
-    reactivateTitle: 'إعادة التفعيل',
-    precedenceSummary:
-      'تُطبق التعريفات الموسمية النشطة يوماً بيوم على تواريخها المشمولة ولها الأولوية على السعر اليومي القياسي. تُطبق باقات 7 و30 يوماً فقط على الفترات المتصلة من الأيام القياسية دون عبور أي فترة موسمية، باختيار التركيبة الأقل كلفة.',
-    loadRatesError: 'تعذر تحميل التعريفات الموسمية لهذه السيارة.',
-    loadRatesNetworkError: 'خطأ في الشبكة أثناء تحميل التعريفات الموسمية.',
-    saveRuleError: 'تعذر حفظ هذه التعريفة الموسمية.',
-    saveRuleNetworkError: 'خطأ في الشبكة أثناء حفظ التعريفة الموسمية.',
-    toggleRuleError: 'تعذر تغيير حالة هذه التعريفة الموسمية.',
-    toggleRuleNetworkError: 'خطأ في الشبكة أثناء تحديث التعريفة الموسمية.',
-    ruleUpdatedFeedback: 'تم تحديث التعريفة الموسمية.',
-    ruleCreatedFeedback: 'تم حفظ التعريفة الموسمية الجديدة.',
-    ruleActivatedFeedback: 'تم إعادة تفعيل التعريفة الموسمية.',
-    ruleDeactivatedFeedback: 'تم تعطيل التعريفة الموسمية.',
-  },
-  simulator: {
-    title: 'محاكي السعر',
-    intervalMeta: (tz) => `الفترة [الاستلام، الإرجاع) · ${tz}`,
-    quickDurationLabel: 'مدة سريعة',
-    presetDays: (days) => `${days} يوم`,
-    pickupDate: 'تاريخ الاستلام',
-    returnDate: 'تاريخ الإرجاع (غير مشمول)',
-    chargedDuration: 'المدة المحتسبة',
-    daysCount: (days) => `${days} ${days === 1 ? 'يوم' : 'أيام'}`,
-    standardDailyRate: 'السعر اليومي القياسي',
-    deltaVsStandard: 'الفرق عن القياسي',
-    perDayUnit: '/ يوم',
-    perPackageUnit: '/ باقة',
-    indicativeSubtotal: (days) =>
-      `المجموع الاسترشادي (${days} ${days === 1 ? 'يوم' : 'أيام'})`,
-    disclaimer:
-      'محاكاة استرشادية — لا تشمل الضمان أو الضرائب المحتملة أو الرسوم الإضافية.',
-    errors: {
-      invalid_pickup_date: 'أدخل تاريخ استلام صحيحاً (YYYY-MM-DD).',
-      invalid_return_date: 'أدخل تاريخ إرجاع صحيحاً (YYYY-MM-DD).',
-      invalid_date_range:
-        'يجب أن يكون تاريخ الإرجاع بعد تاريخ الاستلام بيوم واحد على الأقل.',
-      range_too_long: 'لا يمكن أن تتجاوز مدة المحاكاة 3,650 يوماً (10 سنوات).',
-      invalid_vehicle_rates:
-        'يجب أن تكون أسعار السيارة أعداداً صحيحة غير سالبة بالمليم.',
-      invalid_seasonal_rule:
-        'تحتوي إحدى القواعد الموسمية النشطة على تواريخ أو مبلغ غير صالح.',
-      overlapping_seasonal_rules:
-        'تعارض في التعريفات الموسمية النشطة: توجد فترتان نشطتان متداخلتان.',
-    },
-  },
-};
+const VEHICLES_COPY_BY_LOCALE: Record<SupportedLocale, VehiclesCopy> = { fr: EN_COPY, en: EN_COPY, ar: EN_COPY };
 
-const VEHICLES_COPY_BY_LOCALE: Record<SupportedLocale, VehiclesCopy> = {
-  fr: FR_COPY,
-  en: EN_COPY,
-  ar: AR_COPY,
-};
+export function getVehiclesCopy(_locale: SupportedLocale = 'en'): VehiclesCopy { return EN_COPY; }
 
-export function getVehiclesCopy(locale: SupportedLocale = 'fr'): VehiclesCopy {
-  return VEHICLES_COPY_BY_LOCALE[locale] ?? FR_COPY;
-}
-
-/**
- * Returns localized preset category label, while preserving custom DB category strings verbatim.
- */
 export function getLocalizedVehicleCategoryLabel(
   category: string,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const copy = getVehiclesCopy(locale);
   const normalized = category.trim().toLowerCase() as VehicleCategoryPreset;
@@ -1484,7 +717,7 @@ const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
  */
 export function formatIsoDateLocalized(
   isoDate: string | null | undefined,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const copy = getVehiclesCopy(locale);
   if (!isoDate) return copy.compliance.notProvidedDate;
@@ -1498,43 +731,16 @@ export function formatIsoDateLocalized(
  */
 export function formatComplianceRelativeDaysLocalized(
   daysRemaining: number | null,
-  locale: SupportedLocale = 'fr'
+  _locale: SupportedLocale = 'en'
 ): string {
-  const copy = getVehiclesCopy(locale);
-  if (daysRemaining === null) return copy.compliance.notProvidedDate;
-
-  if (locale === 'en') {
-    if (daysRemaining < 0) {
-      const overdue = Math.abs(daysRemaining);
-      return overdue === 1
-        ? 'Expired 1 day ago'
-        : `Expired ${overdue} days ago`;
-    }
-    if (daysRemaining === 0) return 'Expires today';
-    if (daysRemaining === 1) return 'Expires tomorrow';
-    return `In ${daysRemaining} days`;
-  }
-
-  if (locale === 'ar') {
-    if (daysRemaining < 0) {
-      const overdue = Math.abs(daysRemaining);
-      return overdue === 1 ? 'منتهية منذ يوم واحد' : `منتهية منذ ${overdue} يوم`;
-    }
-    if (daysRemaining === 0) return 'تنتهي اليوم';
-    if (daysRemaining === 1) return 'تنتهي غداً';
-    return `خلال ${daysRemaining} يوم`;
-  }
-
-  // French default
+  if (daysRemaining === null) return EN_COPY.compliance.notProvidedDate;
   if (daysRemaining < 0) {
-    const overdue = Math.abs(daysRemaining);
-    return overdue === 1
-      ? 'Expiré depuis 1 jour'
-      : `Expiré depuis ${overdue} jours`;
+    const days = Math.abs(daysRemaining);
+    return days === 1 ? 'Expired 1 day ago' : `Expired ${days} days ago`;
   }
-  if (daysRemaining === 0) return 'Expire aujourd’hui';
-  if (daysRemaining === 1) return 'Expire demain';
-  return `Dans ${daysRemaining} jours`;
+  if (daysRemaining === 0) return 'Expires today';
+  if (daysRemaining === 1) return 'Expires tomorrow';
+  return `In ${daysRemaining} days`;
 }
 
 /**
@@ -1542,7 +748,7 @@ export function formatComplianceRelativeDaysLocalized(
  */
 export function formatSignedDeltaTndLocalized(
   deltaMinor: number,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   if (deltaMinor === 0) {
     return formatTndFromMillimes(0, locale);
@@ -1556,7 +762,7 @@ export function formatSignedDeltaTndLocalized(
  */
 export function formatOdometerLocalized(
   km: number,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const intlLocale =
     locale === 'en' ? 'en-US' : locale === 'ar' ? 'fr-TN' : 'fr-TN';
@@ -1569,7 +775,7 @@ export function formatOdometerLocalized(
 export function formatDateTimeLocalized(
   iso: string,
   timeZone: string,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const intlLocale =
     locale === 'en' ? 'en-GB' : locale === 'ar' ? 'ar-TN' : 'fr-TN';
@@ -1589,7 +795,7 @@ export function formatDateTimeLocalized(
  */
 export function getLocalizedLineItemLabel(
   item: PricingLineItem,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const copy = getVehiclesCopy(locale);
   switch (item.kind) {
@@ -1621,7 +827,7 @@ export function getLocalizedLineItemLabel(
  */
 export function buildLocalizedAppliedRulesExplanation(
   preview: PricingPreviewSuccess,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string[] {
   if (locale === 'fr') {
     return [...preview.appliedRulesExplanation];
@@ -1849,7 +1055,7 @@ const KNOWN_VALIDATION_TRANSLATIONS: Record<
 
 export function localizeValidationMessage(
   message: string | undefined,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string | undefined {
   if (!message || locale === 'fr') return message;
   const translated = KNOWN_VALIDATION_TRANSLATIONS[message];
@@ -1859,7 +1065,7 @@ export function localizeValidationMessage(
 
 export function localizeVehicleFieldErrors(
   errors: VehicleFieldErrors,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): VehicleFieldErrors {
   if (locale === 'fr') return errors;
   const localized: VehicleFieldErrors = {};
@@ -1876,7 +1082,7 @@ export function localizeVehicleFieldErrors(
 
 export function localizeSeasonalFieldErrors(
   errors: SeasonalRateFieldErrors,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): SeasonalRateFieldErrors {
   if (locale === 'fr') return errors;
   const localized: SeasonalRateFieldErrors = {};

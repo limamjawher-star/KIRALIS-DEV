@@ -629,6 +629,7 @@ export function CustomerDetailDrawer({
 
                       {/* Authorized Drivers */}
                       <CustomerDriversSection
+                        key={`${customer.id}:${role}`}
                         customerId={customer.id}
                         role={role}
                       />

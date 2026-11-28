@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: kiralis-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -23,7 +27,8 @@ jobs:
         with:
           bun-version: latest
 
-      # The existing project uses bun.lock; no credentials are needed.
+      # Legacy lockfile predates package cleanup. Restore the known working install
+      # until Bun can regenerate and verify a synchronized lockfile.
       - name: Install dependencies
         run: bun install --no-save
 

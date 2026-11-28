@@ -35,7 +35,7 @@ export function getDayDispatchEvents(
   const order: Record<DispatchEventKind, number> = { pickup: 0, return: 1, in_use: 2, tentative: 3 };
   return result.sort((a, b) =>
     order[a.kind] - order[b.kind] ||
-    a.reservation.reference_code.localeCompare(b.reservation.reference_code)
+    dispatchTime(a).localeCompare(dispatchTime(b)) || a.reservation.reference_code.localeCompare(b.reservation.reference_code)
   );
 }
 
@@ -87,8 +87,14 @@ export function buildDispatchEventIndex(
   for (const events of index.values()) {
     events.sort((a, b) =>
       order[a.kind] - order[b.kind] ||
-      a.reservation.reference_code.localeCompare(b.reservation.reference_code)
+      dispatchTime(a).localeCompare(dispatchTime(b)) || a.reservation.reference_code.localeCompare(b.reservation.reference_code)
     );
   }
   return index;
+}
+
+function dispatchTime(event: DispatchEvent): string {
+  const instant = event.kind === 'return' ? event.reservation.return_at : event.reservation.pickup_at;
+  const timestamp = Date.parse(instant);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : instant;
 }

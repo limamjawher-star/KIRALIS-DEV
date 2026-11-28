@@ -6,7 +6,7 @@ import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Vérifier votre e-mail — KIRALIS',
+  title: 'Verify email — KIRALIS',
 };
 
 interface VerifyEmailPageProps {
@@ -23,8 +23,8 @@ export default async function VerifyEmailPage({
 
   return (
     <AuthShell
-      title="Vérifier votre e-mail"
-      subtitle="Une dernière étape avant d’accéder à votre espace KIRALIS."
+      title="Verify your email"
+      subtitle="Confirm your email address to activate your account."
       supabaseConfigured={Boolean(supabasePublicEnv)}
     >
       <VerifyEmailCard

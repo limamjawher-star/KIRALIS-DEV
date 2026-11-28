@@ -1765,3 +1765,25 @@ test('10. cancelling edit discards unsaved form changes without calling PATCH an
   assert.equal(freshPrefillAfterCancel.full_name, 'Hichem Jaziri');
   assert.equal(freshPrefillAfterCancel.city, 'Tunis');
 });
+
+
+test('Customer directory scoped refresh rejects mismatched agencies, including empty responses', async () => {
+  const signal = new AbortController().signal;
+  const mock = (agencyId: string): FetchLike => async (_input, init) => {
+    assert.equal(init?.signal, signal);
+    return new Response(JSON.stringify({ ok: true, agencyId, customers: [] }), { status: 200 });
+  };
+  const invalid = await fetchAgencyCustomersDirectory(mock('another-agency'), 'failed', 'network', { agencyId: AGENCY_A_ID, signal });
+  assert.equal(invalid.ok, false);
+  if (!invalid.ok) assert.equal(invalid.status, 409);
+  const valid = await fetchAgencyCustomersDirectory(mock(AGENCY_A_ID), 'failed', 'network', { agencyId: AGENCY_A_ID, signal });
+  assert.deepEqual(valid, { ok: true, customers: [] });
+});
+
+test('Customer directory search handles accented names, reordered terms and compact phone numbers', () => {
+  const customer = { full_name: 'Amélie Ben Salem', phone: '+216 55 777 888', email: null, company_name: null, city: 'Sousse', customer_type: 'individual' } as CustomerRecord;
+  for (const search of ['amelie', 'salem  amelie', '55777888', '+216-55-777-888', 'sousse']) {
+    assert.deepEqual(filterAndSortCustomers([customer], { ...DEFAULT_CUSTOMER_FILTERS, search }), [customer]);
+  }
+  assert.deepEqual(filterAndSortCustomers([customer], { ...DEFAULT_CUSTOMER_FILTERS, search: 'unknown' }), []);
+});

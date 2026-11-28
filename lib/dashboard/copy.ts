@@ -26,35 +26,6 @@ export interface CommandCenterCopy {
   metricLabels: Record<DashboardMetric, string>;
 }
 
-const fr: CommandCenterCopy = {
-  heading: 'Vue d’ensemble', subtitle: 'Votre activité de location, clairement et en temps réel sur les données de l’agence.',
-  workspace: 'Espace agence', period: 'Période', liveFromDb: 'Données Supabase réelles',
-  incomplete: 'Historique limité aux 5 000 réservations les plus récentes : certains indicateurs peuvent être incomplets.',
-  missing: 'Certaines données ne sont pas disponibles. Les indicateurs sont partiels.',
-  fleet: 'Véhicules', customers: 'Clients', bookings: 'Réservations',
-  bookedValue: 'Valeur réservée', activeRentals: 'Locations actives', bookedDays: 'Jours réservés',
-  periodCompare: 'vs période précédente', compareOn: 'Comparer', compareOff: 'Masquer comparaison',
-  previous: 'Précédente', current: 'Actuelle',
-  chartHeading: 'Évolution de l’activité', chartSub: 'Basée sur la date de départ locale · valeurs réelles',
-  pipeline: 'Statuts des réservations', pipelineSub: 'Répartition sur la période',
-  heat: 'Activité des départs', heatSub: '182 derniers jours · nombre de réservations par jour',
-  less: 'Moins', more: 'Plus',
-  fleetStatus: 'État de la flotte', fleetStatusSub: 'Statuts enregistrés dans votre inventaire',
-  upcoming: 'Prochains départs', upcomingSub: 'Réservations à venir, en attente ou confirmées',
-  noUpcoming: 'Aucun départ prochain enregistré.',
-  performance: 'Performance par véhicule', performanceSub: 'Cliquez un véhicule pour filtrer l’ensemble du tableau de bord',
-  noVehicles: 'Aucun véhicule enregistré dans cette agence.', focusAll: 'Tous les véhicules',
-  filterActive: 'Filtre actif', vehicle: 'Véhicule', status: 'Statut', reset: 'Effacer',
-  noPrevious: 'Aucune base de comparaison', noBookings: 'Aucune réservation sur cette période.',
-  bookingsInfo: 'Réservations non annulées dont le départ est dans la période.',
-  valueInfo: 'Montant des réservations confirmées, actives ou terminées ; ce n’est pas de l’argent encaissé.',
-  moneyLimited: 'Les montants consolidés sont actuellement pris en charge uniquement pour TND.',
-  openBookings: 'Réservations', openFleet: 'Flotte', openCalendar: 'Calendrier',
-  openReports: 'Rapports', showAll: 'Afficher tout', top: 'Classement',
-  statuses: { draft: 'Brouillon', pending: 'En attente', confirmed: 'Confirmée', active: 'En cours', completed: 'Terminée', cancelled: 'Annulée' },
-  fleetStatuses: { available: 'Disponible', rented: 'Louée', maintenance: 'Entretien', retired: 'Retirée' },
-  metricLabels: { bookings: 'Réservations', bookedValue: 'Valeur réservée', rentalDays: 'Jours réservés' },
-};
 const en: CommandCenterCopy = {
   heading: 'Overview', subtitle: 'Your rental operations, clearly presented from real agency records.',
   workspace: 'Agency workspace', period: 'Period', liveFromDb: 'Real Supabase records',
@@ -84,36 +55,5 @@ const en: CommandCenterCopy = {
   fleetStatuses: { available: 'Available', rented: 'Rented', maintenance: 'Maintenance', retired: 'Retired' },
   metricLabels: { bookings: 'Reservations', bookedValue: 'Booked value', rentalDays: 'Booked rental days' },
 };
-const ar: CommandCenterCopy = {
-  heading: 'نظرة عامة', subtitle: 'أنشطة كراء السيارات مبنية على بيانات الوكالة الفعلية.',
-  workspace: 'مساحة الوكالة', period: 'الفترة', liveFromDb: 'بيانات فعلية من Supabase',
-  incomplete: 'يتم عرض أحدث 5000 حجز فقط، وقد تكون بعض المؤشرات غير مكتملة.',
-  missing: 'بعض البيانات غير متاحة وقد تكون المؤشرات غير مكتملة.',
-  fleet: 'السيارات', customers: 'العملاء', bookings: 'الحجوزات',
-  bookedValue: 'قيمة الحجوزات', activeRentals: 'كراءات جارية', bookedDays: 'أيام محجوزة',
-  periodCompare: 'مقارنة بالفترة السابقة', compareOn: 'مقارنة', compareOff: 'إخفاء المقارنة',
-  previous: 'السابقة', current: 'الحالية', chartHeading: 'تطور الحجوزات',
-  chartSub: 'حسب تاريخ التسليم المحلي · بيانات فعلية',
-  pipeline: 'حالات الحجوزات', pipelineSub: 'توزيع الحجوزات في الفترة',
-  heat: 'نشاط التسليم', heatSub: 'آخر 182 يوماً · عدد الحجوزات يومياً',
-  less: 'أقل', more: 'أكثر', fleetStatus: 'حالة الأسطول',
-  fleetStatusSub: 'الحالات الفعلية للسيارات المسجلة',
-  upcoming: 'التسليمات القادمة', upcomingSub: 'الحجوزات المعلّقة والمؤكدة القادمة',
-  noUpcoming: 'لا توجد عمليات تسليم قادمة مسجلة.',
-  performance: 'أداء كل سيارة', performanceSub: 'اختر سيارة لتصفية بيانات لوحة التحكم',
-  noVehicles: 'لا توجد سيارات مسجلة لهذه الوكالة.', focusAll: 'جميع السيارات',
-  filterActive: 'التصفية نشطة', vehicle: 'السيارة', status: 'الحالة', reset: 'مسح',
-  noPrevious: 'لا توجد بيانات سابقة للمقارنة', noBookings: 'لا توجد حجوزات في هذه الفترة.',
-  bookingsInfo: 'الحجوزات غير الملغاة التي يبدأ تسليمها خلال الفترة.',
-  valueInfo: 'قيمة الحجوزات المؤكدة والجارية والمكتملة فقط وليست مبالغ مقبوضة.',
-  moneyLimited: 'المبالغ المجمعة مدعومة حالياً للوكالات التي تستخدم الدينار التونسي فقط.',
-  openBookings: 'الحجوزات', openFleet: 'الأسطول', openCalendar: 'الرزنامة',
-  openReports: 'التقارير', showAll: 'عرض الكل', top: 'الترتيب',
-  statuses: { draft: 'مسودة', pending: 'معلّق', confirmed: 'مؤكد', active: 'جارٍ', completed: 'مكتمل', cancelled: 'ملغى' },
-  fleetStatuses: { available: 'متاحة', rented: 'مؤجرة', maintenance: 'صيانة', retired: 'خارج الخدمة' },
-  metricLabels: { bookings: 'الحجوزات', bookedValue: 'قيمة الحجوزات', rentalDays: 'أيام الكراء' },
-};
-const LOCALES: Record<SupportedLocale, CommandCenterCopy> = { fr, en, ar };
-export function getCommandCenterCopy(locale: SupportedLocale): CommandCenterCopy {
-  return LOCALES[locale] ?? fr;
-}
+const LOCALES: Record<SupportedLocale, CommandCenterCopy> = { fr: en, en, ar: en };
+export function getCommandCenterCopy(_locale: SupportedLocale): CommandCenterCopy { return en; }

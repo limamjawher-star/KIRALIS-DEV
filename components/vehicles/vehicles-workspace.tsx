@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
@@ -38,6 +38,7 @@ import {
   computeFleetComplianceSummary,
   DEFAULT_COMPLIANCE_WARNING_DAYS,
   evaluateVehicleCompliance,
+  isValidIsoCalendarDate,
 } from '@/lib/vehicles/compliance';
 import {
   formatComplianceRelativeDaysLocalized,
@@ -52,7 +53,6 @@ import {
   VEHICLE_FUEL_VALUES,
   VEHICLE_SORT_OPTIONS,
   VEHICLE_TRANSMISSION_VALUES,
-  type VehicleCategoryPreset,
   type VehicleComplianceFilter,
   type VehicleFilterState,
   type VehicleFuelType,
@@ -64,6 +64,8 @@ import {
 import {
   computeFleetSummary,
   filterAndSortVehicles,
+  fleetCategoryChoices,
+  fleetPage,
 } from '@/lib/vehicles/validation';
 import { VehicleComplianceBadge } from './vehicle-compliance-badge';
 import { VehicleDetailDrawer } from './vehicle-detail-drawer';
@@ -80,7 +82,7 @@ export interface VehiclesWorkspaceProps {
 }
 
 const FILTER_SELECT_CLASSES =
-  'h-10 sm:h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:focus:border-blue-400 cursor-pointer';
+  'h-10 sm:h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:focus:border-blue-400 cursor-pointer';
 
 interface ActiveFilterChip {
   key: string;
@@ -114,9 +116,14 @@ export function VehiclesWorkspace({
   const [refreshing, setRefreshing] = useState(false);
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
 
-  const [filters, setFilters] = useState<VehicleFilterState>(
-    DEFAULT_VEHICLE_FILTERS
-  );
+  const [filters, setFilterState] = useState<VehicleFilterState>(DEFAULT_VEHICLE_FILTERS);
+  const [pageNumber, setPageNumber] = useState(1);
+  const setFilters = useCallback((next: React.SetStateAction<VehicleFilterState>) => {
+    setFilterState(next);
+    setPageNumber(1);
+  }, []);
+  const refreshRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => { refreshRequest.current?.abort(); }, []);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [mobileDraftFilters, setMobileDraftFilters] =
     useState<VehicleFilterState>(DEFAULT_VEHICLE_FILTERS);
@@ -144,8 +151,12 @@ export function VehiclesWorkspace({
         setMobileFiltersOpen(false);
       }
     }
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const handleResize = () => { if (desktop.matches) setMobileFiltersOpen(false); };
+    desktop.addEventListener('change', handleResize);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      desktop.removeEventListener('change', handleResize);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -184,6 +195,10 @@ export function VehiclesWorkspace({
       }),
     [vehicles, filters, agencyTimeZone]
   );
+
+  const visiblePage = useMemo(() => fleetPage(filteredVehicles, pageNumber), [filteredVehicles, pageNumber]);
+  const categoryChoices = useMemo(() => fleetCategoryChoices(vehicles, VEHICLE_CATEGORY_OPTIONS.map(option => option.value)), [vehicles]);
+  const incompleteCompliance = useMemo(() => vehicles.some(vehicle => [vehicle.insurance_expires_on, vehicle.technical_inspection_expires_on, vehicle.vignette_expires_on].some(date => !date || !isValidIsoCalendarDate(date))), [vehicles]);
 
   // Sheet changes remain drafts until Apply, including the preview count.
   const mobilePreviewCount = useMemo(
@@ -276,7 +291,7 @@ export function VehiclesWorkspace({
     }
 
     return chips;
-  }, [filters, copy, locale]);
+  }, [filters, copy, locale, setFilters]);
 
   const hasUrgentCompliance =
     complianceSummary.expiredDocumentsCount > 0 ||
@@ -284,46 +299,53 @@ export function VehiclesWorkspace({
     filters.compliance === 'expired' ||
     filters.compliance === 'expiring_soon';
 
+  function cancelRefresh() {
+    refreshRequest.current?.abort();
+    refreshRequest.current = null;
+    setRefreshing(false);
+  }
+
   async function refreshVehicles() {
+    if (refreshRequest.current) return;
+    const request = new AbortController();
+    refreshRequest.current = request;
     setRefreshing(true);
     setLoadError(null);
     try {
       const response = await fetch('/api/vehicles', {
         method: 'GET',
         cache: 'no-store',
+        signal: request.signal,
       });
       const payload = (await response.json().catch(() => null)) as {
         ok?: boolean;
+        agencyId?: string;
         vehicles?: VehicleRecord[];
         complianceSchemaReady?: boolean;
         pricingSchemaReady?: boolean;
         error?: string;
       } | null;
-
+      if (request.signal.aborted || refreshRequest.current !== request) return;
       if (!response.ok || !payload?.ok || !Array.isArray(payload.vehicles)) {
         setLoadError(payload?.error ?? copy.feedback.refreshError);
-        setRefreshing(false);
         return;
       }
-
-      if (typeof payload.complianceSchemaReady === 'boolean') {
-        setComplianceSchemaReady(payload.complianceSchemaReady);
+      if (payload.agencyId !== agency.id || payload.vehicles.some(vehicle => vehicle.agency_id !== agency.id)) {
+        setLoadError('The active agency changed. Reload the workspace before continuing.');
+        return;
       }
-      if (typeof payload.pricingSchemaReady === 'boolean') {
-        setPricingSchemaReady(payload.pricingSchemaReady);
-      }
-
-      setVehicles(payload.vehicles);
-      if (selectedVehicle) {
-        const refreshed = payload.vehicles.find(
-          (v) => v.id === selectedVehicle.id
-        );
-        setSelectedVehicle(refreshed ?? null);
-      }
-      setRefreshing(false);
+      if (typeof payload.complianceSchemaReady === 'boolean') setComplianceSchemaReady(payload.complianceSchemaReady);
+      if (typeof payload.pricingSchemaReady === 'boolean') setPricingSchemaReady(payload.pricingSchemaReady);
+      const next = payload.vehicles;
+      setVehicles(next);
+      setSelectedVehicle(current => current ? next.find(vehicle => vehicle.id === current.id) ?? null : null);
     } catch {
-      setLoadError(copy.feedback.refreshNetworkError);
-      setRefreshing(false);
+      if (!request.signal.aborted && refreshRequest.current === request) setLoadError(copy.feedback.refreshNetworkError);
+    } finally {
+      if (refreshRequest.current === request) {
+        refreshRequest.current = null;
+        setRefreshing(false);
+      }
     }
   }
 
@@ -331,6 +353,7 @@ export function VehiclesWorkspace({
     saved: VehicleRecord,
     mode: 'create' | 'edit'
   ) {
+    cancelRefresh();
     setVehicles((prev) => {
       if (mode === 'create') {
         return [saved, ...prev.filter((v) => v.id !== saved.id)];
@@ -338,9 +361,7 @@ export function VehiclesWorkspace({
       return prev.map((v) => (v.id === saved.id ? saved : v));
     });
 
-    if (selectedVehicle?.id === saved.id) {
-      setSelectedVehicle(saved);
-    }
+    setSelectedVehicle(current => current?.id === saved.id ? saved : current);
 
     const vehicleName = `${saved.brand} ${saved.model}`;
     setModalState({ open: false, mode: 'create', vehicle: null });
@@ -353,6 +374,7 @@ export function VehiclesWorkspace({
   }
 
   function handleStatusChanged(updated: VehicleRecord) {
+    cancelRefresh();
     setVehicles((prev) =>
       prev.map((v) => (v.id === updated.id ? updated : v))
     );
@@ -369,7 +391,7 @@ export function VehiclesWorkspace({
   }
 
   function downloadVisibleFleetCsv() {
-    if (filteredVehicles.length === 0) return;
+    if (filteredVehicles.length === 0 || loadError || refreshing) return;
 
     // These records were supplied by the existing authenticated agency endpoint;
     // export only the currently visible selection, never hidden agency data.
@@ -404,7 +426,7 @@ export function VehiclesWorkspace({
   }
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <PageHeader
         title={copy.header.title}
         description={copy.header.description}
@@ -427,7 +449,7 @@ export function VehiclesWorkspace({
             <Button
               variant="secondary"
               onClick={downloadVisibleFleetCsv}
-              disabled={filteredVehicles.length === 0}
+              disabled={filteredVehicles.length === 0 || Boolean(loadError) || refreshing}
               aria-label={copy.header.exportCsvAria}
               title={copy.header.exportCsv}
               className="h-10 w-10 px-0 sm:w-auto sm:px-4"
@@ -445,7 +467,7 @@ export function VehiclesWorkspace({
         }
       />
 
-      {!complianceSchemaReady ? (
+      {!complianceSchemaReady && !loadError && !refreshing ? (
         <AlertBanner
           variant="warning"
           compact
@@ -459,7 +481,7 @@ export function VehiclesWorkspace({
         </AlertBanner>
       ) : null}
 
-      {!pricingSchemaReady ? (
+      {!pricingSchemaReady && !loadError && !refreshing ? (
         <AlertBanner
           variant="warning"
           compact
@@ -502,7 +524,7 @@ export function VehiclesWorkspace({
       ) : null}
 
       {/* Real fleet KPI summary strip (exact Supabase counts) */}
-      <StatStrip
+      {loadError && vehicles.length === 0 ? null : <StatStrip
         items={[
           {
             id: 'total',
@@ -535,10 +557,10 @@ export function VehiclesWorkspace({
             tone: summary.maintenanceCount > 0 ? 'warning' : 'default',
           },
         ]}
-      />
+      />}
 
       {/* Adaptive Compliance Alert Strip: compact when 0 alerts, vivid filter toggles when alerts exist */}
-      {hasUrgentCompliance ? (
+      {loadError || refreshing || !complianceSchemaReady || vehicles.length === 0 ? null : hasUrgentCompliance ? (
         <Surface className="overflow-hidden divide-y divide-slate-200/80 dark:divide-slate-800/80">
           <div className="grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse dark:divide-slate-800/80">
             <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
@@ -630,7 +652,7 @@ export function VehiclesWorkspace({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F4F6FA] px-4 py-2 text-[11px] font-medium text-slate-600 sm:px-5 dark:bg-slate-950/60 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-2 text-[11px] font-medium text-slate-600 sm:px-5 dark:bg-slate-950/60 dark:text-slate-400">
             <span>{copy.compliance.informationalNotice}</span>
             <span
               dir="ltr"
@@ -641,8 +663,10 @@ export function VehiclesWorkspace({
             </span>
           </div>
         </Surface>
+      ) : incompleteCompliance ? (
+        <AlertBanner variant="warning" compact>Some document expiry dates are missing or invalid. No complete compliance assessment is possible.</AlertBanner>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-[0_1px_2px_rgba(11,18,32,0.03)] dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-[0_1px_2px_rgba(11,18,32,0.03)] dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300">
           <span className="flex items-center gap-2 font-medium">
             <CheckCircle2
               className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
@@ -667,7 +691,7 @@ export function VehiclesWorkspace({
       {/* Inventory table & card surface */}
       <Surface className="overflow-hidden">
         {/* Toolbar: Search, status segmented control, mobile filter sheet trigger, desktop inline filters */}
-        <div className="space-y-3 border-b border-slate-200 bg-[#F4F6FA] p-3.5 sm:px-5 sm:py-4 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="space-y-3 border-b border-slate-200 bg-slate-50 p-3.5 sm:px-5 sm:py-4 dark:border-slate-800 dark:bg-slate-950/60">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex w-full items-center gap-2 lg:max-w-sm">
               <div className="relative min-w-0 flex-1">
@@ -683,7 +707,7 @@ export function VehiclesWorkspace({
                   }
                   placeholder={copy.toolbar.searchPlaceholder}
                   aria-label={copy.toolbar.searchAria}
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:h-10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-blue-400"
+                  className="h-11 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 sm:h-10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-blue-400"
                 />
               </div>
 
@@ -755,9 +779,9 @@ export function VehiclesWorkspace({
               className={FILTER_SELECT_CLASSES}
             >
               <option value="all">{copy.toolbar.allCategories}</option>
-              {VEHICLE_CATEGORY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {copy.categories[opt.value as VehicleCategoryPreset]}
+              {categoryChoices.map((category) => (
+                <option key={category} value={category}>
+                  {getLocalizedVehicleCategoryLabel(category, locale)}
                 </option>
               ))}
             </select>
@@ -873,7 +897,9 @@ export function VehiclesWorkspace({
         </div>
 
         {/* Empty state: zero vehicles in agency */}
-        {vehicles.length === 0 ? (
+        {vehicles.length === 0 && (loadError || refreshing) ? (
+          <div role="status" className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">{refreshing ? 'Loading fleet…' : 'Fleet data is unavailable. Retry above.'}</div>
+        ) : vehicles.length === 0 ? (
           <EmptyState
             icon={<Car className="h-5 w-5" aria-hidden="true" />}
             title={copy.emptyStates.fleetEmptyTitle}
@@ -940,7 +966,7 @@ export function VehiclesWorkspace({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {filteredVehicles.map((vehicle) => {
+                  {visiblePage.rows.map((vehicle) => {
                     const kmFormatted = formatOdometerLocalized(
                       vehicle.odometer_km,
                       locale
@@ -1009,7 +1035,7 @@ export function VehiclesWorkspace({
                         <td className="px-4 py-3.5">
                           <span
                             dir="ltr"
-                            className="inline-flex rounded-md border border-slate-300 bg-[#F4F6FA] px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                            className="inline-flex rounded-md border border-slate-300 bg-slate-50 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                           >
                             {vehicle.plate_number}
                           </span>
@@ -1134,8 +1160,8 @@ export function VehiclesWorkspace({
             </div>
 
             {/* Mobile & Tablet responsive card grid (1 col mobile, 2 cols tablet) */}
-            <div className="grid grid-cols-1 gap-3 bg-[#F4F6FA] p-3 md:grid-cols-2 md:gap-4 md:p-4 lg:hidden dark:bg-slate-950/50">
-              {filteredVehicles.map((vehicle) => {
+            <div className="grid grid-cols-1 gap-3 bg-slate-50 p-3 md:grid-cols-2 md:gap-4 md:p-4 lg:hidden dark:bg-slate-950/50">
+              {visiblePage.rows.map((vehicle) => {
                 const kmFormatted = formatOdometerLocalized(
                   vehicle.odometer_km,
                   locale
@@ -1166,7 +1192,7 @@ export function VehiclesWorkspace({
                 return (
                   <article
                     key={vehicle.id}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+                    className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
                   >
                     <button
                       type="button"
@@ -1177,7 +1203,7 @@ export function VehiclesWorkspace({
                       <div className="flex items-center justify-between gap-2">
                         <span
                           dir="ltr"
-                          className="inline-flex rounded-md border border-slate-300 bg-[#F4F6FA] px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="inline-flex rounded-md border border-slate-300 bg-slate-50 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                         >
                           {vehicle.plate_number}
                         </span>
@@ -1209,7 +1235,7 @@ export function VehiclesWorkspace({
                       </div>
 
                       {/* Pricing & odometer operational bar */}
-                      <div className="flex flex-wrap items-end justify-between gap-2 rounded-xl bg-[#F4F6FA] px-3 py-2.5 dark:bg-slate-950/60">
+                      <div className="flex flex-wrap items-end justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-slate-950/60">
                         <div className="space-y-0.5">
                           <p
                             dir="ltr"
@@ -1293,17 +1319,21 @@ export function VehiclesWorkspace({
               })}
             </div>
 
-            {/* Quiet footer count */}
-            <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/75 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800/80 dark:bg-slate-950/60 dark:text-slate-400">
+            {/* Pagination limits rendered rows, not the CSV selection. */}
+            <div className="flex flex-wrap items-center justify-between border-t border-slate-200/80 bg-slate-50/75 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800/80 dark:bg-slate-950/60 dark:text-slate-400">
               <span className="tabular-nums">
                 {copy.list.footerCount(
                   filteredVehicles.length,
                   vehicles.length
                 )}
               </span>
-              {!canManage ? (
-                <span>{copy.list.agentReadOnlyFooter}</span>
-              ) : null}
+              <nav aria-label="Fleet pagination" className="flex flex-wrap items-center gap-2">
+                <span role="status" className="tabular-nums">{visiblePage.first}–{visiblePage.last} of {filteredVehicles.length}</span>
+                <Button size="sm" disabled={visiblePage.page <= 1} onClick={() => setPageNumber(visiblePage.page - 1)}>Previous</Button>
+                <span className="tabular-nums">{visiblePage.page} / {visiblePage.pageCount}</span>
+                <Button size="sm" disabled={visiblePage.page >= visiblePage.pageCount} onClick={() => setPageNumber(visiblePage.page + 1)}>Next</Button>
+              </nav>
+              {!canManage ? <span>{copy.list.agentReadOnlyFooter}</span> : null}
             </div>
           </>
         )}
@@ -1411,7 +1441,7 @@ export function VehiclesWorkspace({
                         compliance: e.target.value as VehicleComplianceFilter,
                       }))
                     }
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   >
                     <option value="all">{copy.toolbar.allCompliance}</option>
                     <option value="expired">
@@ -1447,12 +1477,12 @@ export function VehiclesWorkspace({
                         category: e.target.value,
                       }))
                     }
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   >
                     <option value="all">{copy.toolbar.allCategories}</option>
-                    {VEHICLE_CATEGORY_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {copy.categories[opt.value as VehicleCategoryPreset]}
+                    {categoryChoices.map((category) => (
+                      <option key={category} value={category}>
+                        {getLocalizedVehicleCategoryLabel(category, locale)}
                       </option>
                     ))}
                   </select>
@@ -1477,7 +1507,7 @@ export function VehiclesWorkspace({
                             | VehicleTransmission,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                     >
                       <option value="all">
                         {copy.toolbar.allTransmissionsShort}
@@ -1506,7 +1536,7 @@ export function VehiclesWorkspace({
                           fuelType: e.target.value as 'all' | VehicleFuelType,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                     >
                       <option value="all">{copy.toolbar.allFuelsShort}</option>
                       {VEHICLE_FUEL_VALUES.map((fuel) => (
@@ -1534,7 +1564,7 @@ export function VehiclesWorkspace({
                         sortBy: e.target.value as VehicleSortKey,
                       }))
                     }
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   >
                     {VEHICLE_SORT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -1546,7 +1576,7 @@ export function VehiclesWorkspace({
               </div>
 
               {/* Sticky safe-area bottom action bar */}
-              <div className="pb-safe flex items-center gap-2.5 border-t border-slate-200 bg-[#F4F6FA] px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/80">
+              <div className="pb-safe flex items-center gap-2.5 border-t border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/80">
                 <Button
                   type="button"
                   variant="secondary"

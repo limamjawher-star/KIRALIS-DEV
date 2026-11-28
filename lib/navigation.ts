@@ -11,7 +11,8 @@ export type ModuleKey =
   | 'maintenance'
   | 'reports'
   | 'assistant'
-  | 'settings';
+  | 'settings'
+  | 'team';
 
 export type NavIconName =
   | 'LayoutDashboard'
@@ -41,84 +42,21 @@ export const NAV_GROUP_ORDER: readonly NavGroupId[] = [
   'platform',
 ];
 
+// Keep navigation limited to real, useful staff workflows.
+// External payment recording and read-only agency assistant are active.
 export const NAV_ITEMS: readonly NavItemConfig[] = [
-  {
-    key: 'dashboard',
-    href: '/',
-    group: 'overview',
-    icon: 'LayoutDashboard',
-    plannedPhase: 'Actif',
-  },
-  {
-    key: 'vehicles',
-    href: '/vehicles',
-    group: 'operations',
-    icon: 'Car',
-    plannedPhase: 'Actif',
-  },
-  {
-    key: 'customers',
-    href: '/customers',
-    group: 'operations',
-    icon: 'Users',
-    plannedPhase: 'Actif',
-  },
-  {
-    key: 'reservations',
-    href: '/reservations',
-    group: 'operations',
-    icon: 'CalendarCheck2',
-    plannedPhase: 'Actif',
-  },
-  {
-    key: 'calendar',
-    href: '/calendar',
-    group: 'operations',
-    icon: 'CalendarRange',
-    plannedPhase: 'Actif',
-  },
-  {
-    key: 'contracts',
-    href: '/contracts',
-    group: 'finance',
-    icon: 'FileText',
-    plannedPhase: 'Phase 7',
-  },
-  {
-    key: 'payments',
-    href: '/payments',
-    group: 'finance',
-    icon: 'CreditCard',
-    plannedPhase: 'Phase 7',
-  },
-  {
-    key: 'maintenance',
-    href: '/maintenance',
-    group: 'finance',
-    icon: 'Wrench',
-    plannedPhase: 'Phase 8',
-  },
-  {
-    key: 'reports',
-    href: '/reports',
-    group: 'finance',
-    icon: 'BarChart3',
-    plannedPhase: 'Actif',
-  },
-  {
-    key: 'assistant',
-    href: '/assistant',
-    group: 'platform',
-    icon: 'Sparkles',
-    plannedPhase: 'Phase 9',
-  },
-  {
-    key: 'settings',
-    href: '/settings',
-    group: 'platform',
-    icon: 'Settings',
-    plannedPhase: 'Actif',
-  },
+  { key: 'dashboard', href: '/', group: 'overview', icon: 'LayoutDashboard', plannedPhase: 'Active' },
+  { key: 'reservations', href: '/reservations', group: 'operations', icon: 'CalendarCheck2', plannedPhase: 'Active' },
+  { key: 'calendar', href: '/calendar', group: 'operations', icon: 'CalendarRange', plannedPhase: 'Active' },
+  { key: 'vehicles', href: '/vehicles', group: 'operations', icon: 'Car', plannedPhase: 'Active' },
+  { key: 'customers', href: '/customers', group: 'operations', icon: 'Users', plannedPhase: 'Active' },
+  { key: 'maintenance', href: '/maintenance', group: 'operations', icon: 'Wrench', plannedPhase: 'Active' },
+  { key: 'contracts', href: '/contracts', group: 'operations', icon: 'FileText', plannedPhase: 'Active' },
+  { key: 'payments', href: '/payments', group: 'finance', icon: 'CreditCard', plannedPhase: 'Active' },
+  { key: 'reports', href: '/reports', group: 'finance', icon: 'BarChart3', plannedPhase: 'Active' },
+  { key: 'assistant', href: '/assistant', group: 'platform', icon: 'Sparkles', plannedPhase: 'Active' },
+  { key: 'team', href: '/team', group: 'platform', icon: 'Users', plannedPhase: 'Active' },
+  { key: 'settings', href: '/settings', group: 'platform', icon: 'Settings', plannedPhase: 'Active' },
 ] as const;
 
 export function getNavItemByPathname(pathname: string): NavItemConfig {

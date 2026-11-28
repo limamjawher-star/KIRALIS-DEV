@@ -38,7 +38,7 @@ export function ForgotPasswordForm({
 
     if (!supabasePublicEnv) {
       setErrorMessage(
-        'L’authentification Supabase n’est pas configurée dans cet environnement.'
+        'Sign-in is not configured. Contact the administrator.'
       );
       return;
     }
@@ -54,7 +54,7 @@ export function ForgotPasswordForm({
       if (!result.ok) {
         setErrorMessage(
           result.error ??
-            'Impossible d’envoyer l’e-mail de réinitialisation pour le moment.'
+            'Could not send a reset email. Try again.'
         );
         return;
       }
@@ -62,7 +62,7 @@ export function ForgotPasswordForm({
       setSubmitted(true);
     } catch {
       setErrorMessage(
-        'Impossible de joindre le service d’authentification. Vérifiez votre connexion.'
+        'Cannot reach the sign-in service. Check your connection.'
       );
     } finally {
       setSubmitting(false);
@@ -76,18 +76,18 @@ export function ForgotPasswordForm({
       ) : null}
 
       {submitted ? (
-        <AuthAlert variant="success" title="Demande enregistrée">
-          Si un compte est associé à cette adresse e-mail, un lien de
-          réinitialisation vient d’être envoyé. Consultez votre boîte de
-          réception.
+        <AuthAlert variant="success" title="Request received">
+          If an account exists for this email address, a reset link
+          has been sent. Check your
+          inbox.
         </AuthAlert>
       ) : null}
 
       <FormField
         id="forgot-email"
-        label="Adresse e-mail"
+        label="Email address"
         required
-        helperText="Vous recevrez un lien sécurisé valable pour une durée limitée."
+        helperText="We'll email a secure reset link."
       >
         <input
           id="forgot-email"
@@ -98,7 +98,7 @@ export function ForgotPasswordForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={submitting}
-          placeholder="nom@agence.tn"
+          placeholder="you@agency.com"
           className={cn(INPUT_BASE_CLASSES, getInputStateClasses(false))}
         />
       </FormField>
@@ -112,12 +112,12 @@ export function ForgotPasswordForm({
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Envoi du lien…</span>
+            <span>Sending…</span>
           </>
         ) : (
           <>
             <Mail className="h-4 w-4" aria-hidden="true" />
-            <span>Envoyer le lien de réinitialisation</span>
+            <span>Send reset link</span>
           </>
         )}
       </Button>

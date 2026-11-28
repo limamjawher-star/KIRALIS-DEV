@@ -97,7 +97,7 @@ test('validateOnboardingAgencyInput enforces server-side rules and defaults for 
   assert.equal(validRes.data.currencyCode, 'TND');
   assert.equal(validRes.data.currencyMinorUnit, 3);
   assert.equal(validRes.data.timezone, 'Africa/Tunis');
-  assert.equal(validRes.data.defaultLocale, 'fr');
+  assert.equal(validRes.data.defaultLocale, 'en');
   assert.equal(validRes.data.vatRateBps, 1900);
 
   const rpcParams = buildCreateAgencyRpcParams(validRes.data);
@@ -114,7 +114,7 @@ test('validateOnboardingAgencyInput enforces server-side rules and defaults for 
     p_currency_code: 'TND',
     p_currency_minor_unit: 3,
     p_timezone: 'Africa/Tunis',
-    p_default_locale: 'fr',
+    p_default_locale: 'en',
     p_vat_rate_bps: 1900,
   });
 });
