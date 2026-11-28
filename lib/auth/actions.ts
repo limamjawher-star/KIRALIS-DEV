@@ -118,7 +118,7 @@ export async function performEmailRegistration(
   if (cleanName.length < 2) {
     return {
       ok: false,
-      error: 'Veuillez saisir votre nom complet (au moins 2 caractères).',
+      error: 'Enter your full name (at least 2 characters).',
     };
   }
 

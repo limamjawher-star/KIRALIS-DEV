@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         ok: false,
-        error: 'Requête refusée : origine non autorisée.',
+        error: 'Untrusted request origin.',
       },
       { status: 403, headers: NO_STORE_CACHE_HEADERS }
     );
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         error:
-          'Configuration Supabase manquante sur le serveur (NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY requises).',
+          'Workspace configuration unavailable. Contact support.',
       },
       { status: 503, headers: NO_STORE_CACHE_HEADERS }
     );
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         error:
-          'Authentification requise pour créer une agence. Veuillez vous connecter.',
+          'Sign in to create a workspace.',
       },
       { status: 401, headers: NO_STORE_CACHE_HEADERS }
     );
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           ok: false,
-          error: 'Le format de la requête est invalide.',
+          error: 'Invalid request format.',
         },
         { status: 400, headers: NO_STORE_CACHE_HEADERS }
       );
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         ok: false,
-        error: 'Veuillez corriger les champs signalés dans le formulaire.',
+        error: 'Check the highlighted fields.',
         fieldErrors: validation.errors,
       },
       { status: 400, headers: NO_STORE_CACHE_HEADERS }
@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         error:
-          'La création de l’agence n’a pas renvoyé de fiche valide. Veuillez réessayer.',
+          'Workspace creation could not be confirmed. Reload before retrying.',
       },
       { status: 500, headers: NO_STORE_CACHE_HEADERS }
     );

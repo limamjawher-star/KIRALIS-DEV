@@ -96,12 +96,21 @@ export function sanitizeNextRedirectPath(
     }
 
     const candidatePath = parsed.pathname;
+    // Dot-segment normalization may produce a protocol-relative destination.
+    const decodedPath = decodeURIComponent(candidatePath);
+    if (candidatePath.startsWith('//') || decodedPath.startsWith('//') ||
+        decodedPath.includes('\\') || /[\u0000-\u001F\u007F]/.test(decodedPath)) {
+      return fallback;
+    }
+    if (new URL(candidatePath, 'http://localhost').origin !== 'http://localhost') {
+      return fallback;
+    }
     // Prevent redirect loops into auth entry/callback routes
     if (
-      isAuthEntryRoute(candidatePath) ||
-      candidatePath === '/verify-email' ||
-      candidatePath === '/auth' ||
-      candidatePath.startsWith('/auth/')
+      isAuthEntryRoute(decodedPath) ||
+      decodedPath === '/verify-email' ||
+      decodedPath === '/auth' ||
+      decodedPath.startsWith('/auth/')
     ) {
       return fallback;
     }
@@ -117,7 +126,7 @@ export function validateEmail(rawEmail: string): string | null {
   if (!email) {
     return 'Enter your email address.';
   }
-  if (!EMAIL_PATTERN.test(email)) {
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
     return 'Enter a valid email address.';
   }
   return null;

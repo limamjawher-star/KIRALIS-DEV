@@ -96,3 +96,11 @@ test('NO_STORE_CACHE_HEADERS prevent public caching of authenticated responses',
   assert.match(NO_STORE_CACHE_HEADERS['Cache-Control'], /\bprivate\b/);
   assert.match(NO_STORE_CACHE_HEADERS['Cache-Control'], /\bno-store\b/);
 });
+
+
+test('Redirect normalization cannot produce an external destination',()=>{
+ for(const path of ['/x/..//evil.example','/%2e%2e//evil.example','/%2f%2fevil.example','/%5cevil.example','/%00x','/%6cogin','/%invalid'])assert.equal(sanitizeNextRedirectPath(path),'/',path);
+ assert.equal(sanitizeNextRedirectPath('/vehicles/../reservations?status=pending'),'/reservations?status=pending');
+ assert.equal(sanitizeNextRedirectPath('/team/accept?token=example'),'/team/accept?token=example');
+ assert.equal(validateEmail('a'.repeat(250)+'@example.com'),'Enter a valid email address.');
+});
