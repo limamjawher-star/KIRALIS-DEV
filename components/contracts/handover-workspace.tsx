@@ -27,27 +27,7 @@ type Copy = {
   immutable:string;photoWarning:string;limit:string;
   refresh:string;preview:string;pickFirst:string;returnFirst:string;
 };
-const TEXT: Record<'fr'|'en'|'ar',Copy> = {
-  fr:{
-    title:'État des lieux',sub:'Consignez les départs et retours, sans modifier l’historique.',
-    pickup:'Départ',return:'Retour',record:'Nouvel état des lieux',records:'Historique des contrôles',
-    pending:'Aucune inspection disponible',missing:'La migration 0011 n’est pas installée : consultation uniquement.',
-    noInspections:'Aucun contrôle enregistré pour cette agence.',choose:'Réservation éligible',
-    noEligible:'Aucune réservation éligible pour cette étape.',
-    mileage:'Kilométrage (km)',fuel:'Carburant (%)',exterior:'État extérieur',
-    interior:'État intérieur',good:'Bon état',wear:'Usure normale',damage:'Dommage constaté',
-    damageNotes:'Description des dommages',notes:'Notes complémentaires',keys:'Nombre de clés',
-    documents:'Documents du véhicule présents',attested:'Je confirme personnellement ce contrôle.',
-    attestation:'Attestation interne du membre du personnel, pas signature du client.',
-    save:'Enregistrer définitivement',saving:'Enregistrement...',
-    saved:'Contrôle enregistré et historisé.',failed:'Impossible d’enregistrer le contrôle.',
-    date:'Enregistré le',vehicle:'Véhicule',immutable:'Enregistrement définitif : les modifications et suppressions sont désactivées.',
-    photoWarning:'Photos de dommages indisponibles jusqu’à la mise en place d’un stockage privé sécurisé.',
-    limit:'Historique limité aux 500 derniers contrôles.',
-    refresh:'Actualiser',preview:'Fiche de location',pickFirst:'Contrôle de départ requis avant le retour.',
-    returnFirst:'Le retour nécessite une réservation en cours ou terminée.',
-  },
-  en:{
+const EN_TEXT: Copy = {
     title:'Vehicle handover',sub:'Record pickup and return inspections with permanent history.',
     pickup:'Pickup',return:'Return',record:'New inspection',records:'Inspection history',
     pending:'No inspection data available',missing:'Migration 0011 is not installed. Read-only inspection view.',
@@ -65,27 +45,8 @@ const TEXT: Record<'fr'|'en'|'ar',Copy> = {
     limit:'Only the 500 most recent inspections are shown.',
     refresh:'Refresh',preview:'Rental preparation sheet',pickFirst:'A pickup inspection is required before the return.',
     returnFirst:'Return requires an active or completed booking.',
-  },
-  ar:{
-    title:'معاينة السيارة',sub:'سجّل حالة السيارة عند التسليم والإرجاع مع تاريخ دائم.',
-    pickup:'تسليم',return:'إرجاع',record:'معاينة جديدة',records:'سجل المعاينات',
-    pending:'لا توجد بيانات معاينة',missing:'لم يتم تثبيت الترحيل 0011؛ المعاينة للقراءة فقط.',
-    noInspections:'لا توجد معاينات مسجلة لهذه الوكالة.',choose:'حجز مؤهل',
-    noEligible:'لا توجد حجوزات مؤهلة لهذه الخطوة.',
-    mileage:'عداد الكيلومترات',fuel:'مستوى الوقود (%)',exterior:'الحالة الخارجية',
-    interior:'الحالة الداخلية',good:'جيدة',wear:'استهلاك عادي',damage:'ضرر مسجل',
-    damageNotes:'وصف الأضرار',notes:'ملاحظات إضافية',keys:'عدد المفاتيح',
-    documents:'وثائق السيارة موجودة',attested:'أؤكد شخصياً إجراء هذه المعاينة.',
-    attestation:'إقرار داخلي من الموظف، وليس توقيعاً من العميل.',
-    save:'تسجيل نهائي',saving:'جارٍ التسجيل...',
-    saved:'تم حفظ المعاينة في السجل الدائم.',failed:'تعذر تسجيل المعاينة.',
-    date:'تاريخ التسجيل',vehicle:'السيارة',immutable:'سجل دائم: التعديل والحذف غير متاحين.',
-    photoWarning:'رفع صور الأضرار غير متاح حتى إعداد تخزين خاص وآمن.',
-    limit:'تظهر آخر 500 معاينة فقط.',
-    refresh:'تحديث',preview:'ورقة تحضير الكراء',pickFirst:'يجب تسجيل معاينة التسليم قبل الإرجاع.',
-    returnFirst:'يتطلب الإرجاع حجزاً جارياً أو مكتملاً.',
-  },
-};
+  };
+const TEXT: Record<'fr'|'en'|'ar',Copy> = {fr:EN_TEXT,en:EN_TEXT,ar:EN_TEXT};
 const CONDITION_VALUES: readonly VehicleCondition[]=['good','minor_wear','damage'];
 const PANEL='min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]';
 const FIELD='min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
