@@ -32,7 +32,7 @@ export async function GET(request:NextRequest) {
   if(reference&&reference.length<=120){
     const exact=await ctx.supabase.from('reservations').select(RESERVATION_SELECT_COLUMNS).eq('agency_id',ctx.activeAgency.id).eq('reference_code',reference).maybeSingle();
     if(exact.error)return NextResponse.json({ok:false,error:'Unable to load the requested booking.'},{status:503,headers:NO_STORE_CACHE_HEADERS});
-    if(exact.data&&!rows.some(r=>r.id===exact.data?.id))rows.unshift(exact.data);
+    if(exact.data){const found=exact.data as unknown as {id:string};if(!rows.some(r=>(r as unknown as {id:string}).id===found.id))rows.unshift(exact.data);}
   }
   return NextResponse.json(
     { ok: true, agencyId: ctx.activeAgency.id, reservations: rows, limited: count === null || count > Math.min((data ?? []).length, RESERVATION_LIST_LIMIT) },

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {parseMaintenanceQuery,parseMaintenancePage,maintenanceHref} from './pagination';
+test('maintenance query and empty result validation',()=>{const q=parseMaintenanceQuery({page:'2',status:'due',options:'A&B'});assert.match(maintenanceHref(q),/options=A%26B/);const raw={agencyId:'a',page:1,count:0,jobs:[],open:[],expenses:[],costs:[],vehicles:[],vehicleOptions:[],stats:{open:0,due:0,maintenance:0,linked:0}};assert.ok(parseMaintenancePage(raw,'a'));assert.equal(parseMaintenancePage(raw,'b'),null);assert.equal(parseMaintenancePage({...raw,count:1},'a'),null);});
