@@ -45,7 +45,7 @@ function currentTheme(): ThemeMode {
   }
 }
 export function AppPreferencesProvider({ children }: { children: React.ReactNode }) {
-  const theme = useSyncExternalStore(subscribe, currentTheme, () => 'light');
+  const theme = useSyncExternalStore<ThemeMode>(subscribe, currentTheme, () => 'light');
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.lang = 'en';
