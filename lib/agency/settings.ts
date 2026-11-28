@@ -12,7 +12,7 @@ export type AgencyProfileValidation =
   | { ok: false; error: string };
 
 const FIELDS = ['name','legalName','email','phone','city','address'] as const;
-function parseOptional(value:unknown, label:string, limit:number):string|null|false {
+function parseOptional(value:unknown, limit:number):string|null|false {
   if(typeof value!=='string') return false;
   const trimmed=value.trim();
   if(trimmed.length>limit) return false;
@@ -29,11 +29,11 @@ export function validateAgencyProfile(raw:unknown):AgencyProfileValidation {
   };
   if(typeof v.name!=='string'||v.name.trim().length<2||v.name.trim().length>120)
     return {ok:false,error:'Agency name must contain 2 to 120 characters.'};
-  const legalName=parseOptional(v.legalName,'Legal name',160);
-  const email=parseOptional(v.email,'Email',254);
-  const phone=parseOptional(v.phone,'Phone',40);
-  const city=parseOptional(v.city,'City',100);
-  const address=parseOptional(v.address,'Address',260);
+  const legalName=parseOptional(v.legalName,160);
+  const email=parseOptional(v.email,254);
+  const phone=parseOptional(v.phone,40);
+  const city=parseOptional(v.city,100);
+  const address=parseOptional(v.address,260);
   if([legalName,email,phone,city,address].some(x=>x===false))
     return {ok:false,error:'One or more contact fields are invalid or too long.'};
   if(email!==null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email as string))
