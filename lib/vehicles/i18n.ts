@@ -731,43 +731,16 @@ export function formatIsoDateLocalized(
  */
 export function formatComplianceRelativeDaysLocalized(
   daysRemaining: number | null,
-  locale: SupportedLocale = 'fr'
+  _locale: SupportedLocale = 'en'
 ): string {
-  const copy = getVehiclesCopy(locale);
-  if (daysRemaining === null) return copy.compliance.notProvidedDate;
-
-  if (locale === 'en') {
-    if (daysRemaining < 0) {
-      const overdue = Math.abs(daysRemaining);
-      return overdue === 1
-        ? 'Expired 1 day ago'
-        : `Expired ${overdue} days ago`;
-    }
-    if (daysRemaining === 0) return 'Expires today';
-    if (daysRemaining === 1) return 'Expires tomorrow';
-    return `In ${daysRemaining} days`;
-  }
-
-  if (locale === 'ar') {
-    if (daysRemaining < 0) {
-      const overdue = Math.abs(daysRemaining);
-      return overdue === 1 ? 'منتهية منذ يوم واحد' : `منتهية منذ ${overdue} يوم`;
-    }
-    if (daysRemaining === 0) return 'تنتهي اليوم';
-    if (daysRemaining === 1) return 'تنتهي غداً';
-    return `خلال ${daysRemaining} يوم`;
-  }
-
-  // French default
+  if (daysRemaining === null) return EN_COPY.compliance.notProvidedDate;
   if (daysRemaining < 0) {
-    const overdue = Math.abs(daysRemaining);
-    return overdue === 1
-      ? 'Expiré depuis 1 jour'
-      : `Expiré depuis ${overdue} jours`;
+    const days = Math.abs(daysRemaining);
+    return days === 1 ? 'Expired 1 day ago' : `Expired ${days} days ago`;
   }
-  if (daysRemaining === 0) return 'Expire aujourd’hui';
-  if (daysRemaining === 1) return 'Expire demain';
-  return `Dans ${daysRemaining} jours`;
+  if (daysRemaining === 0) return 'Expires today';
+  if (daysRemaining === 1) return 'Expires tomorrow';
+  return `In ${daysRemaining} days`;
 }
 
 /**
