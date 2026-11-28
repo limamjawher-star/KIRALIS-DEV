@@ -18,14 +18,14 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   if (!isTrustedOriginRequest(request)) {
     return NextResponse.json(
-      { ok: false, error: 'Requête refusée : origine non autorisée.' },
+      { ok: false, error: 'Untrusted request origin.' },
       { status: 403, headers: NO_STORE_CACHE_HEADERS }
     );
   }
 
   if (!hasSupabaseEnv(process.env)) {
     return NextResponse.json(
-      { ok: false, error: 'Configuration Supabase manquante.' },
+      { ok: false, error: 'Supabase configuration unavailable.' },
       { status: 503, headers: NO_STORE_CACHE_HEADERS }
     );
   }
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
 
   if (authError || !user) {
     return NextResponse.json(
-      { ok: false, error: 'Authentification requise.' },
+      { ok: false, error: 'Authentication required.' },
       { status: 401, headers: NO_STORE_CACHE_HEADERS }
     );
   }
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
 
   if (!isValidUuid(agencyId)) {
     return NextResponse.json(
-      { ok: false, error: 'Identifiant d’agence invalide.' },
+      { ok: false, error: 'Invalid agency identifier.' },
       { status: 400, headers: NO_STORE_CACHE_HEADERS }
     );
   }
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         error:
-          'Accès refusé : vous n’êtes pas membre actif de cette agence.',
+          'You are not an active member of this agency.',
       },
       { status: 403, headers: NO_STORE_CACHE_HEADERS }
     );

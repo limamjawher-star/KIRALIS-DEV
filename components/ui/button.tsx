@@ -29,9 +29,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: 'h-8 px-2.5 text-xs gap-1.5 rounded-md',
-  sm: 'h-9 px-3.5 text-xs gap-1.5 rounded-md',
-  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
+  xs: 'min-h-10 sm:min-h-8 px-2.5 text-xs gap-1.5 rounded-md',
+  sm: 'min-h-11 sm:min-h-9 px-3.5 text-xs gap-1.5 rounded-md',
+  md: 'min-h-11 sm:min-h-10 px-4 text-sm gap-2 rounded-lg',
 };
 
 export function Button({
@@ -45,7 +45,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center font-semibold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/80 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-slate-200/80 disabled:text-slate-400 disabled:border-slate-300/70 disabled:shadow-none dark:disabled:bg-slate-800/80 dark:disabled:text-slate-500 dark:disabled:border-slate-800 cursor-pointer select-none',
+        'inline-flex items-center justify-center font-semibold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,box-shadow] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/80 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-slate-200/80 disabled:text-slate-400 disabled:border-slate-300/70 disabled:shadow-none dark:disabled:bg-slate-800/80 dark:disabled:text-slate-500 dark:disabled:border-slate-800 cursor-pointer select-none',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className

@@ -8,7 +8,6 @@ import {
   Info,
   X,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 export type AlertBannerVariant = 'success' | 'error' | 'warning' | 'info';
@@ -72,7 +71,7 @@ export function AlertBanner({
   title,
   children,
   onDismiss,
-  dismissLabel = 'Fermer',
+  dismissLabel = 'Dismiss',
   action,
   className,
   compact = false,
@@ -81,11 +80,8 @@ export function AlertBanner({
   const role = variant === 'error' || variant === 'warning' ? 'alert' : 'status';
 
   return (
-    <motion.div
+    <div
       role={role}
-      initial={{ opacity: 0, y: -4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
         'flex items-start justify-between gap-3 rounded-xl border shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
         compact ? 'px-3.5 py-2.5 text-xs' : 'px-4 py-3 text-sm',
@@ -112,7 +108,7 @@ export function AlertBanner({
               {title}
             </p>
           ) : null}
-          <div className={cn('leading-relaxed opacity-95', compact ? 'text-xs' : 'text-xs sm:text-sm')}>
+          <div className={cn('break-words leading-relaxed opacity-95', compact ? 'text-xs' : 'text-xs sm:text-sm')}>
             {children}
           </div>
         </div>
@@ -126,13 +122,13 @@ export function AlertBanner({
               type="button"
               onClick={onDismiss}
               aria-label={dismissLabel}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg opacity-75 transition-opacity hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current dark:hover:bg-white/10 cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded-lg opacity-75 transition-opacity hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current dark:hover:bg-white/10 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           ) : null}
         </div>
       ) : null}
-    </motion.div>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useId } from 'react';
-import { motion } from 'motion/react';
+import React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface SegmentedOption<T extends string> {
@@ -24,8 +23,6 @@ export function SegmentedControl<T extends string>({
   ariaLabel,
   className,
 }: SegmentedControlProps<T>) {
-  const layoutId = useId();
-
   return (
     <div
       role="group"
@@ -44,19 +41,12 @@ export function SegmentedControl<T extends string>({
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
             className={cn(
-              'relative z-10 inline-flex h-8 items-center justify-center rounded-lg px-3 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400 cursor-pointer select-none',
+              'relative z-10 inline-flex min-h-10 sm:min-h-8 items-center justify-center rounded-lg px-3 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400 cursor-pointer select-none',
               isActive
-                ? 'text-slate-950 dark:text-white'
+                ? 'bg-white text-slate-950 shadow-sm ring-1 ring-slate-900/[0.06] dark:bg-slate-800 dark:text-white dark:ring-white/[0.08]'
                 : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
             )}
           >
-            {isActive ? (
-              <motion.span
-                layoutId={`segmented-pill-${layoutId}`}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0 -z-10 rounded-lg bg-white shadow-[0_1px_2px_rgba(11,18,32,0.12)] ring-1 ring-slate-900/[0.06] dark:bg-slate-800 dark:ring-white/[0.08]"
-              />
-            ) : null}
             <span>{option.label}</span>
           </button>
         );
