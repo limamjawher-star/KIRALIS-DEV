@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
-import { motion } from 'motion/react';
 import { NAV_ITEMS, type ModuleKey, type NavItemConfig } from '@/lib/navigation';
 import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { NavIcon } from '@/components/ui/nav-icon';
@@ -43,7 +42,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label={dict.common.workspace}
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-300/85 bg-white/95 shadow-[0_-4px_20px_-6px_rgba(11,18,32,0.1)] backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-[#0B1220]/95"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-300/85 bg-white shadow-[0_-4px_20px_-6px_rgba(11,18,32,0.1)] md:hidden dark:border-slate-800 dark:bg-[#0B1220]"
     >
       <div className="mx-auto grid h-[58px] max-w-lg grid-cols-5 items-stretch px-1">
         {primaryItems.map((item) => {
@@ -55,16 +54,14 @@ export function MobileBottomNav({
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'group relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400',
+                'group relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400',
                 active
                   ? 'font-semibold text-indigo-700 dark:text-indigo-300'
                   : 'font-medium text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
               )}
             >
               {active ? (
-                <motion.span
-                  layoutId="mobile-bottom-nav-indicator"
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                <span
                   className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-indigo-600 dark:bg-indigo-400"
                 />
               ) : null}
@@ -89,16 +86,14 @@ export function MobileBottomNav({
           aria-label={dict.common.openNavigation}
           aria-expanded={menuOpen}
           className={cn(
-            'group relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400 cursor-pointer',
+            'group relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400 cursor-pointer',
             menuOpen
               ? 'font-semibold text-indigo-700 dark:text-indigo-300'
               : 'font-medium text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
           )}
         >
           {menuOpen ? (
-            <motion.span
-              layoutId="mobile-bottom-nav-indicator"
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            <span
               className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-indigo-600 dark:bg-indigo-400"
             />
           ) : null}

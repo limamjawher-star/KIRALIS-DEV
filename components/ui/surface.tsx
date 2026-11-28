@@ -28,7 +28,7 @@ export function Surface({
   return (
     <div
       className={cn(
-        'rounded-lg border transition-colors',
+        'rounded-xl border transition-colors',
         SURFACE_VARIANTS[variant],
         padded && 'p-5 sm:p-6',
         className

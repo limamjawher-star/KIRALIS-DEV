@@ -141,7 +141,7 @@ export function Topbar({
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-[54px] shrink-0 items-center justify-between gap-2.5 border-b border-slate-300/80 bg-white/95 px-3.5 backdrop-blur-md sm:h-[58px] sm:gap-6 sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-[#0B1220]/95">
+    <header className="sticky top-0 z-30 flex h-[56px] shrink-0 items-center justify-between gap-2.5 border-b border-slate-200 bg-white px-3.5 sm:h-[64px] sm:gap-6 sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-[#0B1220]">
       {/* Left: Tablet drawer button + mobile brand + breadcrumb trail */}
       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
         <button

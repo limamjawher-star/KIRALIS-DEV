@@ -30,21 +30,21 @@ export function AuthShell({
   const description=copy?.subtitle??subtitle;
 
   return (
-    <main className="grid min-h-screen bg-[#F3F5F9] text-slate-950 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] dark:bg-[#080E18] dark:text-white">
-      <aside className="relative hidden min-h-screen flex-col overflow-hidden bg-[#0B1220] px-8 py-9 text-white lg:flex xl:px-12">
+    <main className="grid min-h-screen bg-[var(--kiralis-canvas)] text-slate-950 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] dark:bg-[#080E18] dark:text-white">
+      <aside className="relative hidden min-h-screen flex-col overflow-hidden bg-[#101828] px-8 py-9 text-white lg:flex xl:px-12">
         <div className="relative z-10"><KiralisLogo variant="compact" tone="dark" size="lg"/></div>
         <div className="relative z-10 my-auto max-w-md py-20">
           <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1.5 text-[11px] font-semibold text-indigo-200">
             <CarFront className="h-3.5 w-3.5"/> RENTAL OPERATIONS
           </span>
-          <h2 className="mt-7 font-display text-[clamp(2.4rem,3.5vw,3.75rem)] font-extrabold leading-[1.09] tracking-[-0.055em]">
-            A better way to run your fleet.
+          <h2 className="mt-7 font-display text-[clamp(2.4rem,3.5vw,3.75rem)] font-bold leading-[1.12] tracking-[-0.045em]">
+            Your entire agency. One workspace.
           </h2>
           <p className="mt-5 max-w-sm text-sm leading-7 text-slate-300">
             Vehicles, bookings, customers and handovers. One private workspace for your agency and staff.
           </p>
           <div className="mt-8 flex flex-wrap gap-2.5">
-            {['Fleet','Bookings','Customers','Contracts'].map(x=>
+            {['Fleet & compliance','Reservations','Customers','Finance'].map(x=>
               <span key={x} className="rounded-lg border border-slate-700 bg-slate-800/65 px-3 py-2 text-xs font-medium text-slate-200">{x}</span>)}
           </div>
         </div>
@@ -65,9 +65,9 @@ export function AuthShell({
           </button>
         </header>
         <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
-          <section aria-label={heading} className="w-full max-w-[430px] rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_48px_-28px_rgba(15,23,42,.3)] sm:p-8 dark:border-slate-800 dark:bg-[#111827]">
+          <section aria-label={heading} className="w-full max-w-[460px] rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_48px_-28px_rgba(15,23,42,.3)] sm:p-8 dark:border-slate-800 dark:bg-[#111827]">
             <div className="mb-7">
-              <h1 className="font-display text-[28px] font-extrabold tracking-tight text-slate-950 dark:text-white">{heading}</h1>
+              <h1 className="font-display text-[30px] font-bold tracking-tight text-slate-950 dark:text-white">{heading}</h1>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{description}</p>
             </div>
             {!supabaseConfigured?<AuthAlert variant="warning">
@@ -83,7 +83,7 @@ export function AuthShell({
           </section>
         </div>
         <footer className="px-5 pb-6 text-center text-[11px] text-slate-500 dark:text-slate-400">
-          KIRALIS · Agency operations
+          KIRALIS · Agency operations <span aria-hidden="true">·</span> <Link href="/pricing" className="font-medium text-indigo-700 hover:underline dark:text-indigo-300">Pricing</Link>
         </footer>
       </div>
     </main>

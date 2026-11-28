@@ -66,7 +66,7 @@ export function Sidebar({
         {/* Brand header */}
         <div
           className={cn(
-            'flex h-[58px] shrink-0 items-center border-b border-slate-200 dark:border-slate-800',
+            'flex h-[64px] shrink-0 items-center border-b border-slate-200 dark:border-slate-800',
             isCompact ? 'justify-center px-2' : 'justify-between px-4'
           )}
         >
@@ -120,7 +120,7 @@ export function Sidebar({
             return (
               <div key={groupId} className="space-y-1">
                 {!isCompact ? (
-                  <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-slate-500 dark:text-slate-400">
+                  <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[.09em] text-slate-500 dark:text-slate-400">
                     {dict.navGroups[groupId]}
                   </p>
                 ) : (
@@ -141,11 +141,11 @@ export function Sidebar({
                           aria-current={active ? 'page' : undefined}
                           title={isCompact ? label : undefined}
                           className={cn(
-                            'group relative flex items-center rounded-md text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400',
-                            isMobileDrawer ? 'min-h-[44px] py-2' : 'h-9',
+                            'group relative flex items-center rounded-lg text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400',
+                            isMobileDrawer ? 'min-h-[44px] py-2' : 'h-10',
                             isCompact ? 'justify-center px-0' : 'gap-3 px-3',
                             active
-                              ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200'
+                              ? 'bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-200 dark:ring-indigo-900'
                               : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                           )}
                         >
@@ -217,10 +217,10 @@ export function Sidebar({
       <aside
         className={cn(
           'hidden shrink-0 border-e border-slate-200 dark:border-slate-800 bg-[var(--kiralis-sidebar)] transition-[width] duration-200 ease-out lg:block',
-          collapsed ? 'w-[72px]' : 'w-[224px]'
+          collapsed ? 'w-[72px]' : 'w-[232px]'
         )}
       >
-        <div className="sticky top-0 h-screen">{renderNavContent(collapsed)}</div>
+        <div className="sticky top-0 h-dvh">{renderNavContent(collapsed)}</div>
       </aside>
 
       {/* Animated mobile slide-over drawer */}

@@ -36,7 +36,7 @@ export interface DashboardViewProps {
 }
 
 const PANEL =
-  'min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#111827]';
+  'min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)] dark:border-slate-800 dark:bg-[#111827]';
 
 const STATUS_TONES: Record<ReservationStatus, string> = {
   draft: 'bg-slate-400',
@@ -199,8 +199,8 @@ function SectionHeading({ title, subtitle, action }: {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
       <div className="min-w-0">
-        <h2 className="font-display text-[13px] font-bold tracking-tight text-slate-950 dark:text-white">{title}</h2>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{subtitle}</p>
+        <h2 className="font-display text-sm font-semibold tracking-tight text-slate-950 dark:text-white">{title}</h2>
+        <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{subtitle}</p>
       </div>
       {action}
     </div>
@@ -269,16 +269,16 @@ export function DashboardView({
 
   return (
     <div className="min-w-0 space-y-4 pb-7 sm:space-y-5">
-      <section className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+      <section className="flex flex-wrap items-start justify-between gap-4 pb-2">
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-300">
               {copy.workspace} · {agency.name}
             </p>
-            <h1 className="mt-0.5 font-display text-[24px] font-semibold tracking-tight text-slate-950 dark:text-white sm:text-[26px]">
+            <h1 className="mt-1 font-display text-[28px] font-bold tracking-tight text-slate-950 dark:text-white sm:text-[32px]">
               {copy.heading}
             </h1>
-            <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">{copy.subtitle}</p>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{copy.subtitle}</p>
           </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -306,9 +306,9 @@ export function DashboardView({
         </button>
       </div> : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
         <nav aria-label={copy.workspace} className="flex flex-wrap gap-2">
-          <QuickLink href="/reservations" icon={CalendarDays}>{copy.openBookings}</QuickLink>
+          <Link href="/reservations" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-700 px-4 text-xs font-semibold text-white hover:bg-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-indigo-600"><CalendarDays className="h-4 w-4" aria-hidden="true"/>{copy.openBookings}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true"/></Link>
           <QuickLink href="/vehicles" icon={CarFront}>{copy.openFleet}</QuickLink>
           <QuickLink href="/calendar" icon={LayoutDashboard}>{copy.openCalendar}</QuickLink>
           <QuickLink href="/reports" icon={FileBarChart2}>{copy.openReports}</QuickLink>
@@ -321,14 +321,14 @@ export function DashboardView({
         </div>
       </div>
 
-      <section className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 shadow-sm min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 dark:border-slate-800 dark:bg-slate-800" aria-label={copy.heading}>
-        {kpis.map(item => <div key={item.id} className="relative flex min-w-0 min-h-[112px] flex-col justify-between bg-white p-3.5 dark:bg-[#111827] sm:p-4">
+      <section className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5" aria-label={copy.heading}>
+        {kpis.map(item => <div key={item.id} className="relative flex min-w-0 min-h-[138px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#111827] sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{item.label}</p>
-            <item.icon className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden="true"/>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"><item.icon className="h-4 w-4" aria-hidden="true"/></span>
           </div>
           <div className="mt-2 flex items-end justify-between gap-1.5">
-            <p dir="auto" className="min-w-0 break-words font-display text-[22px] font-semibold tracking-tight tabular-nums text-slate-950 dark:text-white sm:text-[24px]">
+            <p dir="auto" className="min-w-0 break-words font-display text-[25px] font-bold tracking-tight tabular-nums text-slate-950 dark:text-white sm:text-[24px]">
               {item.value}
             </p>
             {item.series && (item.id !== 'value' || moneySupported) ? <Sparkline values={item.series}/> : null}
