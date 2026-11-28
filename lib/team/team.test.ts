@@ -102,3 +102,13 @@ test('Staff writes are tenant-scoped, compare expected state and preserve owner-
 test('Settings optimistic concurrency and audit history avoid stale updates and metadata exposure',()=>{
  const route=read('app/api/settings/route.ts');const audit=read('lib/team/audit.ts');assert.match(route,/\.eq\('updated_at',version\)/);assert.match(audit,/\.eq\('agency_id',agencyId\)/);assert.match(audit,/select\('id,action,entity_type,created_at'/);assert.doesNotMatch(audit,/actor_user_id|metadata/);
 });
+
+
+test('Staff access grants allow only role and status and audit actual access changes',()=>{
+ const sql=read('supabase/migrations/202611280006_staff_access_lockdown.sql');
+ assert.match(sql,/REVOKE UPDATE ON TABLE public\.agency_memberships/);
+ assert.match(sql,/GRANT UPDATE \(role,status\) ON TABLE public\.agency_memberships TO authenticated/);
+ assert.match(sql,/staff_access_guard BEFORE UPDATE/);
+ assert.match(sql,/staff_access_audit AFTER UPDATE/);
+ assert.match(sql,/membership\.access_changed/);
+});
