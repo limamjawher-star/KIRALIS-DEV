@@ -28,7 +28,7 @@ export interface NormalizedOnboardingAgency {
   currencyCode: 'TND';
   currencyMinorUnit: 3;
   timezone: 'Africa/Tunis';
-  defaultLocale: 'fr';
+  defaultLocale: 'en';
   vatRateBps: number;
 }
 
@@ -114,53 +114,53 @@ export function validateOnboardingAgencyInput(
   const rawVat = asTrimmedString(raw.vatRatePercent);
 
   if (!name) {
-    errors.name = 'Le nom de l’agence est obligatoire.';
+    errors.name = 'Agency name is required.';
   } else if (name.length < 2 || name.length > 120) {
-    errors.name = 'Le nom de l’agence doit contenir entre 2 et 120 caractères.';
+    errors.name = 'Agency name must contain 2 to 120 characters.';
   }
 
   if (legalName.length > 160) {
-    errors.legalName = 'Le nom légal ne doit pas dépasser 160 caractères.';
+    errors.legalName = 'Legal business name cannot exceed 160 characters.';
   }
 
   if (!slug) {
-    errors.slug = 'L’identifiant unique (slug) est obligatoire.';
+    errors.slug = 'Workspace ID is required.';
   } else if (slug.length < 2 || slug.length > 80 || !SLUG_PATTERN.test(slug)) {
     errors.slug =
-      'Utilisez entre 2 et 80 caractères en minuscules, chiffres et tirets uniquement (ex. atlas-location-tunis).';
+      'Use 2 to 80 lowercase letters, numbers and hyphens (e.g. atlas-rentals).';
   }
 
   if (!city) {
-    errors.city = 'La ville est obligatoire.';
+    errors.city = 'City is required.';
   } else if (city.length < 2 || city.length > 80) {
-    errors.city = 'La ville doit contenir entre 2 et 80 caractères.';
+    errors.city = 'City must contain 2 to 80 characters.';
   }
 
   if (!COUNTRY_CODE_PATTERN.test(countryCode)) {
-    errors.countryCode = 'Sélectionnez un pays valide (code ISO à 2 lettres).';
+    errors.countryCode = 'Select a valid country.';
   }
 
   if (!phone) {
-    errors.phone = 'Le numéro de téléphone est obligatoire.';
+    errors.phone = 'Phone number is required.';
   } else if (!PHONE_PATTERN.test(phone)) {
     errors.phone =
-      'Saisissez un numéro de téléphone valide (8 à 24 caractères, ex. +216 71 000 000).';
+      'Enter a valid phone number (8 to 24 characters).';
   }
 
   if (!email) {
-    errors.email = 'L’adresse e-mail professionnelle est obligatoire.';
+    errors.email = 'Business email is required.';
   } else if (email.length > 160 || !EMAIL_PATTERN.test(email)) {
-    errors.email = 'Saisissez une adresse e-mail professionnelle valide.';
+    errors.email = 'Enter a valid business email address.';
   }
 
   if (!address) {
-    errors.address = 'L’adresse de l’agence est obligatoire.';
+    errors.address = 'Business address is required.';
   } else if (address.length < 4 || address.length > 240) {
-    errors.address = 'L’adresse doit contenir entre 4 et 240 caractères.';
+    errors.address = 'Address must contain 4 to 240 characters.';
   }
 
   if (taxId.length > 64) {
-    errors.taxId = 'Le matricule fiscal ne doit pas dépasser 64 caractères.';
+    errors.taxId = 'Tax registration number cannot exceed 64 characters.';
   }
 
   let vatRateBps = 1900;
@@ -168,7 +168,7 @@ export function validateOnboardingAgencyInput(
     const parsedVat = Number(rawVat.replace(',', '.'));
     if (!Number.isFinite(parsedVat) || parsedVat < 0 || parsedVat > 100) {
       errors.vatRatePercent =
-        'Le taux de TVA configurable doit être compris entre 0 et 100 %.';
+        'VAT rate must be between 0% and 100%.';
     } else {
       vatRateBps = Math.round(parsedVat * 100);
     }
@@ -194,7 +194,7 @@ export function validateOnboardingAgencyInput(
       currencyCode: 'TND',
       currencyMinorUnit: 3,
       timezone: 'Africa/Tunis',
-      defaultLocale: 'fr',
+      defaultLocale: 'en',
       vatRateBps,
     },
   };
@@ -232,7 +232,7 @@ export interface MappedRpcError {
 
 /**
  * Translates PostgreSQL / PostgREST RPC errors from public.create_agency()
- * into clean HTTP status codes and French messages without leaking internals.
+ * into clean HTTP status codes and English messages without leaking internals.
  */
 export function mapCreateAgencyRpcError(error: {
   code?: string | null;
@@ -251,9 +251,9 @@ export function mapCreateAgencyRpcError(error: {
     return {
       status: 409,
       message:
-        'Cet identifiant unique (slug) est déjà utilisé par une autre agence. Veuillez en choisir un autre.',
+        'That workspace ID is already in use. Choose a different one.',
       fieldErrors: {
-        slug: 'Cet identifiant est déjà pris. Essayez une variante (ex. ajoutez votre ville).',
+        slug: 'Workspace ID is taken. Try adding your city.',
       },
     };
   }
@@ -262,7 +262,7 @@ export function mapCreateAgencyRpcError(error: {
     return {
       status: 401,
       message:
-        'Votre session a expiré ou n’est pas autorisée. Veuillez vous reconnecter.',
+        'Your session has expired. Please sign in again.',
     };
   }
 
@@ -270,31 +270,31 @@ export function mapCreateAgencyRpcError(error: {
     if (message.includes('slug')) {
       return {
         status: 400,
-        message: 'Le format de l’identifiant unique (slug) est invalide.',
+        message: 'Workspace ID format is invalid.',
         fieldErrors: {
-          slug: 'Utilisez uniquement des lettres minuscules, des chiffres et des tirets (2 à 80 caractères).',
+          slug: 'Use lowercase letters, numbers and hyphens (2–80 characters).',
         },
       };
     }
     if (message.includes('name')) {
       return {
         status: 400,
-        message: 'Le nom de l’agence est invalide.',
+        message: 'Agency name is invalid.',
         fieldErrors: {
-          name: 'Le nom de l’agence doit contenir entre 2 et 120 caractères.',
+          name: 'Agency name must contain 2 to 120 characters.',
         },
       };
     }
     return {
       status: 400,
       message:
-        'Certaines informations saisies ne respectent pas les règles de validation. Veuillez vérifier le formulaire.',
+        'Some information is invalid. Check the form and try again.',
     };
   }
 
   return {
     status: 500,
     message:
-      'Impossible de créer l’agence pour le moment. Veuillez réessayer dans quelques instants.',
+      'Could not create the workspace. Please try again.',
   };
 }
