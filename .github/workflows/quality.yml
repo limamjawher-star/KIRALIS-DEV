@@ -20,17 +20,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: latest
+          bun-version: '1.4.5'
 
-      # Legacy lockfile predates package cleanup. Restore the known working install
-      # until Bun can regenerate and verify a synchronized lockfile.
+      - name: Verify retired packages have no source references
+        run: node scripts/check-retired-dependencies.mjs
+
+      # Temporary reconciliation until the generated lockfile is committed.
+      - name: Generate dependency lockfile
+        run: bun install --lockfile-only
+
       - name: Install dependencies
-        run: bun install --no-save
+        run: bun install --frozen-lockfile
 
       - name: TypeScript
         run: bun run typecheck
@@ -43,3 +48,19 @@ jobs:
 
       - name: Production build
         run: bun run build
+
+  dependency-audit:
+    name: Production dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.4.5'
+      - name: Generate lockfile candidate
+        run: bun install --lockfile-only
+      - name: Capture candidate for reconciliation
+        run: node scripts/print-lockfile-candidate.mjs
+      - name: Audit high and critical production advisories
+        run: bun run audit:prod
