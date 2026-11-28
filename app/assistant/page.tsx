@@ -1,6 +1,10 @@
 import { notFound } from 'next/navigation';
-export default function AssistantUnavailable() {
-  // No AI endpoint or tenant-safe retrieval layer is deployed. Do not
-  // offer employees a non-functional chatbot or imply requests are processed.
+import { requireActiveAgencyContext } from '@/lib/agency/server';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AssistantUnavailable() {
+  await requireActiveAgencyContext();
+  // This module has no verified backend workflow yet; no fake records or UI.
   notFound();
 }
