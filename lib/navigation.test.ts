@@ -6,10 +6,10 @@ import {
 } from './navigation';
 import { DICTIONARIES, SUPPORTED_LOCALES } from './i18n/dictionaries';
 
-test('all 9 active B2B staff routes are defined and unique', () => {
-  assert.equal(NAV_ITEMS.length, 9);
+test('all 10 active B2B staff routes are defined and unique', () => {
+  assert.equal(NAV_ITEMS.length, 10);
   const hrefs = new Set(NAV_ITEMS.map((i) => i.href));
-  assert.equal(hrefs.size, 9);
+  assert.equal(hrefs.size, 10);
 });
 
 test('getNavItemByPathname resolves exact and nested paths accurately', () => {
