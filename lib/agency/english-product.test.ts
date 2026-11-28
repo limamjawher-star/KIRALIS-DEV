@@ -22,7 +22,7 @@ test('Owner-editable profile validates the business name and contact fields',()=
   assert.equal(validateAgencyProfile({...valid,name:'A'}).ok,false);
   assert.equal(validateAgencyProfile({...valid,email:'not-email'}).ok,false);
   assert.equal(validateAgencyProfile({...valid,address:'x'.repeat(261)}).ok,false);
-  assert.equal(validateAgencyProfile({...valid,name:' A  '}).ok,true);
+  assert.equal(validateAgencyProfile({...valid,name:' Atlas  '}).ok,true);
   assert.equal(validateAgencyProfile({...valid,email:''}).ok,true);
 });
 test('Settings cannot change agency IDs, roles, legal financial/tax defaults, or RLS',()=>{
