@@ -11,7 +11,7 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request:NextRequest) {
   const ctx = await resolveAuthenticatedAgencyForApi();
   if (!ctx.ok) return NextResponse.json(
     { ok: false, error: ctx.error },
@@ -27,8 +27,15 @@ export async function GET() {
     { ok: false, error: 'Unable to load reservations.' },
     { status: 500, headers: NO_STORE_CACHE_HEADERS }
   );
+  const rows=(data??[]).slice(0,RESERVATION_LIST_LIMIT);
+  const reference=request.nextUrl.searchParams.get('reference');
+  if(reference&&reference.length<=120){
+    const exact=await ctx.supabase.from('reservations').select(RESERVATION_SELECT_COLUMNS).eq('agency_id',ctx.activeAgency.id).eq('reference_code',reference).maybeSingle();
+    if(exact.error)return NextResponse.json({ok:false,error:'Unable to load the requested booking.'},{status:503,headers:NO_STORE_CACHE_HEADERS});
+    if(exact.data&&!rows.some(r=>r.id===exact.data?.id))rows.unshift(exact.data);
+  }
   return NextResponse.json(
-    { ok: true, agencyId: ctx.activeAgency.id, reservations: (data ?? []).slice(0, RESERVATION_LIST_LIMIT), limited: count === null || count > Math.min((data ?? []).length, RESERVATION_LIST_LIMIT) },
+    { ok: true, agencyId: ctx.activeAgency.id, reservations: rows, limited: count === null || count > Math.min((data ?? []).length, RESERVATION_LIST_LIMIT) },
     { headers: NO_STORE_CACHE_HEADERS }
   );
 }

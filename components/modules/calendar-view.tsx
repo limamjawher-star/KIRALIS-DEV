@@ -138,7 +138,7 @@ export function CalendarView({
         </Link>}
       />
       {pending?<p role="status" className="text-xs text-slate-500">Loading calendar…</p>:null}
-      {initialError ?} <AlertBanner variant="error">{initialError}</AlertBanner> : null}
+      {initialError ? <AlertBanner variant="error">{initialError}</AlertBanner> : null}
       {limited ? <AlertBanner variant="warning">This calendar window exceeds 2,000 matching bookings. Narrow by vehicle; missing activities do not prove availability.</AlertBanner> : null}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <label className="flex min-w-0 items-center gap-2 text-xs font-medium">Vehicle <select aria-label="Filter calendar by vehicle" value={vehicleFilter} disabled={pending} onChange={e => navigate(coords,e.target.value)} className="min-h-11 min-w-0 max-w-[210px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="all">All vehicles</option>{vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}</select></label>

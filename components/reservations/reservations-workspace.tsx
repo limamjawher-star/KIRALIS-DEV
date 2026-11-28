@@ -240,7 +240,7 @@ export function ReservationsWorkspace({
     refreshRequest.current = controller;
     setRefreshing(true);
     try {
-      const response = await fetch('/api/reservations', { cache: 'no-store', signal: controller.signal });
+      const response = await fetch('/api/reservations'+(initialSearch?'?reference='+encodeURIComponent(initialSearch):''), { cache: 'no-store', signal: controller.signal });
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean; reservations?: ReservationRow[]; error?: string; agencyId?: string; limited?: boolean;
       } | null;
@@ -344,7 +344,7 @@ export function ReservationsWorkspace({
         </div>} />
       {feedback ? <AlertBanner variant="success" onDismiss={() => setFeedback('')} dismissLabel={copy.close}>{feedback}</AlertBanner> : null}
       {loadError ? <AlertBanner variant="error">{loadError}</AlertBanner> : null}
-      {limited ? <AlertBanner variant="warning">Showing the latest 500 reservations by pickup date. Older bookings are not included in counts or search. Availability is checked separately on the server.</AlertBanner> : null}
+      {limited ? <AlertBanner variant="warning">Working list contains the latest 500 reservations plus any directly opened booking. Browse the complete register to find older records. Counts describe the working list; availability is checked separately.</AlertBanner> : null}
       {!canBook ? <AlertBanner variant="warning">
         {eligibleVehicles.length === 0 ? copy.noVehicle : initialCustomers.length === 0 ? copy.noCustomer : copy.noRates}
       </AlertBanner> : null}
