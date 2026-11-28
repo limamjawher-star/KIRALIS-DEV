@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import {
- createInvitationToken,hashInvitationToken,validateInvitationInput,
- isTeamSchemaMissing,
+ validateInvitationInput,isTeamSchemaMissing,
 } from './domain';
+import { createInvitationToken,hashInvitationToken } from './tokens';
 
 const read=(p:string)=>fs.readFileSync(path.join(process.cwd(),p),'utf8');
 
