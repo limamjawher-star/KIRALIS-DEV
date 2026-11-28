@@ -42,10 +42,9 @@ test('Runtime displays English-only copy with no language switching',()=>{
 });
 test('Mobile staff navigation exposes bookings, not unfinished dummy modules',()=>{
   const visible=new Set(NAV_ITEMS.map(x=>x.key));
-  for(const moduleKey of ['dashboard','reservations','vehicles','customers','contracts','calendar','reports','settings','maintenance','team','payments'])
+  for(const moduleKey of ['dashboard','reservations','vehicles','customers','contracts','calendar','reports','settings','maintenance','team','payments','assistant'])
     assert.ok(visible.has(moduleKey as typeof NAV_ITEMS[number]['key']),moduleKey);
-  for(const moduleKey of ['assistant'])
-    assert.equal(visible.has(moduleKey as typeof NAV_ITEMS[number]['key']),false);
+  assert.match(fs.readFileSync('app/assistant/page.tsx','utf8'),/requireActiveAgencyContext/);
 });
 test('Profile API authenticates, authorizes, validates and scopes updates',()=>{
   const file=fs.readFileSync(path.join(process.cwd(),'app/api/settings/route.ts'),'utf8');

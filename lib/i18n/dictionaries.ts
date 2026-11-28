@@ -500,14 +500,14 @@ const EN_DICTIONARY: Dictionary = {
       plannedFeatureSummary: 'Vehicle profitability, monthly utilization, and accounting exports.',
     },
     assistant: {
-      navLabel: 'AI Assistant',
-      title: 'AI Assistant',
+      navLabel: 'Assistant',
+      title: 'Assistant',
       description:
-        'Upcoming operational copilot for fleet analysis, pricing guidance, and agency summaries.',
-      emptyTitle: 'Gemini integration planned for a later phase',
+        'Read-only agency operations and financial insights.',
+      emptyTitle: 'Ask about your agency',
       emptyDescription:
-        'As planned, no Gemini API integration or AI calls are active yet.',
-      plannedFeatureSummary: 'Natural-language queries on fleet availability, alerts, and summaries.',
+        'Choose a supported operational question.',
+      plannedFeatureSummary: 'Supported questions about recorded fleet status, alerts, and summaries.',
     },
     team: {
       navLabel: 'Team',
