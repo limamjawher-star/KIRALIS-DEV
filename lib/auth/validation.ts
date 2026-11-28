@@ -223,7 +223,7 @@ export function mapSupabaseAuthErrorToFrench(
     normalizedMsg.includes('missing or invalid next_public_supabase') ||
     normalizedMsg.includes('missing next_public_supabase')
   ) {
-    return 'L’authentification Supabase n’est pas encore configurée dans cet environnement (NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY requises).';
+    return 'Sign-in is not configured for this application.';
   }
 
   return 'Sign-in failed. Please try again.';
