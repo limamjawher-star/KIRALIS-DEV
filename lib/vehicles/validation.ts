@@ -600,7 +600,8 @@ export function filterAndSortVehicles(
         return b.created_at.localeCompare(a.created_at);
     }
   };
-  sorted.sort((a, b) => compare(a, b) || a.id.localeCompare(b.id));
+  // Preserve the existing input order for equal sort keys (stable ECMAScript sort).
+  sorted.sort(compare);
 
   return sorted;
 }
