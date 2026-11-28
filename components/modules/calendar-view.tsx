@@ -2,6 +2,8 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {calendarHref} from '@/lib/operations/calendar';
 import { CalendarRange, ChevronLeft, ChevronRight, ArrowUpRight, CarFront, Clock3 } from 'lucide-react';
 import type { AgencyRecord } from '@/lib/agency/types';
 import type { ReservationRow } from '@/lib/supabase/database.types';
@@ -48,10 +50,12 @@ export interface CalendarViewProps {
   customers: CustomerRecord[];
   initialError: string | null;
   limited?: boolean;
+  initialCoords:MonthCoordinates;
+  initialVehicle:string;
 }
 
 export function CalendarView({
-  agency, reservations, vehicles, customers, initialError, limited = false,
+  agency, reservations, vehicles, customers, initialError, limited = false,initialCoords,initialVehicle,
 }: CalendarViewProps) {
   const { dict, locale } = useAppPreferences();
   const moduleCopy = dict.modules.calendar;
@@ -62,10 +66,13 @@ export function CalendarView({
   const todayIso = useMemo(() =>
     agencyDateForInstant(new Date().toISOString(), agencyTimeZone) ??
     new Date().toISOString().slice(0, 10), [agencyTimeZone]);
-  const [coords, setCoords] = useState<MonthCoordinates>(() => parseIsoToMonth(todayIso));
-  const [selectedDate, setSelectedDate] = useState(todayIso);
+  const router=useRouter();
+  const coords=initialCoords;
+  const [pending,startTransition]=React.useTransition();
+  const [selectedDate, setSelectedDate] = useState(()=>todayIso.startsWith(String(coords.year)+'-'+String(coords.month+1).padStart(2,'0'))?todayIso:String(coords.year)+'-'+String(coords.month+1).padStart(2,'0')+'-01');
   const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
-  const [vehicleFilter, setVehicleFilter] = useState('all');
+  const vehicleFilter=initialVehicle;
+  function navigate(next:MonthCoordinates,vehicle:string){if(!pending)startTransition(()=>router.push(calendarHref(next,vehicle)));}
   const [includeTentative, setIncludeTentative] = useState(true);
   const filteredReservations = useMemo(() => reservations.filter(r => (vehicleFilter === 'all' || r.vehicle_id === vehicleFilter) && (includeTentative || (r.status !== 'pending' && r.status !== 'draft'))), [reservations, vehicleFilter, includeTentative]);
 
@@ -103,13 +110,12 @@ export function CalendarView({
     { value: 'list' as const, label: dict.calendar.viewList },
   ];
   const handleToday = () => {
-    setCoords(parseIsoToMonth(todayIso));
+    navigate(parseIsoToMonth(todayIso),vehicleFilter);
     setSelectedDate(todayIso);
   };
   const moveMonth = (delta: number) => {
     const next = shiftMonth(coords, delta);
-    setCoords(next);
-    setSelectedDate(`${next.year}-${String(next.month + 1).padStart(2, '0')}-01`);
+    navigate(next,vehicleFilter);
   };
   const kindClasses: Record<DispatchEventKind, string> = {
     pickup: 'bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-300',
@@ -131,10 +137,11 @@ export function CalendarView({
           <ArrowUpRight className="h-3.5 w-3.5 rtl:-rotate-90" aria-hidden="true"/>
         </Link>}
       />
-      {initialError ? <AlertBanner variant="error">{initialError}</AlertBanner> : null}
-      {limited ? <AlertBanner variant="warning">Calendar includes only the latest 500 reservations. Missing activities do not prove availability; check the booking quote before confirming.</AlertBanner> : null}
+      {pending?<p role="status" className="text-xs text-slate-500">Loading calendar…</p>:null}
+      {initialError ?} <AlertBanner variant="error">{initialError}</AlertBanner> : null}
+      {limited ? <AlertBanner variant="warning">This calendar window exceeds 2,000 matching bookings. Narrow by vehicle; missing activities do not prove availability.</AlertBanner> : null}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <label className="flex min-w-0 items-center gap-2 text-xs font-medium">Vehicle <select aria-label="Filter calendar by vehicle" value={vehicleFilter} onChange={e => setVehicleFilter(e.target.value)} className="min-h-11 min-w-0 max-w-[210px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="all">All vehicles</option>{vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}</select></label>
+        <label className="flex min-w-0 items-center gap-2 text-xs font-medium">Vehicle <select aria-label="Filter calendar by vehicle" value={vehicleFilter} disabled={pending} onChange={e => navigate(coords,e.target.value)} className="min-h-11 min-w-0 max-w-[210px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="all">All vehicles</option>{vehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}</select></label>
         <label className="flex items-center gap-2 text-xs font-medium"><input type="checkbox" checked={includeTentative} onChange={e => setIncludeTentative(e.target.checked)} className="h-4 w-4 accent-indigo-600" /> Include tentative bookings</label>
       </div>
 
@@ -179,7 +186,7 @@ export function CalendarView({
                 const hasReturn = events.some(e => e.kind === 'return');
                 return (
                   <button key={cell.isoDate} type="button"
-                    onClick={() => { setSelectedDate(cell.isoDate); if (!cell.inCurrentMonth) setCoords(parseIsoToMonth(cell.isoDate)); }}
+                    onClick={() => { setSelectedDate(cell.isoDate); if (!cell.inCurrentMonth) navigate(parseIsoToMonth(cell.isoDate),vehicleFilter); }}
                     aria-pressed={isSelected}
                     aria-current={cell.isToday ? "date" : undefined}
                     aria-label={`${cell.isoDate}: ${copy.eventCount(events.length)}`}

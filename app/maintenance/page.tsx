@@ -1,3 +1,4 @@
+import {HistoryRegister,HistoryLink} from '@/components/operations/history-register';
 
 import type {Metadata} from 'next';
 import {requireActiveAgencyContext} from '@/lib/agency/server';
@@ -9,13 +10,16 @@ import {loadMaintenance} from '@/lib/maintenance/server';
 import {canManageFinance} from '@/lib/finance/domain';
 export const dynamic='force-dynamic';
 export const metadata:Metadata={title:'Maintenance — KIRALIS'};
-export default async function MaintenancePage(){
+export default async function MaintenancePage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  const {activeAgency,activeMembership}=await requireActiveAgencyContext();
+ const params=await searchParams;
+ if(params.history==='1'&&canManageFinance(activeMembership.role))return <HistoryRegister agency={activeAgency} module="maintenance" route="/maintenance" params={params}/>;
  const manage=canManageFinance(activeMembership.role);
  const [fleet,service]=await Promise.all([listAgencyVehicles(activeAgency.id),manage?loadMaintenance(activeAgency.id):Promise.resolve(null)]);
  const today=getTodayIsoDateInTimeZone(activeAgency.timezone);
  return <div className="space-y-8" key={activeAgency.id+':'+activeMembership.role}>
  {service?<MaintenanceWorkspace agencyId={activeAgency.id} vehicles={fleet.vehicles} today={today} {...service} error={service.error||fleet.error}/>:<p className="text-sm text-slate-500">Service records and costs are restricted to owners and managers. Document compliance remains available below.</p>}
+ {manage?<HistoryLink route="/maintenance"/>:null}
  <ComplianceView agency={activeAgency} vehicles={fleet.vehicles} error={fleet.error} schemaReady={fleet.complianceSchemaReady} today={today}/>
  </div>;
 }

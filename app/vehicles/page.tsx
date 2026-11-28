@@ -1,3 +1,4 @@
+import {HistoryRegister,HistoryLink} from '@/components/operations/history-register';
 import type { Metadata } from 'next';
 import { VehiclesWorkspace } from '@/components/vehicles/vehicles-workspace';
 import { requireActiveAgencyContext } from '@/lib/agency/server';
@@ -9,13 +10,15 @@ export const metadata: Metadata = {
   title: 'Fleet — KIRALIS',
 };
 
-export default async function VehiclesPage() {
+export default async function VehiclesPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const { activeAgency, activeMembership } = await requireActiveAgencyContext();
+ const params=await searchParams;
+ if(params.history==='1')return <HistoryRegister agency={activeAgency} module="fleet" route="/vehicles" params={params}/>;
   const { vehicles, error, complianceSchemaReady, pricingSchemaReady } =
     await listAgencyVehicles(activeAgency.id);
 
   return (
-    <VehiclesWorkspace
+    <div className="space-y-4"><HistoryLink route="/vehicles"/><VehiclesWorkspace
       key={activeAgency.id}
       agency={activeAgency}
       role={activeMembership.role}
@@ -23,6 +26,6 @@ export default async function VehiclesPage() {
       initialError={error}
       initialComplianceSchemaReady={complianceSchemaReady}
       initialPricingSchemaReady={pricingSchemaReady}
-    />
+    /></div>
   );
 }

@@ -1,3 +1,4 @@
+import {HistoryRegister,HistoryLink} from '@/components/operations/history-register';
 import type { Metadata } from 'next';
 import { ContractsWorkspace } from '@/components/contracts/contracts-workspace';
 import { requireActiveAgencyContext } from '@/lib/agency/server';
@@ -10,8 +11,10 @@ import { listAgencyCustomers } from '@/lib/customers/server';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Contracts — KIRALIS' };
 
-export default async function ContractsPage() {
+export default async function ContractsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const { activeAgency, activeMembership } = await requireActiveAgencyContext();
+ const params=await searchParams;
+ if(params.history==='1')return <HistoryRegister agency={activeAgency} module="contracts" route="/contracts" params={params}/>;
   const [registry, inspections, reservations, fleet, customers] = await Promise.all([
     listAgencyContractDrafts(activeAgency.id),
     listAgencyHandovers(activeAgency.id),
@@ -20,7 +23,7 @@ export default async function ContractsPage() {
     listAgencyCustomers(activeAgency.id),
   ]);
   return (
-    <ContractsWorkspace
+    <div className="space-y-4"><HistoryLink route="/contracts"/><ContractsWorkspace
       key={`${activeAgency.id}:${activeMembership.role}`}
       agency={activeAgency}
       role={activeMembership.role}
@@ -36,6 +39,6 @@ export default async function ContractsPage() {
       reservationsLimited={reservations.limited}
       vehicles={fleet.vehicles}
       customers={customers.customers}
-    />
+    /></div>
   );
 }

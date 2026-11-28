@@ -1,3 +1,4 @@
+import {HistoryRegister,HistoryLink} from '@/components/operations/history-register';
 import type { Metadata } from 'next';
 import { ReservationsWorkspace } from '@/components/reservations/reservations-workspace';
 import { requireActiveAgencyContext } from '@/lib/agency/server';
@@ -12,17 +13,19 @@ export const metadata: Metadata = {
 };
 
 /** Real RLS-scoped agency reservations. Nothing synthetic or hardcoded. */
-export default async function ReservationsPage({ searchParams }: { searchParams: Promise<{ reference?: string | string[] }> }) {
-  const { reference } = await searchParams;
+export default async function ReservationsPage({ searchParams }: { searchParams: Promise<Record<string,string|string[]|undefined>> }) {
+  const params=await searchParams;
+  const { reference } = params;
   const initialSearch = typeof reference === 'string' ? reference.slice(0, 120) : '';
   const { activeAgency, activeMembership } = await requireActiveAgencyContext();
+ if(params.history==='1')return <HistoryRegister agency={activeAgency} module="reservations" route="/reservations" params={params}/>;
   const [reservations, vehicles, customers] = await Promise.all([
     listAgencyReservations(activeAgency.id),
     listAgencyVehicles(activeAgency.id),
     listAgencyCustomers(activeAgency.id),
   ]);
   return (
-    <ReservationsWorkspace
+    <div className="space-y-4"><HistoryLink route="/reservations"/><ReservationsWorkspace
       key={activeAgency.id}
       agency={activeAgency}
       role={activeMembership.role}
@@ -32,6 +35,6 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
       initialVehicles={vehicles.vehicles}
       initialCustomers={customers.customers}
       initialError={reservations.error || vehicles.error || customers.error}
-    />
+    /></div>
   );
 }
