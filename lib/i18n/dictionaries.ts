@@ -509,6 +509,14 @@ const EN_DICTIONARY: Dictionary = {
         'As planned, no Gemini API integration or AI calls are active yet.',
       plannedFeatureSummary: 'Natural-language queries on fleet availability, alerts, and summaries.',
     },
+    team: {
+      navLabel: 'Team',
+      title: 'Team',
+      description: 'Manage agency staff and invitations.',
+      emptyTitle: 'No additional staff yet',
+      emptyDescription: 'Invite an Agent or Manager to your agency.',
+      plannedFeatureSummary: 'Private staff invitations and access roles.',
+    },
     settings: {
       navLabel: 'Settings',
       title: 'Agency Settings',
