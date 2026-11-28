@@ -66,7 +66,7 @@ export default async function RootLayout({
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#F3F5F9] text-slate-950 antialiased dark:bg-[#070B14] dark:text-slate-100"
+        className="min-h-screen bg-[var(--kiralis-canvas)] text-slate-950 antialiased dark:text-slate-100"
       >
         <AppPreferencesProvider>
           <AppShell

@@ -62,11 +62,11 @@ export function Sidebar({
     const onLinkClick = isMobileDrawer ? onCloseMobile : undefined;
 
     return (
-      <div className="flex h-full flex-col bg-[var(--kiralis-sidebar)] text-slate-700 dark:text-slate-300">
+      <div className="kiralis-sidebar flex h-full flex-col bg-[var(--kiralis-sidebar)]">
         {/* Brand header */}
         <div
           className={cn(
-            'flex h-[64px] shrink-0 items-center border-b border-slate-200 dark:border-slate-800',
+            'flex h-[68px] shrink-0 items-center border-b border-white/10',
             isCompact ? 'justify-center px-2' : 'justify-between px-4'
           )}
         >
@@ -79,7 +79,7 @@ export function Sidebar({
             <KiralisLogo
               variant={isCompact ? 'mark' : 'compact'}
               size="md"
-              tone="auto"
+              tone="dark"
             />
           </Link>
 
@@ -89,7 +89,7 @@ export function Sidebar({
               onClick={onToggleCollapse}
               aria-label={dict.common.collapseSidebar}
               title={dict.common.collapseSidebar}
-              className="hidden h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 lg:inline-flex cursor-pointer"
+              className="hidden h-8 w-8 items-center justify-center rounded-lg text-[#b6cec4] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 lg:inline-flex cursor-pointer"
             >
               <PanelLeftClose
                 className="h-4 w-4 rtl:rotate-180"
@@ -103,7 +103,7 @@ export function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label={dict.common.closeNavigation}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[#b6cec4] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -113,20 +113,20 @@ export function Sidebar({
         {/* Navigation groups */}
         <nav
           aria-label={dict.common.workspace}
-          className="flex-1 space-y-5 overflow-y-auto px-3 py-5"
+          className="flex-1 space-y-6 overflow-y-auto px-3 py-6"
         >
           {NAV_GROUP_ORDER.map((groupId) => {
             const items = getNavItemsByGroup(groupId);
             return (
               <div key={groupId} className="space-y-1">
                 {!isCompact ? (
-                  <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[.09em] text-slate-500 dark:text-slate-400">
+                  <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[.12em] text-[#a8c4bb]">
                     {dict.navGroups[groupId]}
                   </p>
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="mx-auto my-2 h-px w-6 bg-slate-200 dark:bg-slate-800"
+                    className="mx-auto my-2 h-px w-6 bg-white/15"
                   />
                 )}
                 <ul className="space-y-0.5">
@@ -141,12 +141,12 @@ export function Sidebar({
                           aria-current={active ? 'page' : undefined}
                           title={isCompact ? label : undefined}
                           className={cn(
-                            'group relative flex items-center rounded-lg text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400',
+                            'kiralis-nav-item group relative flex items-center rounded-lg text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400',
                             isMobileDrawer ? 'min-h-[44px] py-2' : 'h-10',
                             isCompact ? 'justify-center px-0' : 'gap-3 px-3',
                             active
-                              ? 'bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-200 dark:ring-indigo-900'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                              ? 'font-semibold'
+                              : 'font-medium'
                           )}
                         >
                           <NavIcon
@@ -195,7 +195,7 @@ export function Sidebar({
                 onClick={onToggleCollapse}
                 aria-label={dict.common.expandSidebar}
                 title={dict.common.expandSidebar}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#b6cec4] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 cursor-pointer"
               >
                 <PanelLeftOpen
                   className="h-4 w-4 rtl:rotate-180"
@@ -217,7 +217,7 @@ export function Sidebar({
       <aside
         className={cn(
           'hidden shrink-0 border-e border-slate-200 dark:border-slate-800 bg-[var(--kiralis-sidebar)] transition-[width] duration-200 ease-out lg:block',
-          collapsed ? 'w-[72px]' : 'w-[232px]'
+          collapsed ? 'w-[72px]' : 'w-[224px]'
         )}
       >
         <div className="sticky top-0 h-dvh">{renderNavContent(collapsed)}</div>

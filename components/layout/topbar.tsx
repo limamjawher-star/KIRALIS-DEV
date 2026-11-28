@@ -23,6 +23,7 @@ import type { SupportedLocale } from '@/lib/currency';
 import type { SupabasePublicEnv } from '@/lib/supabase/env';
 import { cn } from '@/lib/utils';
 import { AgencySelector } from './agency-selector';
+import { WorkspaceNavigator } from './workspace-navigator';
 
 const ACCOUNT_COPY: Record<
   SupportedLocale,
@@ -141,7 +142,7 @@ export function Topbar({
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-[56px] shrink-0 items-center justify-between gap-2.5 border-b border-slate-200 bg-white px-3.5 sm:h-[64px] sm:gap-6 sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-[#0B1220]">
+    <header className="sticky top-0 z-30 flex h-[58px] shrink-0 items-center justify-between gap-2 border-b border-[var(--kiralis-border)] bg-[var(--kiralis-surface)] px-3 sm:h-[68px] sm:gap-4 sm:px-6 lg:px-8">
       {/* Left: Tablet drawer button + mobile brand + breadcrumb trail */}
       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
         <button
@@ -182,6 +183,7 @@ export function Topbar({
 
       {/* Right: Agency selector + compact preferences + account popover */}
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <WorkspaceNavigator/>
         <AgencySelector activeAgency={activeAgency} agencies={agencies} />
 
         {/* Light / Dark toggle */}
@@ -221,7 +223,7 @@ export function Topbar({
             }
             className="inline-flex h-10 sm:h-9 items-center gap-2 rounded-xl border border-slate-300/80 bg-white ps-1.5 pe-2 text-xs font-medium text-slate-800 transition-colors hover:border-slate-400/80 hover:bg-slate-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:border-slate-700/90 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#0B1220] font-display text-[11px] font-bold text-white dark:bg-[#1D4ED8]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#102d2b] font-display text-[11px] font-bold text-white dark:bg-indigo-700">
               {initials}
             </span>
             {userEmail ? (

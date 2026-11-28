@@ -42,9 +42,9 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label={dict.common.workspace}
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-300/85 bg-white shadow-[0_-4px_20px_-6px_rgba(11,18,32,0.1)] md:hidden dark:border-slate-800 dark:bg-[#0B1220]"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-300/85 bg-[var(--kiralis-surface)] shadow-[0_-4px_20px_-6px_rgba(16,45,43,0.08)] md:hidden dark:border-slate-800"
     >
-      <div className="mx-auto grid h-[58px] max-w-lg grid-cols-5 items-stretch px-1">
+      <div className="mx-auto grid h-[62px] max-w-lg grid-cols-5 items-stretch px-1">
         {primaryItems.map((item) => {
           const active = !menuOpen && isRouteActive(pathname, item);
           const label = dict.modules[item.key].navLabel;
@@ -69,7 +69,7 @@ export function MobileBottomNav({
                 className={cn(
                   'flex h-7 w-11 items-center justify-center rounded-xl transition-colors duration-150',
                   active
-                    ? 'bg-indigo-50 text-[#1D4ED8] dark:bg-indigo-950/75 dark:text-blue-400'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/75 dark:text-indigo-300'
                     : 'group-active:bg-slate-100 dark:group-active:bg-slate-800/80'
                 )}
               >
@@ -101,7 +101,7 @@ export function MobileBottomNav({
             className={cn(
               'flex h-7 w-11 items-center justify-center rounded-xl transition-colors duration-150',
               menuOpen
-                ? 'bg-indigo-50 text-[#1D4ED8] dark:bg-indigo-950/75 dark:text-blue-400'
+                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/75 dark:text-indigo-300'
                 : 'group-active:bg-slate-100 dark:group-active:bg-slate-800/80'
             )}
           >
