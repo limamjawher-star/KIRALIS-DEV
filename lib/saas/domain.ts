@@ -1,0 +1,18 @@
+export type PaidPlan='monthly'|'annual';
+export type SubscriptionRow={agency_id:string;trial_started_at:string;trial_ends_at:string;paid_plan:PaidPlan|null;paid_started_at:string|null;paid_ends_at:string|null;version:number;updated_at:string};
+export type SubscriptionDirectory={total:number;trial:number;active:number;expired:number;rows:(SubscriptionRow&{agency_name:string})[];recent:{id:string;agency_id:string;agency_name:string;plan:PaidPlan;amount_minor:number;term_starts_at:string;term_ends_at:string;recorded_at:string}[]};
+export function subscriptionStatus(s:SubscriptionRow,now=Date.now()):'trial'|'active'|'expired'|'unknown'{
+ const trial=Date.parse(s.trial_ends_at),paid=s.paid_ends_at?Date.parse(s.paid_ends_at):null,start=s.paid_started_at?Date.parse(s.paid_started_at):null;
+ if(!Number.isFinite(trial)||!Number.isFinite(now))return 'unknown';
+ if(trial>now)return 'trial';
+ if(s.paid_plan&&paid!==null&&start!==null){if(!Number.isFinite(paid)||!Number.isFinite(start))return 'unknown';if(start<=now&&paid>now)return 'active';}
+ return 'expired';
+}
+export function dateLabel(value:string|null){if(!value)return '—';const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(date)+' UTC':'—';}
+export function validateTermInput(raw:unknown){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const r=raw as Record<string,unknown>;
+ if(Object.keys(r).some(k=>!['agencyId','version','plan','reference','confirmed'].includes(k)))return null;
+ if(typeof r.agencyId!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.agencyId)||typeof r.version!=='number'||!Number.isSafeInteger(r.version)||r.version<1||r.version>2147483647||(r.plan!=='monthly'&&r.plan!=='annual')||typeof r.reference!=='string'||! /^[A-Za-z0-9][A-Za-z0-9 ._/-]{2,79}$/.test(r.reference.trim())||r.confirmed!==true)return null;
+ return {agencyId:r.agencyId,version:r.version,plan:r.plan,reference:r.reference.trim()};
+}

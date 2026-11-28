@@ -49,7 +49,7 @@ export default async function RootLayout({
     if (!agencyCtx.user) {
       redirect('/login');
     }
-    if (!isOnboardingPath(pathname) && agencyCtx.memberships.length === 0) {
+    if (pathname !== '/platform-admin' && !isOnboardingPath(pathname) && agencyCtx.memberships.length === 0) {
       redirect('/onboarding');
     }
   }
