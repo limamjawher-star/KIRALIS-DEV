@@ -700,7 +700,7 @@ export function getVehiclesCopy(_locale: SupportedLocale = 'en'): VehiclesCopy {
 
 export function getLocalizedVehicleCategoryLabel(
   category: string,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const copy = getVehiclesCopy(locale);
   const normalized = category.trim().toLowerCase() as VehicleCategoryPreset;
@@ -717,7 +717,7 @@ const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
  */
 export function formatIsoDateLocalized(
   isoDate: string | null | undefined,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const copy = getVehiclesCopy(locale);
   if (!isoDate) return copy.compliance.notProvidedDate;
@@ -748,7 +748,7 @@ export function formatComplianceRelativeDaysLocalized(
  */
 export function formatSignedDeltaTndLocalized(
   deltaMinor: number,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   if (deltaMinor === 0) {
     return formatTndFromMillimes(0, locale);
@@ -762,7 +762,7 @@ export function formatSignedDeltaTndLocalized(
  */
 export function formatOdometerLocalized(
   km: number,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const intlLocale =
     locale === 'en' ? 'en-US' : locale === 'ar' ? 'fr-TN' : 'fr-TN';
@@ -775,7 +775,7 @@ export function formatOdometerLocalized(
 export function formatDateTimeLocalized(
   iso: string,
   timeZone: string,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const intlLocale =
     locale === 'en' ? 'en-GB' : locale === 'ar' ? 'ar-TN' : 'fr-TN';
@@ -795,7 +795,7 @@ export function formatDateTimeLocalized(
  */
 export function getLocalizedLineItemLabel(
   item: PricingLineItem,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   const copy = getVehiclesCopy(locale);
   switch (item.kind) {
@@ -827,7 +827,7 @@ export function getLocalizedLineItemLabel(
  */
 export function buildLocalizedAppliedRulesExplanation(
   preview: PricingPreviewSuccess,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string[] {
   if (locale === 'fr') {
     return [...preview.appliedRulesExplanation];
@@ -1055,7 +1055,7 @@ const KNOWN_VALIDATION_TRANSLATIONS: Record<
 
 export function localizeValidationMessage(
   message: string | undefined,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string | undefined {
   if (!message || locale === 'fr') return message;
   const translated = KNOWN_VALIDATION_TRANSLATIONS[message];
@@ -1065,7 +1065,7 @@ export function localizeValidationMessage(
 
 export function localizeVehicleFieldErrors(
   errors: VehicleFieldErrors,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): VehicleFieldErrors {
   if (locale === 'fr') return errors;
   const localized: VehicleFieldErrors = {};
@@ -1082,7 +1082,7 @@ export function localizeVehicleFieldErrors(
 
 export function localizeSeasonalFieldErrors(
   errors: SeasonalRateFieldErrors,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): SeasonalRateFieldErrors {
   if (locale === 'fr') return errors;
   const localized: SeasonalRateFieldErrors = {};
