@@ -22,6 +22,9 @@ export default function nextConfig(phase: string): NextConfig {
         },
       ],
     },
+    async headers() {
+      return [{source:'/:path*',headers:[{key:'Referrer-Policy',value:'no-referrer'}]}];
+    },
     output: 'standalone',
     transpilePackages: ['motion'],
     webpack: (config, {dev}) => {

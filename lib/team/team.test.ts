@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import {
- validateInvitationInput,isTeamSchemaMissing,
+ validateInvitationInput,isTeamSchemaMissing,validateStaffChange,effectiveInvitationStatus,type TeamInvitation,
 } from './domain';
 import { createInvitationToken,hashInvitationToken } from './tokens';
 
@@ -82,4 +82,23 @@ test('Team entry uses tenant membership; invitation acceptance permits new membe
   assert.match(accept,/getAuthenticatedUser\(\)/);
   assert.doesNotMatch(accept,/requireActiveAgencyContext/);
   assert.match(shell,/pathname === '\/team\/accept'/);
+});
+
+
+test('Staff changes permit one action at a time and never modify owners or invited memberships',()=>{
+ const valid={expectedRole:'agent',expectedStatus:'active',role:'manager',status:'active'};
+ assert.ok(validateStaffChange(valid));
+ for(const invalid of [{...valid,role:'owner'},{...valid,expectedRole:'owner'},{...valid,expectedStatus:'invited'},{...valid,status:'suspended'},{...valid,agency_id:'fake'},{...valid,role:'agent'}])assert.equal(validateStaffChange(invalid),null);
+ assert.ok(validateStaffChange({...valid,role:'agent',status:'suspended'}));
+});
+test('Pending expired invitations display expired without mutating the database',()=>{
+ const i={status:'pending',expires_at:'2026-11-28T00:00:00Z'} as TeamInvitation;
+ assert.equal(effectiveInvitationStatus(i,'2026-11-28T00:00:00Z'),'expired');assert.equal(effectiveInvitationStatus({...i,status:'accepted'},'2026-11-29T00:00:00Z'),'accepted');
+});
+test('Staff writes are tenant-scoped, compare expected state and preserve owner-only policy',()=>{
+ const route=read('app/api/team/members/[id]/route.ts');const sql=read('supabase/migrations/202611280006_staff_access_lockdown.sql');
+ assert.match(route,/role!=='owner'/);assert.match(route,/\.eq\('agency_id',ctx.activeAgency.id\)/);assert.match(route,/\.eq\('role',d.expectedRole\)/);assert.match(route,/\.eq\('status',d.expectedStatus\)/);assert.match(sql,/REVOKE DELETE/);assert.match(sql,/WITH CHECK/);assert.match(sql,/ARRAY\['owner'\]/);
+});
+test('Settings optimistic concurrency and audit history avoid stale updates and metadata exposure',()=>{
+ const route=read('app/api/settings/route.ts');const audit=read('lib/team/audit.ts');assert.match(route,/\.eq\('updated_at',version\)/);assert.match(audit,/\.eq\('agency_id',agencyId\)/);assert.match(audit,/select\('id,action,entity_type,created_at'/);assert.doesNotMatch(audit,/actor_user_id|metadata/);
 });

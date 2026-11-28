@@ -51,3 +51,19 @@ export function validateInvitationInput(raw:unknown):
     return {ok:false,error:'Select Manager or Agent.'};
   return {ok:true,email:data.email.trim().toLowerCase(),role:data.role};
 }
+
+export type StaffStatus='active'|'suspended';
+export type StaffChange={expectedRole:InvitedRole;expectedStatus:StaffStatus;role:InvitedRole;status:StaffStatus};
+export function validateStaffChange(raw:unknown):StaffChange|null {
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const x=raw as Record<string,unknown>;
+ if(Object.keys(x).length!==4||Object.keys(x).some(k=>!['expectedRole','expectedStatus','role','status'].includes(k)))return null;
+ if(![x.expectedRole,x.role].every(v=>v==='manager'||v==='agent')||![x.expectedStatus,x.status].every(v=>v==='active'||v==='suspended'))return null;
+ if(x.expectedRole===x.role&&x.expectedStatus===x.status)return null;
+ // A single action changes either role or access, never both.
+ if(x.expectedRole!==x.role&&x.expectedStatus!==x.status)return null;
+ return x as StaffChange;
+}
+export function effectiveInvitationStatus(invite:TeamInvitation,now:string):InvitationStatus {
+ return invite.status==='pending'&&Date.parse(invite.expires_at)<=Date.parse(now)?'expired':invite.status;
+}

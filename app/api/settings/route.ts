@@ -8,7 +8,7 @@ export const dynamic='force-dynamic';
 
 /** Owner-only agency identity editing. No financial, tax, locale or RBAC changes. */
 export async function PATCH(request:NextRequest) {
-  if(!isTrustedOriginRequest(request))return NextResponse.json(
+  if(!request.headers.get('origin')||!isTrustedOriginRequest(request))return NextResponse.json(
     {ok:false,error:'Untrusted origin.'},
     {status:403,headers:NO_STORE_CACHE_HEADERS}
   );
@@ -32,6 +32,8 @@ export async function PATCH(request:NextRequest) {
     return NextResponse.json({ok:false,error:'Invalid JSON.'},
       {status:400,headers:NO_STORE_CACHE_HEADERS});
   }
+  const version=request.headers.get('x-profile-version');
+  if(!version||version.length>64||!Number.isFinite(Date.parse(version)))return NextResponse.json({ok:false,error:'Reload agency settings before saving.'},{status:409,headers:NO_STORE_CACHE_HEADERS});
   const checked=validateAgencyProfile(raw);
   if(!checked.ok)return NextResponse.json({ok:false,error:checked.error},
     {status:400,headers:NO_STORE_CACHE_HEADERS});
@@ -43,9 +45,10 @@ export async function PATCH(request:NextRequest) {
     phone:checked.data.phone,
     city:checked.data.city,
     address:checked.data.address,
-  }).eq('id',ctx.activeAgency.id).select(
-    'id,name,legal_name,email,phone,city,address'
-  ).single();
+  }).eq('id',ctx.activeAgency.id).eq('updated_at',version).select(
+    'id,name,legal_name,email,phone,city,address,updated_at'
+  ).maybeSingle();
+  if(!error&&!data)return NextResponse.json({ok:false,error:'Agency details changed elsewhere. Reload before saving again.'},{status:409,headers:NO_STORE_CACHE_HEADERS});
   if(error||!data)return NextResponse.json({
     ok:false,error:'Could not save agency details. Check your access and try again.',
   },{status:error?.code==='42501'?403:503,headers:NO_STORE_CACHE_HEADERS});
