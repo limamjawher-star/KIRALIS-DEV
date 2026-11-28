@@ -1,6 +1,10 @@
 import { notFound } from 'next/navigation';
-export default function PaymentsUnavailable() {
-  // No verified payment ledger or collection integration exists yet.
-  // Never display invented collected revenue or placeholder zero balances.
+import { requireActiveAgencyContext } from '@/lib/agency/server';
+
+export const dynamic = 'force-dynamic';
+
+export default async function PaymentsUnavailable() {
+  await requireActiveAgencyContext();
+  // This module has no verified backend workflow yet; no fake records or UI.
   notFound();
 }
