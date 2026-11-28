@@ -1,14 +1,6 @@
-import type { Metadata } from 'next';
-import { TableModuleView } from '@/components/modules/table-module-view';
-import { requireActiveAgencyContext } from '@/lib/agency/server';
-
-export const dynamic = 'force-dynamic';
-
-export const metadata: Metadata = {
-  title: 'Paiements — KIRALIS',
-};
-
-export default async function PaymentsPage() {
-  await requireActiveAgencyContext();
-  return <TableModuleView moduleKey="payments" />;
+import { notFound } from 'next/navigation';
+export default function PaymentsUnavailable() {
+  // No verified payment ledger or collection integration exists yet.
+  // Never display invented collected revenue or placeholder zero balances.
+  notFound();
 }
