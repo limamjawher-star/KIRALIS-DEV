@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { fleetPage } from '@/lib/vehicles/validation';
+import {reservationHref,type ReservationPageData,type ReservationQuery,type ReservationListRow} from '@/lib/reservations/pagination';
 import {
   CalendarDays, Check, Clock3, CarFront, Plus, RefreshCw,
   Search, Users, X, ArrowRight, AlertCircle, Loader2,
@@ -14,22 +14,16 @@ import { Surface } from '@/components/ui/surface';
 import { EmptyState } from '@/components/ui/empty-state';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import type { AgencyRecord, AgencyRole } from '@/lib/agency/types';
-import type { CustomerRecord } from '@/lib/customers/types';
-import type { VehicleRecord } from '@/lib/vehicles/types';
 import type { ReservationRow, ReservationStatus } from '@/lib/supabase/database.types';
 import { formatTndFromMillimes } from '@/lib/currency';
-import { agencyLocalTimeToUtc, canTransitionReservation, matchesReservationSearch, validateReservationDraft, RESERVATION_STATUSES } from '@/lib/reservations/domain';
+import { agencyLocalTimeToUtc, canTransitionReservation, validateReservationDraft, RESERVATION_STATUSES } from '@/lib/reservations/domain';
 import { getReservationCopy } from '@/lib/reservations/copy';
 
 export interface ReservationsWorkspaceProps {
   agency: AgencyRecord;
   role: AgencyRole;
-  initialReservations: ReservationRow[];
-  initialVehicles: VehicleRecord[];
-  initialCustomers: CustomerRecord[];
-  initialError: string | null;
-  initialSearch?: string;
-  initialLimited?: boolean;
+  data:ReservationPageData;
+  query:ReservationQuery;
 }
 
 interface FormState {
@@ -54,19 +48,18 @@ const fieldClass = 'min-h-11 w-full rounded-xl border border-slate-300 bg-white 
 const labelClass = 'mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300';
 
 export function ReservationsWorkspace({
-  agency, role, initialReservations, initialVehicles, initialCustomers, initialError, initialSearch = '', initialLimited = false,
+  agency, role, data, query,
 }: ReservationsWorkspaceProps) {
   const router = useRouter();
   const { locale } = useAppPreferences();
   const copy = getReservationCopy(locale);
-  const [reservations, setReservations] = useState(initialReservations);
-  const [loadError, setLoadError] = useState(initialError);
+  const {reservations,vehicles,customers,stats,count,page,vehicleOptions,customerOptions}=data;
+  const [loadError, setLoadError] = useState<string|null>(null);
   const [feedback, setFeedback] = useState('');
-  const [filter, setFilter] = useState<'all' | ReservationStatus>('all');
-  const [search, setSearch] = useState(initialSearch);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [limited, setLimited] = useState(initialLimited);
-  const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState<'all' | ReservationStatus>(query.status);
+  const [search, setSearch] = useState(query.search);
+  const [vehicleSearch,setVehicleSearch]=useState(query.vehicleSearch),[customerSearch,setCustomerSearch]=useState(query.customerSearch);
+  const [refreshing,startTransition]=useTransition();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>({ ...EMPTY_FORM });
   const [quote, setQuote] = useState<{ key: string; value: Quote } | null>(null);
@@ -77,17 +70,17 @@ export function ReservationsWorkspace({
   const requestId = useRef(0);
   const creatingRef = useRef(false);
   const quoteRequest = useRef<AbortController | null>(null);
-  const refreshRequest = useRef<AbortController | null>(null);
   const transitionLock = useRef(false);
-  useEffect(() => () => { quoteRequest.current?.abort(); refreshRequest.current?.abort(); }, []);
+  useEffect(() => () => { quoteRequest.current?.abort(); }, []);
   const firstField = useRef<HTMLSelectElement>(null);
 
   const eligibleVehicles = useMemo(
-    () => initialVehicles.filter(v => v.status !== 'maintenance' && v.status !== 'retired'),
-    [initialVehicles]
+    () => vehicles.filter(v => vehicleOptions.includes(v.id) && v.status !== 'maintenance' && v.status !== 'retired'),
+    [vehicles,vehicleOptions]
   );
-  const vehiclesById = useMemo(() => new Map(initialVehicles.map(v => [v.id, v])), [initialVehicles]);
-  const customersById = useMemo(() => new Map(initialCustomers.map(c => [c.id, c])), [initialCustomers]);
+  const vehiclesById = useMemo(() => new Map(vehicles.map(v => [v.id, v])), [vehicles]);
+  const customersById = useMemo(() => new Map(customers.map(c => [c.id, c])), [customers]);
+  const eligibleCustomers=customers.filter(c=>customerOptions.includes(c.id));
   const customerName = (id: string) => {
     const c = customersById.get(id);
     return c ? c.customer_type === 'corporate' ? c.company_name || c.full_name : c.full_name : '—';
@@ -97,20 +90,10 @@ export function ReservationsWorkspace({
     return v ? `${v.brand} ${v.model} · ${v.plate_number}` : '—';
   };
 
-  const visible = useMemo(() => reservations.filter(r => {
-    if (filter !== 'all' && r.status !== filter) return false;
-    if (!search.trim()) return true;
-    const v = vehiclesById.get(r.vehicle_id);
-    const c = customersById.get(r.customer_id);
-    return matchesReservationSearch([r.reference_code, v?.plate_number, v?.brand, v?.model, c?.full_name, c?.company_name], search);
-  }), [reservations, filter, search, vehiclesById, customersById]);
-  const visiblePage = useMemo(() => fleetPage(visible, pageNumber), [visible, pageNumber]);
-  const summary = {
-    total: reservations.length,
-    pending: reservations.filter(r => r.status === 'pending' || r.status === 'draft').length,
-    confirmed: reservations.filter(r => r.status === 'confirmed').length,
-    active: reservations.filter(r => r.status === 'active').length,
-  };
+  const visible=reservations;
+  const visiblePage={rows:visible,page,pageCount:Math.max(1,Math.ceil(count/25)),first:count?(page-1)*25+1:0,last:Math.min(page*25,count)};
+  const summary=stats;
+  function navigate(next:ReservationQuery){if(creatingRef.current||transitionLock.current||refreshing||open)return;startTransition(()=>router.push(reservationHref(next)));}
   const intlLocale = locale === 'en' ? 'en-GB' : locale === 'ar' ? 'ar-TN' : 'fr-TN';
   function formatDate(iso: string) {
     try {
@@ -120,7 +103,7 @@ export function ReservationsWorkspace({
     } catch { return iso; }
   }
   const quoteKey = JSON.stringify(form);
-  const canBook = eligibleVehicles.length > 0 && initialCustomers.length > 0 && agency.currency_code === 'TND';
+  const canBook = eligibleVehicles.length > 0 && eligibleCustomers.length > 0 && agency.currency_code === 'TND';
 
   function invalidateQuote() {
     requestId.current += 1;
@@ -218,40 +201,17 @@ export function ReservationsWorkspace({
         return;
       }
       if (data.reservation.agency_id !== agency.id) { setModalError('Active agency changed. Reload before continuing.'); setQuote(null); return; }
-      cancelRefresh();
-      setReservations(prev => [data.reservation!, ...prev.filter(r => r.id !== data.reservation!.id)]);
-      setPageNumber(1);
+      setLoadError(null);
       setFeedback(copy.createSuccess);
       setOpen(false);
       setForm({ ...EMPTY_FORM });
       setQuote(null);
-      router.refresh();
+      startTransition(()=>router.refresh());
     } catch { setModalError(copy.actionError); setQuote(null); }
     finally { creatingRef.current = false; setSaving(false); }
   }
-  function cancelRefresh() {
-    refreshRequest.current?.abort();
-    refreshRequest.current = null;
-    setRefreshing(false);
-  }
-  async function refresh() {
-    if (refreshRequest.current) return;
-    const controller = new AbortController();
-    refreshRequest.current = controller;
-    setRefreshing(true);
-    try {
-      const response = await fetch('/api/reservations'+(initialSearch?'?reference='+encodeURIComponent(initialSearch):''), { cache: 'no-store', signal: controller.signal });
-      const data = (await response.json().catch(() => null)) as {
-        ok?: boolean; reservations?: ReservationRow[]; error?: string; agencyId?: string; limited?: boolean;
-      } | null;
-      if (controller.signal.aborted || refreshRequest.current !== controller) return;
-      if (!response.ok || !data?.ok || data.agencyId !== agency.id || !Array.isArray(data.reservations) || data.reservations.some(row => row.agency_id !== agency.id))
-        setLoadError(data?.error || copy.actionError);
-      else { setReservations(data.reservations); setLimited(Boolean(data.limited)); setLoadError(null); }
-    } catch { if (!controller.signal.aborted) setLoadError(copy.actionError); }
-    finally { if (refreshRequest.current === controller) { refreshRequest.current = null; setRefreshing(false); } }
-  }
-  async function changeStatus(reservation: ReservationRow, next: ReservationStatus) {
+  function refresh(){if(!creatingRef.current&&!transitionLock.current&&!refreshing){setLoadError(null);startTransition(()=>router.refresh());}}
+  async function changeStatus(reservation: ReservationListRow, next: ReservationStatus) {
     if (transitionLock.current) return;
     if (next === 'cancelled' && !window.confirm(`${copy.cancel} ${reservation.reference_code}?`)) return;
     transitionLock.current = true;
@@ -270,10 +230,9 @@ export function ReservationsWorkspace({
       } else if (data.reservation.agency_id !== agency.id || data.reservation.id !== reservation.id) {
         setLoadError('Unexpected reservation response. Reload before continuing.');
       } else {
-        cancelRefresh();
-        setReservations(prev => prev.map(r => r.id === reservation.id ? data.reservation! : r));
+        setLoadError(null);
         setFeedback(copy.statusSuccess);
-        router.refresh();
+        startTransition(()=>router.refresh());
       }
     } catch { setLoadError(copy.actionError); }
     finally { transitionLock.current = false; setChangingId(null); }
@@ -298,12 +257,12 @@ export function ReservationsWorkspace({
     };
   }, [open]);
 
-  function renderActions(reservation: ReservationRow) {
+  function renderActions(reservation: ReservationListRow) {
     return (
       <div className="flex flex-wrap items-center gap-1.5">
         {RESERVATION_STATUSES.filter(next => canTransitionReservation(reservation.status, next, role)).map(next => (
           <Button key={next} variant={next === 'cancelled' ? 'ghost' : 'secondary'}
-            size="xs" disabled={Boolean(changingId)} onClick={() => changeStatus(reservation, next)}
+            size="xs" disabled={Boolean(changingId)||refreshing} onClick={() => changeStatus(reservation, next)}
             aria-label={`${copy.actions[next] || copy.statuses[next]} · ${reservation.reference_code}`}>
             {changingId === reservation.id
               ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -338,17 +297,17 @@ export function ReservationsWorkspace({
             <span className="hidden sm:inline">{copy.refresh}</span>
           </Button>
           <Button variant="primary" onClick={openBooking}
-            disabled={!canBook} title={!canBook ? copy.createDisabled : undefined}>
+            disabled={!canBook||refreshing||Boolean(changingId)} title={!canBook ? copy.createDisabled : undefined}>
             <Plus className="h-4 w-4" aria-hidden="true" /> {copy.newBooking}
           </Button>
         </div>} />
       {feedback ? <AlertBanner variant="success" onDismiss={() => setFeedback('')} dismissLabel={copy.close}>{feedback}</AlertBanner> : null}
       {loadError ? <AlertBanner variant="error">{loadError}</AlertBanner> : null}
-      {limited ? <AlertBanner variant="warning">Working list contains the latest 500 reservations plus any directly opened booking. Browse the complete register to find older records. Counts describe the working list; availability is checked separately.</AlertBanner> : null}
       {!canBook ? <AlertBanner variant="warning">
-        {eligibleVehicles.length === 0 ? copy.noVehicle : initialCustomers.length === 0 ? copy.noCustomer : copy.noRates}
+        {eligibleVehicles.length === 0 ? copy.noVehicle : eligibleCustomers.length === 0 ? copy.noCustomer : copy.noRates}
       </AlertBanner> : null}
 
+      <Surface className="space-y-2 p-4"><p className="text-xs font-semibold">Find booking options</p><div className="flex flex-wrap items-end gap-2"><label className="min-w-0 flex-1 text-xs">Vehicle name or registration<input maxLength={120} className={fieldClass} value={vehicleSearch} onChange={e=>setVehicleSearch(e.target.value)} disabled={refreshing||Boolean(changingId)}/></label><label className="min-w-0 flex-1 text-xs">Customer name or contact<input maxLength={120} className={fieldClass} value={customerSearch} onChange={e=>setCustomerSearch(e.target.value)} disabled={refreshing||Boolean(changingId)}/></label><Button variant="secondary" disabled={refreshing||Boolean(changingId)} onClick={()=>navigate({...query,vehicleSearch:vehicleSearch.trim(),customerSearch:customerSearch.trim()})}>Find</Button><Button variant="ghost" disabled={refreshing||Boolean(changingId)} onClick={()=>{setVehicleSearch('');setCustomerSearch('');navigate({...query,vehicleSearch:'',customerSearch:''});}}>Reset options</Button></div><p className="text-xs text-slate-500">Each booking selector shows up to 100 matching records. Search before opening the booking form.</p></Surface>
       <section className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4" aria-label={copy.title}>
         {[
           { label: copy.all, value: summary.total, icon: CalendarDays, border: 'border-slate-200 dark:border-slate-800' },
@@ -371,24 +330,24 @@ export function ReservationsWorkspace({
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute start-3 top-3.5 h-4 w-4 text-slate-500" aria-hidden="true" />
             <input aria-label={copy.search} placeholder={copy.search} value={search}
-              onChange={event => { setSearch(event.target.value); setPageNumber(1); }}
+              maxLength={120} disabled={refreshing||Boolean(changingId)} onChange={event => setSearch(event.target.value)}
               className={`${fieldClass} ps-10`} />
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor="reservation-filter" className="text-xs font-semibold text-slate-600 dark:text-slate-300">{copy.filters}</label>
             <select id="reservation-filter" value={filter}
-              onChange={e => { setFilter(e.target.value as typeof filter); setPageNumber(1); }}
+              disabled={refreshing||Boolean(changingId)} onChange={e => setFilter(e.target.value as typeof filter)}
               className={fieldClass}>
               <option value="all">{copy.all}</option>
               {RESERVATION_STATUSES.map(status => <option key={status} value={status}>{copy.statuses[status]}</option>)}
-            </select>
+            </select><Button variant="secondary" disabled={refreshing||Boolean(changingId)} onClick={()=>navigate({...query,page:1,status:filter,search:search.trim()})}>Apply filters</Button>
           </div>
         </div>
         {loadError && reservations.length === 0 ? <p role="status" className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">Reservation data is unavailable. Retry above.</p> : visible.length === 0 ? <EmptyState
           icon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}
-          title={reservations.length === 0 ? copy.empty : copy.noResults}
-          description={reservations.length === 0 ? copy.emptyHint : copy.noResults}
-          action={canBook && reservations.length === 0
+          title={stats.total === 0 ? copy.empty : copy.noResults}
+          description={stats.total === 0 ? copy.emptyHint : copy.noResults}
+          action={canBook && stats.total === 0
             ? <Button variant="primary" onClick={openBooking}><Plus className="h-4 w-4" />{copy.newBooking}</Button>
             : undefined}
         /> : <>
@@ -442,9 +401,9 @@ export function ReservationsWorkspace({
           </div>
         </>}
         <p className="border-t border-slate-200 bg-slate-50/80 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400">
-          {visiblePage.first}–{visiblePage.last} of {visible.length} loaded matches · {agency.name}
+          {visiblePage.first}–{visiblePage.last} of {count} matches · {agency.name}
         </p>
-        <nav aria-label="Reservation pagination" className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-4 py-3 text-xs dark:border-slate-800"><Button size="sm" disabled={visiblePage.page <= 1} onClick={() => setPageNumber(visiblePage.page - 1)}>Previous</Button><span>{visiblePage.page} / {visiblePage.pageCount}</span><Button size="sm" disabled={visiblePage.page >= visiblePage.pageCount} onClick={() => setPageNumber(visiblePage.page + 1)}>Next</Button></nav>
+        <nav aria-label="Reservation pagination" className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-4 py-3 text-xs dark:border-slate-800"><Button size="sm" disabled={visiblePage.page <= 1||refreshing||Boolean(changingId)} onClick={()=>navigate({...query,page:visiblePage.page-1})}>Previous</Button><span>{visiblePage.page} / {visiblePage.pageCount}</span><Button size="sm" disabled={visiblePage.page >= visiblePage.pageCount||refreshing||Boolean(changingId)} onClick={()=>navigate({...query,page:visiblePage.page+1})}>Next</Button></nav>
       </Surface>
 
       {open ? <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
@@ -479,7 +438,7 @@ export function ReservationsWorkspace({
                   <select id="booking-customer" required value={form.customerId}
                     onChange={e => editForm('customerId', e.target.value)} className={fieldClass}>
                     <option value="">—</option>
-                    {initialCustomers.map(c => <option key={c.id} value={c.id}>
+                    {eligibleCustomers.map(c => <option key={c.id} value={c.id}>
                       {c.customer_type === 'corporate' ? c.company_name || c.full_name : c.full_name}
                     </option>)}
                   </select>
