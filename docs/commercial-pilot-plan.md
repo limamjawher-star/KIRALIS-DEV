@@ -18,3 +18,5 @@ Days 1–2: owner onboarding, roles, fleet and synthetic demo. Days 3–7: dispa
 
 ## Dependency remediation
 The initial audit on 0f20c99 reported two high PostCSS advisories (GHSA-6g55-p6wh-862q and GHSA-r28c-9q8g-f849), due to Next's nested 8.4.31. Root PostCSS and override pinned to 8.5.33, already resolved at root in generated candidate. Test full build and re-run production audit; do not assume success. Retain lock generation until exact updated lock is captured and committed. Next.js 15 maintenance security support currently extends through January 31, 2027: https://nextjs.org/support-policy ; plan a separately tested major upgrade. 
+
+The corrected production audit (run 46167747993) reported no high/critical advisories across 82 checked packages. Generated lockfile captured from that run and SHA-256 verified before committing; subsequent CI must pass using the committed lock without regeneration. This is a scoped registry audit, not a full security certification.

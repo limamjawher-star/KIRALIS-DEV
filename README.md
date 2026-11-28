@@ -18,7 +18,6 @@ These features are implemented in source; production readiness depends on the re
 Use the existing Bun-based workflow with Node.js 20+.
 
 ```sh
-bun install --lockfile-only
 bun install --frozen-lockfile
 cp .env.example .env.local
 bun run dev
@@ -28,7 +27,7 @@ bun run test
 bun run build
 ```
 
-CI uses Bun 1.4.5 and a pinned test runner. During reconciliation it generates a lockfile before frozen installation. Commit the verified generated lockfile and remove generation before claiming reproducible committed installs. Run `bun run audit:prod` for high/critical production advisories. Do not commit secrets.
+CI uses Bun 1.4.5 and a pinned test runner. The generated lockfile is committed; CI uses frozen installation without regeneration. Run `bun run audit:prod` for high/critical production advisories. Do not commit secrets.
 
 Required configuration: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Set a trusted canonical app URL for production auth redirects. Never use a service-role key or secret key in a public variable.
 
