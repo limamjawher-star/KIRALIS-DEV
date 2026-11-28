@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
@@ -30,15 +30,14 @@ import type { AgencyRecord, AgencyRole } from '@/lib/agency/types';
 import { DEFAULT_TIMEZONE, formatTndFromMillimes } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { buildFleetCsv } from '@/lib/vehicles/fleet-export';
+import {fleetHref,type FleetPageData,type FleetQuery} from '@/lib/vehicles/pagination';
 import {
   applyMobileVehicleFilters,
   resetMobileVehicleFilters,
 } from '@/lib/vehicles/mobile-filters';
 import {
-  computeFleetComplianceSummary,
   DEFAULT_COMPLIANCE_WARNING_DAYS,
   evaluateVehicleCompliance,
-  isValidIsoCalendarDate,
 } from '@/lib/vehicles/compliance';
 import {
   formatComplianceRelativeDaysLocalized,
@@ -61,12 +60,6 @@ import {
   type VehicleStatus,
   type VehicleTransmission,
 } from '@/lib/vehicles/types';
-import {
-  computeFleetSummary,
-  filterAndSortVehicles,
-  fleetCategoryChoices,
-  fleetPage,
-} from '@/lib/vehicles/validation';
 import { VehicleComplianceBadge } from './vehicle-compliance-badge';
 import { VehicleDetailDrawer } from './vehicle-detail-drawer';
 import { VehicleFormModal } from './vehicle-form-modal';
@@ -75,10 +68,8 @@ import { VehicleStatusBadge } from './vehicle-status-badge';
 export interface VehiclesWorkspaceProps {
   agency: AgencyRecord;
   role: AgencyRole;
-  initialVehicles: VehicleRecord[];
-  initialError: string | null;
-  initialComplianceSchemaReady: boolean;
-  initialPricingSchemaReady: boolean;
+  data:FleetPageData;
+  query:FleetQuery;
 }
 
 const FILTER_SELECT_CLASSES =
@@ -93,10 +84,7 @@ interface ActiveFilterChip {
 export function VehiclesWorkspace({
   agency,
   role,
-  initialVehicles,
-  initialError,
-  initialComplianceSchemaReady,
-  initialPricingSchemaReady,
+  data,query,
 }: VehiclesWorkspaceProps) {
   const router = useRouter();
   const { locale } = useAppPreferences();
@@ -105,25 +93,17 @@ export function VehiclesWorkspace({
   const canManage = canManageVehicles(role);
   const agencyTimeZone = agency.timezone || DEFAULT_TIMEZONE;
 
-  const [vehicles, setVehicles] = useState<VehicleRecord[]>(initialVehicles);
-  const [loadError, setLoadError] = useState<string | null>(initialError);
-  const [complianceSchemaReady, setComplianceSchemaReady] = useState<boolean>(
-    initialComplianceSchemaReady
-  );
-  const [pricingSchemaReady, setPricingSchemaReady] = useState<boolean>(
-    initialPricingSchemaReady
-  );
-  const [refreshing, setRefreshing] = useState(false);
-  const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
-
-  const [filters, setFilterState] = useState<VehicleFilterState>(DEFAULT_VEHICLE_FILTERS);
-  const [pageNumber, setPageNumber] = useState(1);
-  const setFilters = useCallback((next: React.SetStateAction<VehicleFilterState>) => {
-    setFilterState(next);
-    setPageNumber(1);
-  }, []);
-  const refreshRequest = useRef<AbortController | null>(null);
-  useEffect(() => () => { refreshRequest.current?.abort(); }, []);
+  const {vehicles,summary,compliance:complianceSummary,count,page,incompleteCompliance}=data;
+  const [loadError,setLoadError]=useState<string|null>(null);
+  const complianceSchemaReady=true,pricingSchemaReady=true;
+  const [refreshing,startTransition]=useTransition();
+  const [feedbackBanner,setFeedbackBanner]=useState<string|null>(null);
+  const [filters,setFilterState]=useState<VehicleFilterState>(query);
+  const setFilters=useCallback((next:React.SetStateAction<VehicleFilterState>)=>{
+   if(refreshing)return;
+   const resolved=typeof next==='function'?next(filters):next;
+   setFilterState(resolved);startTransition(()=>router.push(fleetHref({...resolved,page:1})));
+  },[filters,refreshing,router]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [mobileDraftFilters, setMobileDraftFilters] =
     useState<VehicleFilterState>(DEFAULT_VEHICLE_FILTERS);
@@ -176,42 +156,10 @@ export function VehiclesWorkspace({
     [copy]
   );
 
-  const summary = useMemo(() => computeFleetSummary(vehicles), [vehicles]);
-
-  const complianceSummary = useMemo(
-    () =>
-      computeFleetComplianceSummary(vehicles, {
-        timeZone: agencyTimeZone,
-        warningThresholdDays: DEFAULT_COMPLIANCE_WARNING_DAYS,
-      }),
-    [vehicles, agencyTimeZone]
-  );
-
-  const filteredVehicles = useMemo(
-    () =>
-      filterAndSortVehicles(vehicles, filters, {
-        timeZone: agencyTimeZone,
-        warningThresholdDays: DEFAULT_COMPLIANCE_WARNING_DAYS,
-      }),
-    [vehicles, filters, agencyTimeZone]
-  );
-
-  const visiblePage = useMemo(() => fleetPage(filteredVehicles, pageNumber), [filteredVehicles, pageNumber]);
-  const categoryChoices = useMemo(() => fleetCategoryChoices(vehicles, VEHICLE_CATEGORY_OPTIONS.map(option => option.value)), [vehicles]);
-  const incompleteCompliance = useMemo(() => vehicles.some(vehicle => [vehicle.insurance_expires_on, vehicle.technical_inspection_expires_on, vehicle.vignette_expires_on].some(date => !date || !isValidIsoCalendarDate(date))), [vehicles]);
-
-  // Sheet changes remain drafts until Apply, including the preview count.
-  const mobilePreviewCount = useMemo(
-    () =>
-      mobileFiltersOpen
-        ? filterAndSortVehicles(vehicles, mobileDraftFilters, {
-            timeZone: agencyTimeZone,
-            warningThresholdDays: DEFAULT_COMPLIANCE_WARNING_DAYS,
-          }).length
-        : 0,
-    [mobileFiltersOpen, vehicles, mobileDraftFilters, agencyTimeZone]
-  );
-
+  const filteredVehicles=vehicles;
+  const visiblePage={rows:vehicles,page,pageCount:Math.max(1,Math.ceil(count/25)),first:count?(page-1)*25+1:0,last:Math.min(page*25,count)};
+  const categoryChoices=Array.from(new Set([...VEHICLE_CATEGORY_OPTIONS.map(o=>o.value),...data.categories])).sort();
+  function changePage(next:number){if(!refreshing)startTransition(()=>router.push(fleetHref({...query,page:next})));}
   const openMobileFilters = () => {
     setMobileDraftFilters({ ...filters });
     setMobileFiltersOpen(true);
@@ -299,97 +247,20 @@ export function VehiclesWorkspace({
     filters.compliance === 'expired' ||
     filters.compliance === 'expiring_soon';
 
-  function cancelRefresh() {
-    refreshRequest.current?.abort();
-    refreshRequest.current = null;
-    setRefreshing(false);
+  function refreshVehicles(){setLoadError(null);startTransition(()=>router.refresh());}
+  function handleVehicleSaved(saved:VehicleRecord,mode:'create'|'edit'){
+    if(saved.agency_id!==agency.id){setLoadError('The active agency changed. Reload the workspace.');return;}
+    setSelectedVehicle(current=>current?.id===saved.id?saved:current);
+    const vehicleName=saved.brand+' '+saved.model;
+    setModalState({open:false,mode:'create',vehicle:null});
+    setFeedbackBanner(mode==='create'?copy.feedback.vehicleAdded(vehicleName,saved.plate_number):copy.feedback.vehicleUpdated(vehicleName,saved.plate_number));refreshVehicles();
   }
-
-  async function refreshVehicles() {
-    if (refreshRequest.current) return;
-    const request = new AbortController();
-    refreshRequest.current = request;
-    setRefreshing(true);
-    setLoadError(null);
-    try {
-      const response = await fetch('/api/vehicles', {
-        method: 'GET',
-        cache: 'no-store',
-        signal: request.signal,
-      });
-      const payload = (await response.json().catch(() => null)) as {
-        ok?: boolean;
-        agencyId?: string;
-        vehicles?: VehicleRecord[];
-        complianceSchemaReady?: boolean;
-        pricingSchemaReady?: boolean;
-        error?: string;
-      } | null;
-      if (request.signal.aborted || refreshRequest.current !== request) return;
-      if (!response.ok || !payload?.ok || !Array.isArray(payload.vehicles)) {
-        setLoadError(payload?.error ?? copy.feedback.refreshError);
-        return;
-      }
-      if (payload.agencyId !== agency.id || payload.vehicles.some(vehicle => vehicle.agency_id !== agency.id)) {
-        setLoadError('The active agency changed. Reload the workspace before continuing.');
-        return;
-      }
-      if (typeof payload.complianceSchemaReady === 'boolean') setComplianceSchemaReady(payload.complianceSchemaReady);
-      if (typeof payload.pricingSchemaReady === 'boolean') setPricingSchemaReady(payload.pricingSchemaReady);
-      const next = payload.vehicles;
-      setVehicles(next);
-      setSelectedVehicle(current => current ? next.find(vehicle => vehicle.id === current.id) ?? null : null);
-    } catch {
-      if (!request.signal.aborted && refreshRequest.current === request) setLoadError(copy.feedback.refreshNetworkError);
-    } finally {
-      if (refreshRequest.current === request) {
-        refreshRequest.current = null;
-        setRefreshing(false);
-      }
-    }
-  }
-
-  function handleVehicleSaved(
-    saved: VehicleRecord,
-    mode: 'create' | 'edit'
-  ) {
-    cancelRefresh();
-    setVehicles((prev) => {
-      if (mode === 'create') {
-        return [saved, ...prev.filter((v) => v.id !== saved.id)];
-      }
-      return prev.map((v) => (v.id === saved.id ? saved : v));
-    });
-
-    setSelectedVehicle(current => current?.id === saved.id ? saved : current);
-
-    const vehicleName = `${saved.brand} ${saved.model}`;
-    setModalState({ open: false, mode: 'create', vehicle: null });
-    setFeedbackBanner(
-      mode === 'create'
-        ? copy.feedback.vehicleAdded(vehicleName, saved.plate_number)
-        : copy.feedback.vehicleUpdated(vehicleName, saved.plate_number)
-    );
-    router.refresh();
-  }
-
-  function handleStatusChanged(updated: VehicleRecord) {
-    cancelRefresh();
-    setVehicles((prev) =>
-      prev.map((v) => (v.id === updated.id ? updated : v))
-    );
+  function handleStatusChanged(updated:VehicleRecord){
+    if(updated.agency_id!==agency.id){setLoadError('The active agency changed. Reload the workspace.');return;}
     setSelectedVehicle(updated);
-    setFeedbackBanner(
-      updated.status === 'retired'
-        ? copy.feedback.vehicleRetired(updated.plate_number)
-        : copy.feedback.vehicleStatusChanged(
-            updated.plate_number,
-            copy.statuses[updated.status]
-          )
-    );
-    router.refresh();
+    setFeedbackBanner(updated.status==='retired'?copy.feedback.vehicleRetired(updated.plate_number):copy.feedback.vehicleStatusChanged(updated.plate_number,copy.statuses[updated.status]));
+    refreshVehicles();
   }
-
   function downloadVisibleFleetCsv() {
     if (filteredVehicles.length === 0 || loadError || refreshing) return;
 
@@ -400,7 +271,7 @@ export function VehiclesWorkspace({
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `kiralis-fleet-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = `kiralis-fleet-page-${page}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -450,12 +321,12 @@ export function VehiclesWorkspace({
               variant="secondary"
               onClick={downloadVisibleFleetCsv}
               disabled={filteredVehicles.length === 0 || Boolean(loadError) || refreshing}
-              aria-label={copy.header.exportCsvAria}
-              title={copy.header.exportCsv}
+              aria-label="Export current fleet page as CSV"
+              title="Export current fleet page as CSV"
               className="h-10 w-10 px-0 sm:w-auto sm:px-4"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{copy.header.exportCsv}</span>
+              <span className="hidden sm:inline">Export page CSV</span>
             </Button>
             {canManage ? (
               <Button variant="primary" onClick={openCreateModal}>
@@ -560,7 +431,7 @@ export function VehiclesWorkspace({
       />}
 
       {/* Adaptive Compliance Alert Strip: compact when 0 alerts, vivid filter toggles when alerts exist */}
-      {loadError || refreshing || !complianceSchemaReady || vehicles.length === 0 ? null : hasUrgentCompliance ? (
+      {loadError || refreshing || !complianceSchemaReady || summary.totalCount === 0 ? null : hasUrgentCompliance ? (
         <Surface className="overflow-hidden divide-y divide-slate-200/80 dark:divide-slate-800/80">
           <div className="grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse dark:divide-slate-800/80">
             <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
@@ -703,15 +574,16 @@ export function VehiclesWorkspace({
                 <input
                   type="search"
                   value={filters.search}
-                  onChange={(e) =>
-                    setFilters((prev) => ({ ...prev, search: e.target.value }))
-                  }
+                  maxLength={120} disabled={refreshing}
+                  onChange={(e) => setFilterState(prev=>({...prev,search:e.target.value}))}
+                  onKeyDown={e=>{if(e.key==='Enter')setFilters(filters);}}
                   placeholder={copy.toolbar.searchPlaceholder}
                   aria-label={copy.toolbar.searchAria}
                   className="h-11 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 sm:h-10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-blue-400"
                 />
               </div>
 
+              <Button variant="secondary" disabled={refreshing} onClick={()=>setFilters(filters)}>Search</Button>
               {/* Mobile Filter Bottom Sheet Trigger */}
               <button
                 type="button"
@@ -880,8 +752,8 @@ export function VehiclesWorkspace({
               <div className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
                 <span className="font-mono text-[11px] font-semibold tabular-nums">
                   {copy.toolbar.countRatio(
-                    filteredVehicles.length,
-                    vehicles.length
+                    count,
+                    summary.totalCount
                   )}
                 </span>
                 <button
@@ -900,7 +772,7 @@ export function VehiclesWorkspace({
         {/* Empty state: zero vehicles in agency */}
         {vehicles.length === 0 && (loadError || refreshing) ? (
           <div role="status" className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">{refreshing ? 'Loading fleet…' : 'Fleet data is unavailable. Retry above.'}</div>
-        ) : vehicles.length === 0 ? (
+        ) : summary.totalCount === 0 ? (
           <EmptyState
             icon={<Car className="h-5 w-5" aria-hidden="true" />}
             title={copy.emptyStates.fleetEmptyTitle}
@@ -918,7 +790,7 @@ export function VehiclesWorkspace({
               ) : undefined
             }
           />
-        ) : filteredVehicles.length === 0 ? (
+        ) : count === 0 ? (
           <EmptyState
             icon={<Search className="h-5 w-5" aria-hidden="true" />}
             title={copy.emptyStates.filteredEmptyTitle}
@@ -1324,15 +1196,15 @@ export function VehiclesWorkspace({
             <div className="flex flex-wrap items-center justify-between border-t border-slate-200/80 bg-slate-50/75 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800/80 dark:bg-slate-950/60 dark:text-slate-400">
               <span className="tabular-nums">
                 {copy.list.footerCount(
-                  filteredVehicles.length,
-                  vehicles.length
+                  count,
+                  summary.totalCount
                 )}
               </span>
               <nav aria-label="Fleet pagination" className="flex flex-wrap items-center gap-2">
-                <span role="status" className="tabular-nums">{visiblePage.first}–{visiblePage.last} of {filteredVehicles.length}</span>
-                <Button size="sm" disabled={visiblePage.page <= 1} onClick={() => setPageNumber(visiblePage.page - 1)}>Previous</Button>
+                <span role="status" className="tabular-nums">{visiblePage.first}–{visiblePage.last} of {count}</span>
+                <Button size="sm" disabled={refreshing||visiblePage.page <= 1} onClick={() => changePage(visiblePage.page - 1)}>Previous</Button>
                 <span className="tabular-nums">{visiblePage.page} / {visiblePage.pageCount}</span>
-                <Button size="sm" disabled={visiblePage.page >= visiblePage.pageCount} onClick={() => setPageNumber(visiblePage.page + 1)}>Next</Button>
+                <Button size="sm" disabled={refreshing||visiblePage.page >= visiblePage.pageCount} onClick={() => changePage(visiblePage.page + 1)}>Next</Button>
               </nav>
               {!canManage ? <span>{copy.list.agentReadOnlyFooter}</span> : null}
             </div>
@@ -1409,10 +1281,7 @@ export function VehiclesWorkspace({
                     {copy.toolbar.filtersSheetTitle}
                   </h2>
                   <p className="mt-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
-                    {copy.toolbar.countRatio(
-                      mobilePreviewCount,
-                      vehicles.length
-                    )}
+                    Results are calculated when you apply filters.
                   </p>
                 </div>
                 <button
@@ -1599,7 +1468,7 @@ export function VehiclesWorkspace({
                   onClick={applyMobileFilters}
                 >
                   <span>
-                    {copy.toolbar.applyCount(mobilePreviewCount)}
+                    Apply filters
                   </span>
                 </Button>
               </div>
