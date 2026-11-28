@@ -1,3 +1,4 @@
+import {readBoundedJson,bodyError} from '@/lib/auth/request-security';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { isValidUuid } from '@/lib/agency/types';
@@ -15,10 +16,10 @@ export async function GET() {
     { ok: false, error: ctx.error },
     { status: ctx.status, headers: NO_STORE_CACHE_HEADERS }
   );
-  const { data, error } = await ctx.supabase.from('rental_contracts')
-    .select(DRAFT_CONTRACT_COLUMNS)
+  const {data,error,count} = await ctx.supabase.from('rental_contracts')
+    .select(DRAFT_CONTRACT_COLUMNS,{count:'exact'})
     .eq('agency_id', ctx.activeAgency.id)
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: false }).order('id')
     .limit(501);
   if (error && isMissingContractRegistry(error)) return NextResponse.json({
     ok: true, schemaReady: false, contracts: [], agencyId: ctx.activeAgency.id,
@@ -29,7 +30,7 @@ export async function GET() {
   }, { status: 503, headers: NO_STORE_CACHE_HEADERS });
   return NextResponse.json({
     ok: true, schemaReady: true, agencyId: ctx.activeAgency.id,
-    contracts: (data ?? []).slice(0,500), limited: (data ?? []).length > 500,
+    contracts: (data ?? []).slice(0,500), limited: count===null || count>Math.min((data??[]).length,500),
   }, { headers: NO_STORE_CACHE_HEADERS });
 }
 
@@ -53,9 +54,8 @@ export async function POST(request: NextRequest) {
       { status: 413, headers: NO_STORE_CACHE_HEADERS });
 
   let raw: unknown;
-  try { raw = await request.json(); }
-  catch { return NextResponse.json({ ok: false, error: 'Invalid JSON.' },
-    { status: 400, headers: NO_STORE_CACHE_HEADERS }); }
+  try { raw = await readBoundedJson(request,2048); }
+  catch(error) { const failure=bodyError(error);return NextResponse.json({ok:false,error:failure.error},{status:failure.status,headers:NO_STORE_CACHE_HEADERS}); }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) ||
     Object.keys(raw).length !== 1 ||
     !('reservationId' in raw) || typeof raw.reservationId !== 'string' ||

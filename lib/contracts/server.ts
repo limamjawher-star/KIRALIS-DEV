@@ -32,10 +32,10 @@ export function isMissingContractRegistry(error: { code?: string; message?: stri
 export async function listAgencyContractDrafts(agencyId: string): Promise<DraftListResult> {
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.from('rental_contracts')
-      .select(DRAFT_CONTRACT_COLUMNS)
+    const {data,error,count} = await supabase.from('rental_contracts')
+      .select(DRAFT_CONTRACT_COLUMNS,{count:'exact'})
       .eq('agency_id', agencyId)
-      .order('created_at', { ascending: false })
+      .order('created_at', { ascending: false }).order('id')
       .limit(501);
     if (error && isMissingContractRegistry(error)) {
       return { contracts: [], schemaReady: false, limited: false, error: null };
@@ -47,7 +47,7 @@ export async function listAgencyContractDrafts(agencyId: string): Promise<DraftL
     const all = (data ?? []) as RentalContractDraft[];
     return {
       contracts: all.slice(0,500), schemaReady: true,
-      limited: all.length > 500, error: null,
+      limited: count===null||count>Math.min(all.length,500), error: null,
     };
   } catch {
     return {

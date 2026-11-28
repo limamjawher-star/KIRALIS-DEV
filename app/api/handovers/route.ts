@@ -1,3 +1,4 @@
+import {readBoundedJson,bodyError} from '@/lib/auth/request-security';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { NO_STORE_CACHE_HEADERS } from '@/lib/auth/validation';
@@ -13,10 +14,10 @@ export async function GET() {
   if (!ctx.ok) return NextResponse.json(
     { ok:false,error:ctx.error },{status:ctx.status,headers:NO_STORE_CACHE_HEADERS}
   );
-  const {data,error}=await ctx.supabase.from('vehicle_handover_inspections')
-    .select(HANDOVER_SELECT)
+  const {data,error,count}=await ctx.supabase.from('vehicle_handover_inspections')
+    .select(HANDOVER_SELECT,{count:'exact'})
     .eq('agency_id',ctx.activeAgency.id)
-    .order('created_at',{ascending:false}).limit(501);
+    .order('created_at',{ascending:false}).order('id').limit(501);
   if (error && isMissingInspectionTable(error)) return NextResponse.json(
     {ok:true,inspections:[],schemaReady:false,limited:false,agencyId:ctx.activeAgency.id},
     {headers:NO_STORE_CACHE_HEADERS}
@@ -25,7 +26,7 @@ export async function GET() {
     {status:503,headers:NO_STORE_CACHE_HEADERS});
   return NextResponse.json({
     ok:true,inspections:(data??[]).slice(0,500),
-    schemaReady:true,limited:(data??[]).length>500,agencyId:ctx.activeAgency.id,
+    schemaReady:true,limited:count===null||count>Math.min((data??[]).length,500),agencyId:ctx.activeAgency.id,
   },{headers:NO_STORE_CACHE_HEADERS});
 }
 
@@ -47,15 +48,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ok:false,error:'Request exceeds 8 KB.'},
       {status:413,headers:NO_STORE_CACHE_HEADERS});
   let body:unknown;
-  try {
-    const text=await request.text();
-    if (text.length>8192) return NextResponse.json({ok:false,error:'Request exceeds 8 KB.'},
-      {status:413,headers:NO_STORE_CACHE_HEADERS});
-    body=JSON.parse(text);
-  } catch {
-    return NextResponse.json({ok:false,error:'Invalid JSON body.'},
-      {status:400,headers:NO_STORE_CACHE_HEADERS});
-  }
+  try{body=await readBoundedJson(request,8192);}catch(error){const failure=bodyError(error);return NextResponse.json({ok:false,error:failure.error},{status:failure.status,headers:NO_STORE_CACHE_HEADERS});}
   const checked=validateHandoverDraft(body);
   if(!checked.ok)return NextResponse.json({ok:false,error:checked.error},
     {status:400,headers:NO_STORE_CACHE_HEADERS});

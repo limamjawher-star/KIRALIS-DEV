@@ -1,3 +1,4 @@
+import {readBoundedJson,bodyError} from '@/lib/auth/request-security';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { isValidUuid } from '@/lib/agency/types';
@@ -116,7 +117,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
   let body: Record<string, unknown>;
   try {
-    const parsed: unknown = await request.json();
+    const parsed: unknown = await readBoundedJson(request,16384);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return NextResponse.json(
         { ok: false, error: 'Le format de la requête est invalide.' },
@@ -124,11 +125,9 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
     body = parsed as Record<string, unknown>;
-  } catch {
-    return NextResponse.json(
-      { ok: false, error: 'Impossible de lire les données du client.' },
-      { status: 400, headers: NO_STORE_CACHE_HEADERS }
-    );
+  } catch(error) {
+    const failure=bodyError(error);
+    return NextResponse.json({ok:false,error:failure.error},{status:failure.status,headers:NO_STORE_CACHE_HEADERS});
   }
 
   const validation = validateCustomerPatchPayload(body);

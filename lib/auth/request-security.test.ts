@@ -47,3 +47,11 @@ test('Administrative and onboarding routes cap streamed JSON before validation o
  const src=fs.readFileSync(path,'utf8');assert.match(src,/readBoundedJson\(request,\d+\)/,path);assert.match(src,/bodyError\(error\)/,path);assert.doesNotMatch(src,/await request\.(json|text)\(\)/,path);
  }
 });
+
+
+test('Fleet, customer, driver, contract and handover JSON writes use byte-bounded parsing',()=>{
+ for(const path of ["app/api/agency/select/route.ts","app/api/customers/route.ts","app/api/customers/[id]/route.ts","app/api/vehicles/route.ts","app/api/vehicles/[id]/route.ts","app/api/vehicles/[id]/seasonal-rates/route.ts","app/api/vehicles/[id]/seasonal-rates/[rateId]/route.ts","lib/drivers/server.ts","app/api/contracts/route.ts","app/api/handovers/route.ts"]){const src=fs.readFileSync(path,'utf8');assert.match(src,/await readBoundedJson\(request,\d+\)/,path);assert.doesNotMatch(src,/await request\.(json|text)\(\)/,path);}
+});
+test('Contract and handover lists detect provider row truncation and use stable order',()=>{
+ for(const path of ['app/api/contracts/route.ts','app/api/handovers/route.ts','lib/contracts/server.ts','lib/handovers/server.ts']){const src=fs.readFileSync(path,'utf8');assert.match(src,/count:'exact'/,path);assert.match(src,/count===null/,path);assert.match(src,/\.order\('id'\)/,path);}
+});
