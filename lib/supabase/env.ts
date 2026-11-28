@@ -19,7 +19,19 @@ export interface SupabasePublicEnv {
 type EnvRecord = Readonly<Record<string, string | undefined>>;
 
 function isSecretSupabaseKey(value: string): boolean {
-  return value.startsWith('sb_secret_');
+  if (value.startsWith('sb_secret_')) return true;
+  // A legacy service_role JWT is just as privileged as a modern secret key.
+  // Decode only to reject unsafe configuration, never to authenticate or trust JWT claims.
+  if (value.startsWith('eyJ')) {
+    try {
+      const parts=value.split('.');
+      if(parts.length!==3)return true;
+      const payload=parts[1].replace(/-/g,'+').replace(/_/g,'/');
+      const decoded=JSON.parse(atob(payload.padEnd(Math.ceil(payload.length/4)*4,'='))) as {role?:unknown};
+      return decoded.role!=='anon';
+    }catch{return true;}
+  }
+  return false;
 }
 
 /**
@@ -72,7 +84,7 @@ export function getSupabaseEnv(env: EnvRecord = process.env): SupabasePublicEnv 
 
   if (isSecretSupabaseKey(rawKey)) {
     throw new Error(
-      'Invalid NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: a Supabase secret key (sb_secret_*) must never be used in a public variable.'
+      'Invalid NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: a Supabase secret key or non-anon legacy JWT must never be used in a public variable.'
     );
   }
 

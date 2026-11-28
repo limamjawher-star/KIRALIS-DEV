@@ -174,7 +174,7 @@ export function ReservationsWorkspace({
     setQuoteBusy(true);
     try {
       const response = await fetch('/api/reservations/quote', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-expected-agency-id': agency.id },
         body: JSON.stringify(payload), signal: controller.signal, cache: 'no-store',
       });
       const data = (await response.json().catch(() => null)) as {
@@ -202,7 +202,7 @@ export function ReservationsWorkspace({
     setModalError('');
     try {
       const response = await fetch('/api/reservations', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-expected-agency-id': agency.id },
         body: JSON.stringify({
           ...payload,
           expectedSubtotalMinor: quote.value.subtotalMinor,
@@ -259,7 +259,7 @@ export function ReservationsWorkspace({
     setLoadError(null);
     try {
       const response = await fetch(`/api/reservations/${reservation.id}`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'x-expected-agency-id': agency.id },
         body: JSON.stringify({ status: next }),
       });
       const data = (await response.json().catch(() => null)) as {

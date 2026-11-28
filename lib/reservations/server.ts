@@ -29,16 +29,16 @@ export async function listAgencyReservations(
 ): Promise<{ reservations: ReservationRow[]; error: string | null; limited: boolean }> {
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase
+    const { data, error, count } = await supabase
       .from('reservations')
-      .select(RESERVATION_SELECT_COLUMNS)
+      .select(RESERVATION_SELECT_COLUMNS,{count:'exact'})
       .eq('agency_id', agencyId)
       .order('pickup_at', { ascending: false })
       .order('id', { ascending: true })
       .limit(RESERVATION_LIST_LIMIT + 1);
     if (error) return { reservations: [], error: 'Unable to load reservations.', limited: false };
     const rows = (data ?? []) as unknown as ReservationRow[];
-    return { reservations: rows.slice(0, RESERVATION_LIST_LIMIT), error: null, limited: rows.length > RESERVATION_LIST_LIMIT };
+    return { reservations: rows.slice(0, RESERVATION_LIST_LIMIT), error: null, limited: count === null || count > Math.min(rows.length, RESERVATION_LIST_LIMIT) };
   } catch {
     return { reservations: [], error: 'Unable to load reservations.', limited: false };
   }

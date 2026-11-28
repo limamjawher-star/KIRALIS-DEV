@@ -1,3 +1,4 @@
+import { trustedMutationOrigin } from '@/lib/auth/request-security';
 import { cache } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
@@ -94,23 +95,7 @@ export function getActiveAgencyCookieOptions(request?: NextRequest) {
  * Verifies same-origin requests on cookie-authenticated state-changing endpoints.
  */
 export function isTrustedOriginRequest(request: NextRequest): boolean {
-  const originHeader = request.headers.get('origin');
-  if (!originHeader) {
-    return true;
-  }
-
-  const expectedHost =
-    request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-  if (!expectedHost) {
-    return false;
-  }
-
-  try {
-    const parsedOrigin = new URL(originHeader);
-    return parsedOrigin.host.toLowerCase() === expectedHost.toLowerCase();
-  } catch {
-    return false;
-  }
+  return trustedMutationOrigin(request.headers, request.url);
 }
 
 /**

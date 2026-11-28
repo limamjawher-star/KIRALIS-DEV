@@ -1,3 +1,4 @@
+import { readBoundedJson, bodyError } from '@/lib/auth/request-security';
 
 import {NextResponse,type NextRequest} from 'next/server';
 import {isTrustedOriginRequest} from '@/lib/agency/server';
@@ -14,7 +15,7 @@ export async function POST(request:NextRequest){
  if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return send({ok:false,error:'The active agency changed. Reload before saving.'},409);
  if(!canManageFinance(ctx.activeMembership.role))return send({ok:false,error:'Owner or manager access required.'},403);
  if(Number(request.headers.get('content-length')??0)>4096)return send({ok:false,error:'Request too large.'},413);
- let raw:unknown;try{const body=await request.text();if(body.length>4096)return send({ok:false,error:'Request too large.'},413);raw=JSON.parse(body);}catch{return send({ok:false,error:'Invalid request.'},400);}
+ let raw:unknown;try{raw=await readBoundedJson(request,4096);}catch(error){const failure=bodyError(error);return send({ok:false,error:failure.error},failure.status);}
  const d=validateMaintenance(raw);if(!d)return send({ok:false,error:'Invalid maintenance details.'},400);
  const prior=()=>ctx.supabase.from('maintenance_events').select(COLUMNS).eq('agency_id',ctx.activeAgency.id).eq('request_id',d.requestId).maybeSingle();
  const existing=await prior();

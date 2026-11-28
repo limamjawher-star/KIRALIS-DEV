@@ -17,18 +17,19 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'KIRALIS — Car rental operations',
   description:
-    'Plateforme SaaS de gestion d’agence de location de véhicules pour la Tunisie et la région MENA.',
+    'Car rental agency operations, fleet, bookings and business management.',
   openGraph: {
     title: 'KIRALIS — Car rental operations',
     description:
-      'Plateforme SaaS de gestion d’agence de location de véhicules pour la Tunisie et la région MENA.',
+      'Car rental agency operations, fleet, bookings and business management.',
     type: 'website',
   },
+  robots: { index: false, follow: false },
   twitter: {
     card: 'summary_large_image',
     title: 'KIRALIS — Car rental operations',
     description:
-      'Plateforme SaaS de gestion d’agence de location de véhicules pour la Tunisie et la région MENA.',
+      'Car rental agency operations, fleet, bookings and business management.',
   },
 };
 

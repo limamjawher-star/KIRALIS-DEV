@@ -1,3 +1,4 @@
+import { readBoundedJson, bodyError } from '@/lib/auth/request-security';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
 import { isValidUuid } from '@/lib/agency/types';
@@ -22,15 +23,15 @@ export async function PATCH(
     { ok: false, error: ctx.error },
     { status: ctx.status, headers: NO_STORE_CACHE_HEADERS }
   );
+  if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return NextResponse.json({ok:false,error:'The active agency changed. Reload before continuing.'},{status:409,headers:NO_STORE_CACHE_HEADERS});
   const { id } = await params;
   if (!isValidUuid(id)) return NextResponse.json(
     { ok: false, error: 'Invalid reservation ID.' },
     { status: 400, headers: NO_STORE_CACHE_HEADERS }
   );
   let raw: unknown;
-  try { raw = await request.json(); }
-  catch { return NextResponse.json({ ok: false, error: 'Invalid JSON.' },
-    { status: 400, headers: NO_STORE_CACHE_HEADERS }); }
+  try { raw = await readBoundedJson(request,1024); }
+  catch (error) { const failure=bodyError(error); return NextResponse.json({ok:false,error:failure.error},{status:failure.status,headers:NO_STORE_CACHE_HEADERS}); }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return NextResponse.json(
     { ok: false, error: 'Invalid transition payload.' },
     { status: 400, headers: NO_STORE_CACHE_HEADERS }

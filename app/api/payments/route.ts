@@ -1,3 +1,4 @@
+import { readBoundedJson, bodyError } from '@/lib/auth/request-security';
 
 import { NextResponse,type NextRequest } from 'next/server';
 import { isTrustedOriginRequest } from '@/lib/agency/server';
@@ -15,7 +16,7 @@ export async function POST(request:NextRequest){
  if(ctx.activeAgency.currency_code!=='TND')return respond({ok:false,error:'Only TND agencies are supported.'},400);
  if(Number(request.headers.get('content-length')??0)>4096)return respond({ok:false,error:'Request too large.'},413);
  let raw:unknown;
- try{const body=await request.text();if(body.length>4096)return respond({ok:false,error:'Request too large.'},413);raw=JSON.parse(body);}catch{return respond({ok:false,error:'Invalid request.'},400);}
+ try{raw=await readBoundedJson(request,4096);}catch(error){const failure=bodyError(error);return respond({ok:false,error:failure.error},failure.status);}
  const draft=validateFinanceDraft(raw);
  if(!draft)return respond({ok:false,error:'Invalid finance entry.'},400);
  const lookup=()=>ctx.supabase.from('finance_entries').select(ENTRY_COLUMNS).eq('agency_id',ctx.activeAgency.id).eq('request_id',draft.requestId).maybeSingle();

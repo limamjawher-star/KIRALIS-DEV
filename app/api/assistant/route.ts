@@ -1,3 +1,4 @@
+import { readBoundedJson, bodyError } from '@/lib/auth/request-security';
 
 import {NextResponse,type NextRequest} from 'next/server';
 import {isTrustedOriginRequest} from '@/lib/agency/server';
@@ -14,7 +15,7 @@ export async function POST(request:NextRequest){
  if(!ctx.ok)return send({ok:false,error:ctx.error},ctx.status);
  if(request.headers.get('x-expected-agency-id')!==ctx.activeAgency.id)return send({ok:false,error:'The active agency changed. Reload the assistant.'},409);
  if(Number(request.headers.get('content-length')??0)>2048)return send({ok:false,error:'Request too large.'},413);
- let raw:unknown;try{const body=await request.text();if(body.length>2048)return send({ok:false,error:'Request too large.'},413);raw=JSON.parse(body);}catch{return send({ok:false,error:'Invalid request.'},400);}
+ let raw:unknown;try{raw=await readBoundedJson(request,2048);}catch(error){const failure=bodyError(error);return send({ok:false,error:failure.error},failure.status);}
  const input=parseAssistantRequest(raw);if(!input)return send({ok:false,error:'Enter a question of up to 300 characters.'},400);
  const topic=input.topic??resolveTopic(input.question);
  if(!topic)return send({ok:false,error:'This assistant currently answers supported operational questions. Choose a suggested question.'},422);
