@@ -1,176 +1,74 @@
 'use client';
 
 import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
+  createContext, useCallback, useContext, useEffect, useMemo,
   useSyncExternalStore,
 } from 'react';
 import type { SupportedLocale } from '@/lib/currency';
-import {
-  getDictionary,
-  SUPPORTED_LOCALES,
-  type Dictionary,
-} from '@/lib/i18n/dictionaries';
+import { getDictionary, type Dictionary } from '@/lib/i18n/dictionaries';
 
 export type ThemeMode = 'light' | 'dark';
+const THEME_KEY = 'kiralis-theme';
+const CHANGE_EVENT = 'kiralis-theme-changed';
+const ENGLISH: SupportedLocale = 'en';
 
-const THEME_STORAGE_KEY = 'kiralis-theme';
-const LOCALE_STORAGE_KEY = 'kiralis-locale';
-const PREFS_EVENT = 'kiralis-preferences-change';
-
-interface AppPreferencesContextValue {
+type AppPreferences = {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   locale: SupportedLocale;
+  /** Legacy API compatibility; KIRALIS now intentionally supports English only. */
   setLocale: (locale: SupportedLocale) => void;
   dict: Dictionary;
-}
+};
 
-const AppPreferencesContext = createContext<AppPreferencesContextValue | null>(
-  null
-);
+const PreferencesContext = createContext<AppPreferences | null>(null);
+const ENGLISH_DICTIONARY = getDictionary('en');
 
-function isSupportedLocale(value: string | null): value is SupportedLocale {
-  return (
-    value !== null && (SUPPORTED_LOCALES as readonly string[]).includes(value)
-  );
-}
-
-function subscribePreferences(onStoreChange: () => void): () => void {
+function subscribe(onChange: () => void) {
   if (typeof window === 'undefined') return () => {};
-  const handler = () => onStoreChange();
-  window.addEventListener('storage', handler);
-  window.addEventListener(PREFS_EVENT, handler);
+  window.addEventListener('storage', onChange);
+  window.addEventListener(CHANGE_EVENT, onChange);
   return () => {
-    window.removeEventListener('storage', handler);
-    window.removeEventListener(PREFS_EVENT, handler);
+    window.removeEventListener('storage', onChange);
+    window.removeEventListener(CHANGE_EVENT, onChange);
   };
 }
-
-function getThemeSnapshot(): ThemeMode {
+function currentTheme(): ThemeMode {
   try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'dark' || stored === 'light') {
-      return stored;
-    }
-    if (
-      window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches
-    ) {
-      return 'dark';
-    }
+    const saved = window.localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches
+      ? 'dark' : 'light';
   } catch {
-    // Ignore storage access errors
+    return 'light';
   }
-  return 'light';
 }
-
-function getLocaleSnapshot(): SupportedLocale {
-  try {
-    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (isSupportedLocale(stored)) {
-      return stored;
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  return 'fr';
-}
-
-function notifyPreferencesChanged() {
-  window.dispatchEvent(new Event(PREFS_EVENT));
-}
-
-export function AppPreferencesProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const theme = useSyncExternalStore<ThemeMode>(
-    subscribePreferences,
-    getThemeSnapshot,
-    () => 'light'
-  );
-
-  const locale = useSyncExternalStore<SupportedLocale>(
-    subscribePreferences,
-    getLocaleSnapshot,
-    () => 'fr'
-  );
-
-  // Synchronize external DOM attributes on <html>
+export function AppPreferencesProvider({ children }: { children: React.ReactNode }) {
+  const theme = useSyncExternalStore(subscribe, currentTheme, () => 'light');
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-
-    const currentDict = getDictionary(locale);
-    root.lang = locale;
-    root.dir = currentDict.dir;
-  }, [theme, locale]);
-
-  const setTheme = useCallback((nextTheme: ThemeMode) => {
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch {
-      // Ignore storage errors
-    }
-    notifyPreferencesChanged();
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+    try { window.localStorage.removeItem('kiralis-locale'); } catch {}
+  }, [theme]);
+  const setTheme = useCallback((next: ThemeMode) => {
+    try { window.localStorage.setItem(THEME_KEY, next); } catch {}
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
-
-  const toggleTheme = useCallback(() => {
-    const next: ThemeMode = getThemeSnapshot() === 'dark' ? 'light' : 'dark';
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage errors
-    }
-    notifyPreferencesChanged();
+  const toggleTheme = useCallback(() =>
+    setTheme(currentTheme() === 'dark' ? 'light' : 'dark'), [setTheme]);
+  const setLocale = useCallback((_next: SupportedLocale) => {
+    // Deliberately does nothing: remove old locale controls from the UI.
   }, []);
-
-  const setLocale = useCallback((nextLocale: SupportedLocale) => {
-    try {
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
-    } catch {
-      // Ignore storage errors
-    }
-    notifyPreferencesChanged();
-  }, []);
-
-  const dict = useMemo(() => getDictionary(locale), [locale]);
-
-  const value = useMemo<AppPreferencesContextValue>(
-    () => ({
-      theme,
-      setTheme,
-      toggleTheme,
-      locale,
-      setLocale,
-      dict,
-    }),
-    [theme, setTheme, toggleTheme, locale, setLocale, dict]
-  );
-
-  return (
-    <AppPreferencesContext.Provider value={value}>
-      {children}
-    </AppPreferencesContext.Provider>
-  );
+  const value = useMemo<AppPreferences>(() => ({
+    theme, setTheme, toggleTheme, locale: ENGLISH,
+    setLocale, dict: ENGLISH_DICTIONARY,
+  }), [theme, setTheme, toggleTheme, setLocale]);
+  return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }
-
-export function useAppPreferences(): AppPreferencesContextValue {
-  const ctx = useContext(AppPreferencesContext);
-  if (!ctx) {
-    throw new Error(
-      'useAppPreferences must be used inside AppPreferencesProvider.'
-    );
-  }
-  return ctx;
+export function useAppPreferences(): AppPreferences {
+  const preferences = useContext(PreferencesContext);
+  if (!preferences) throw new Error('AppPreferencesProvider is required.');
+  return preferences;
 }
