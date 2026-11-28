@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {knownQueryMessage} from '@/lib/auth/validation';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form';
 import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
@@ -17,7 +18,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 interface ForgotPasswordPageProps {
   searchParams: Promise<{
-    error?: string;
+    error?: string|string[];
   }>;
 }
 
@@ -26,7 +27,7 @@ export default async function ForgotPasswordPage({
 }: ForgotPasswordPageProps) {
   const params = await searchParams;
   const supabasePublicEnv = getOptionalSupabaseEnv(process.env);
-  const initialError = params.error ? ERROR_MESSAGES[params.error] ?? null : null;
+  const initialError = knownQueryMessage(ERROR_MESSAGES,params.error);
 
   return (
     <AuthShell

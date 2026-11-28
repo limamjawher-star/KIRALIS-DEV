@@ -69,10 +69,10 @@ export function isAuthEntryRoute(pathname: string): boolean {
  * and redirect loops back into auth pages.
  */
 export function sanitizeNextRedirectPath(
-  rawNext: string | null | undefined,
+  rawNext: unknown,
   fallback = '/'
 ): string {
-  if (!rawNext) {
+  if (typeof rawNext !== 'string' || !rawNext) {
     return fallback;
   }
 
@@ -239,3 +239,7 @@ export function mapSupabaseAuthErrorToFrench(
 
   return 'Sign-in failed. Please try again.';
 }
+
+/** Ignore repeated or inherited query keys instead of rendering untrusted values. */
+export function queryString(value:unknown):string|null{return typeof value==='string'?value:null;}
+export function knownQueryMessage(messages:Readonly<Record<string,string>>,value:unknown):string|null{const key=queryString(value);return key!==null&&Object.prototype.hasOwnProperty.call(messages,key)?messages[key]:null;}

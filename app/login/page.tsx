@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { LoginForm } from '@/components/auth/login-form';
-import { sanitizeNextRedirectPath } from '@/lib/auth/validation';
+import { sanitizeNextRedirectPath,knownQueryMessage } from '@/lib/auth/validation';
 import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
 
 export const dynamic = 'force-dynamic';
@@ -26,9 +26,9 @@ const NOTICE_MESSAGES: Record<string, string> = {
 
 interface LoginPageProps {
   searchParams: Promise<{
-    next?: string;
-    error?: string;
-    message?: string;
+    next?: string|string[];
+    error?: string|string[];
+    message?: string|string[];
   }>;
 }
 
@@ -36,10 +36,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const supabasePublicEnv = getOptionalSupabaseEnv(process.env);
   const nextPath = sanitizeNextRedirectPath(params.next, '/');
-  const initialError = params.error ? ERROR_MESSAGES[params.error] ?? null : null;
-  const initialNotice = params.message
-    ? NOTICE_MESSAGES[params.message] ?? null
-    : null;
+  const initialError = knownQueryMessage(ERROR_MESSAGES,params.error);
+  const initialNotice = knownQueryMessage(NOTICE_MESSAGES,params.message);
 
   return (
     <AuthShell

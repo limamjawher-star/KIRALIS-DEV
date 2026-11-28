@@ -45,6 +45,9 @@ jobs:
       - name: Production build
         run: bun run build
 
+      - name: Built application HTTP and browser smoke tests
+        run: bun scripts/production-smoke.mjs
+
   dependency-audit:
     name: Production dependency audit
     runs-on: ubuntu-latest

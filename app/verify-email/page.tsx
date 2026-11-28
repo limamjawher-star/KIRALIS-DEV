@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import {queryString} from '@/lib/auth/validation';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { VerifyEmailCard } from '@/components/auth/verify-email-card';
 import { getOptionalSupabaseEnv } from '@/lib/supabase/env';
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 interface VerifyEmailPageProps {
   searchParams: Promise<{
-    email?: string;
+    email?: string|string[];
   }>;
 }
 
@@ -29,7 +30,7 @@ export default async function VerifyEmailPage({
     >
       <VerifyEmailCard
         supabasePublicEnv={supabasePublicEnv}
-        initialEmail={params.email ?? null}
+        initialEmail={queryString(params.email)}
       />
     </AuthShell>
   );
