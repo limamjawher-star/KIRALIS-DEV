@@ -5,26 +5,38 @@
   --font-sans: "Public Sans Variable", system-ui, -apple-system, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Compatibility aliases: one brand accent across existing modules. */
+  --color-indigo-50:#edf8f5;
+  --color-indigo-100:#d6eee8;
+  --color-indigo-200:#b4ded4;
+  --color-indigo-300:#83cdbd;
+  --color-indigo-400:#52b6a6;
+  --color-indigo-500:#08796f;
+  --color-indigo-600:#086b63;
+  --color-indigo-700:#075e56;
+  --color-indigo-800:#084d46;
+  --color-indigo-900:#103e39;
+  --color-indigo-950:#0a302c;
 }
 
 :root {
   color-scheme: light;
-  --kiralis-canvas: #f5f7fa;
+  --kiralis-canvas: #f5f6f2;
   --kiralis-surface: #ffffff;
-  --kiralis-surface-subtle: #f1f4f8;
-  --kiralis-sidebar: #ffffff;
-  --kiralis-border: #e2e8f0;
-  --kiralis-accent: #4338ca;
+  --kiralis-surface-subtle: #eef1ed;
+  --kiralis-sidebar: #102d2b;
+  --kiralis-border: #dfe5e1;
+  --kiralis-accent: #075e56;
 }
 
 .dark {
   color-scheme: dark;
-  --kiralis-canvas: #070b14;
-  --kiralis-surface: #0f172a;
-  --kiralis-surface-subtle: #141e33;
-  --kiralis-sidebar: #090e1a;
-  --kiralis-border: #1e293b;
-  --kiralis-accent: #a5b4fc;
+  --kiralis-canvas: #0d1718;
+  --kiralis-surface: #142222;
+  --kiralis-surface-subtle: #1a2d2c;
+  --kiralis-sidebar: #102423;
+  --kiralis-border: #2c3e3d;
+  --kiralis-accent: #83cdbd;
 }
 
 html,
@@ -121,3 +133,44 @@ body {
   .kiralis-record-footer > button { flex: 1 1 auto; }
   .kiralis-record-body { scrollbar-gutter: auto; }
 }
+
+/* KIRALIS — brand surfaces and focus treatments. */
+:root { --kiralis-ink:#102d2b; --kiralis-shadow:0 1px 2px rgba(16,45,43,.045); }
+.dark { --kiralis-ink:#dcece6; --kiralis-shadow:0 1px 2px rgba(0,0,0,.15); }
+.kiralis-sidebar { color:#dbe9e4; }
+.kiralis-sidebar .kiralis-nav-item { color:#bdcec8; }
+.kiralis-sidebar .kiralis-nav-item:hover { background:#21413d; color:#fff; }
+.kiralis-sidebar .kiralis-nav-item[aria-current=page] { background:#dcefe4; color:#123e36; box-shadow:none; }
+.kiralis-sidebar .kiralis-nav-item[aria-current=page] svg { color:#075e56; }
+.kiralis-sidebar .kiralis-nav-item:not([aria-current=page]) svg { color:#a8c4bb; }
+.kiralis-sidebar .kiralis-nav-item[aria-current=page]::before { content:''; position:absolute; inset-inline-start:0; width:3px; height:20px; border-radius:0 3px 3px 0; background:#08796f; }
+.kiralis-sidebar :focus-visible { outline:2px solid #b4ded4; outline-offset:2px; }
+.kiralis-shell #main-content { scroll-margin-top:84px; }
+.kiralis-shell #main-content h1 { letter-spacing:-.045em; font-weight:750; }
+.kiralis-shell #main-content :where(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible { outline:2px solid var(--kiralis-accent); outline-offset:2px; }
+.kiralis-shell #main-content :where(thead) { background:var(--kiralis-surface-subtle); }
+.kiralis-shell #main-content :where(tbody tr):hover { background:color-mix(in srgb,var(--kiralis-accent) 4%,transparent); }
+.kiralis-surface { background:var(--kiralis-surface); border-color:var(--kiralis-border); box-shadow:var(--kiralis-shadow); }
+.kiralis-hero { background:#102d2b; color:#f0f6f0; }
+.kiralis-command::backdrop { background:rgba(9,25,24,.55); backdrop-filter:blur(3px); }
+@media print { .kiralis-shell #main-content :where(tbody tr):hover { background:transparent; } }
+
+/* Narrow-screen command access: retain all controls, shorten the breadcrumb. */
+@media (max-width:379px) { .kiralis-shell-content > header nav[aria-label=Breadcrumb] { max-width:84px; } }
+
+@media (min-width:400px) and (max-width:639px) { .kiralis-shell-content > header nav[aria-label=Breadcrumb] { max-width:110px; } }
+
+.kiralis-record-dialog :where(section[id],div[id]) { scroll-margin-block-start:12px; }
+.kiralis-record-dialog :where(input,select,textarea) { min-width:0; }
+@media(max-width:639px){.kiralis-record-footer > div:last-child { display:flex; flex:1 1 auto; } .kiralis-record-footer > div:last-child > button { flex:1 1 auto; }}
+
+/* Consistent operational register table rhythm, scoped to staff workspace. */
+.kiralis-shell #main-content table { border-collapse:separate; border-spacing:0; }
+.kiralis-shell #main-content :where(table th,table td) { vertical-align:middle; }
+.kiralis-shell #main-content :where(thead th) { background:var(--kiralis-surface-subtle); border-bottom:1px solid var(--kiralis-border); letter-spacing:.015em; }
+.kiralis-shell #main-content :where(tbody tr) { transition:background-color .12s ease; }
+.kiralis-shell #main-content :where(tbody td,tbody th) { border-bottom:1px solid color-mix(in srgb,var(--kiralis-border) 60%,transparent); }
+.kiralis-shell #main-content :where(tbody tr:last-child td,tbody tr:last-child th) { border-bottom:0; }
+.kiralis-shell #main-content :where(table button,table a):focus-visible { outline:2px solid var(--kiralis-accent); outline-offset:2px; }
+
+body.kiralis-detail-lock { overflow:hidden; }

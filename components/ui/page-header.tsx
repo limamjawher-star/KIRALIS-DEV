@@ -13,10 +13,10 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, description, meta, action }: PageHeaderProps) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4 pb-3 sm:items-center">
+    <header className="flex flex-wrap items-start justify-between gap-4 pb-4 sm:items-end">
       <div className="min-w-0 max-w-full">
         {meta ? <p className="mb-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">{meta}</p> : null}
-        <h1 className="font-display break-words text-[28px] font-bold tracking-tight text-slate-950 dark:text-white sm:text-[30px]">
+        <h1 className="font-display break-words text-[29px] font-bold tracking-[-.045em] text-slate-950 dark:text-white sm:text-[34px]">
           {title}
         </h1>
         {description ? <p className="mt-1.5 max-w-2xl break-words text-sm text-slate-600 dark:text-slate-300">

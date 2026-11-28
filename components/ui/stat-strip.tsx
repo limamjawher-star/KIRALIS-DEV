@@ -53,11 +53,11 @@ export function StatStrip({ items, className }: StatStripProps) {
         return (
           <div
             key={item.id}
-            className="relative flex min-h-[132px] min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-[#111827]"
+            className="relative flex min-h-[132px] min-w-0 flex-col rounded-xl border kiralis-surface p-4 sm:p-5"
           >
             <div
               aria-hidden="true"
-              className={cn('mb-2 h-[2px] w-5 rounded-full', TOP_BAR_TONE_CLASSES[tone])}
+              className={cn('mb-3 h-[3px] w-6 rounded-full', TOP_BAR_TONE_CLASSES[tone])}
             />
             <p className="break-words text-xs font-semibold text-slate-600 dark:text-slate-400">
               {item.label}

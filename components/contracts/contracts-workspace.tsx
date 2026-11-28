@@ -55,7 +55,7 @@ export interface ContractsWorkspaceProps {
   data:ContractPageData;
   query:ContractQuery;
 }
-const PANEL = 'min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
+const PANEL = 'min-w-0 overflow-hidden rounded-xl border kiralis-surface';
 
 export function ContractsWorkspace({
   agency,role,data,query,
@@ -135,7 +135,7 @@ export function ContractsWorkspace({
             <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
               {agency.name} · {copy.privateDraft}
             </p>
-            <h1 className="mt-1 font-display text-[30px] font-bold tracking-tight text-slate-950 dark:text-white">
+            <h1 className="mt-1 font-display text-[30px] font-bold tracking-tight text-slate-950 dark:text-white sm:text-[34px]">
               {copy.title}
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">

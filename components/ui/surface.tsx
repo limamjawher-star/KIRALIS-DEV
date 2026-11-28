@@ -10,7 +10,7 @@ export interface SurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const SURFACE_VARIANTS: Record<SurfaceVariant, string> = {
   default:
-    'border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0F172A] dark:shadow-none',
+    'kiralis-surface',
   subtle:
     'border-slate-300/75 bg-[#F4F6FA] dark:border-slate-800 dark:bg-[#141E33]/75',
   elevated:

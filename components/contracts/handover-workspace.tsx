@@ -48,7 +48,7 @@ const EN_TEXT: Copy = {
   };
 const TEXT: Record<'fr'|'en'|'ar',Copy> = {fr:EN_TEXT,en:EN_TEXT,ar:EN_TEXT};
 const CONDITION_VALUES: readonly VehicleCondition[]=['good','minor_wear','damage'];
-const PANEL='min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827]';
+const PANEL='min-w-0 overflow-hidden rounded-xl border kiralis-surface';
 const FIELD='min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 const LABEL='mb-1.5 block text-[11px] font-semibold text-slate-700 dark:text-slate-300';
 
@@ -148,7 +148,7 @@ export function HandoverWorkspace({
     <section aria-labelledby="handover-title" className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#101827] text-indigo-300">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#102d2b] text-[#b4ded4]">
             <ClipboardCheck className="h-5 w-5"/>
           </span>
           <div>

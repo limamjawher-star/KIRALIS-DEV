@@ -63,5 +63,5 @@ export const TEXTAREA_BASE_CLASSES =
 export function getInputStateClasses(hasError: boolean): string {
   return hasError
     ? 'border-red-500 hover:border-red-600 focus:border-red-600 focus:ring-red-500/15 dark:border-red-500/80 dark:focus:border-red-400 dark:focus:ring-red-400/20'
-    : 'border-slate-300 hover:border-slate-400 focus:border-[#1D4ED8] focus:ring-blue-600/15 dark:border-slate-700 dark:hover:border-slate-600 dark:focus:border-blue-400 dark:focus:ring-blue-400/20';
+    : 'border-slate-300 hover:border-slate-400 focus:border-indigo-600 focus:ring-indigo-600/15 dark:border-slate-700 dark:hover:border-slate-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20';
 }

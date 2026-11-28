@@ -73,7 +73,7 @@ export interface VehiclesWorkspaceProps {
 }
 
 const FILTER_SELECT_CLASSES =
-  'h-10 sm:h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:focus:border-blue-400 cursor-pointer';
+  'h-10 sm:h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:focus:border-indigo-400 cursor-pointer';
 
 interface ActiveFilterChip {
   key: string;
@@ -580,7 +580,7 @@ export function VehiclesWorkspace({
                   onKeyDown={e=>{if(e.key==='Enter')setFilters(filters);}}
                   placeholder={copy.toolbar.searchPlaceholder}
                   aria-label={copy.toolbar.searchAria}
-                  className="h-11 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 sm:h-10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-blue-400"
+                  className="h-11 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 sm:h-10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-indigo-400"
                 />
               </div>
 
@@ -592,9 +592,9 @@ export function VehiclesWorkspace({
                 aria-label={copy.toolbar.filtersOpenAria}
                 aria-expanded={mobileFiltersOpen}
                 className={cn(
-                  'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 md:hidden cursor-pointer',
+                  'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/80 md:hidden cursor-pointer',
                   secondaryFilterCount > 0
-                    ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white dark:border-blue-500 dark:bg-blue-600'
+                    ? 'border-indigo-700 bg-indigo-700 text-white dark:border-indigo-500 dark:bg-indigo-600'
                     : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'
                 )}
               >
@@ -741,7 +741,7 @@ export function VehiclesWorkspace({
                       type="button"
                       onClick={chip.onRemove}
                       aria-label={copy.toolbar.removeChipAria(chip.label)}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300 cursor-pointer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/40 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300 cursor-pointer"
                     >
                       <span>{chip.label}</span>
                       <X className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -760,7 +760,7 @@ export function VehiclesWorkspace({
                 <button
                   type="button"
                   onClick={() => setFilters(DEFAULT_VEHICLE_FILTERS)}
-                  className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline dark:text-blue-400 cursor-pointer"
+                  className="inline-flex items-center gap-1 font-semibold text-indigo-700 hover:underline dark:text-blue-400 cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   <span>{copy.toolbar.reset}</span>
@@ -886,7 +886,7 @@ export function VehiclesWorkspace({
                             }}
                             className="text-start focus-visible:outline-none focus-visible:underline cursor-pointer"
                           >
-                            <p className="font-semibold text-slate-950 transition-colors group-hover:text-[#1D4ED8] dark:text-white dark:group-hover:text-blue-400">
+                            <p className="font-semibold text-slate-950 transition-colors group-hover:text-indigo-700 dark:text-white dark:group-hover:text-indigo-300">
                               {vehicle.brand} {vehicle.model}
                               {vehicle.model_year ? (
                                 <span
@@ -1071,7 +1071,7 @@ export function VehiclesWorkspace({
                     <button
                       type="button"
                       onClick={() => setSelectedVehicle(vehicle)}
-                      className="w-full space-y-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 rounded-xl cursor-pointer"
+                      className="w-full space-y-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/40 rounded-xl cursor-pointer"
                     >
                       {/* Top precision strip: License plate + Operational status */}
                       <div className="flex items-center justify-between gap-2">
