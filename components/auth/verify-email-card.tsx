@@ -81,8 +81,8 @@ export function VerifyEmailCard({
           <MailCheck className="h-6 w-6" aria-hidden="true" />
         </div>
         <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          Nous avons envoyé un lien de confirmation à votre adresse e-mail.
-          Cliquez sur ce lien pour activer votre compte KIRALIS et accéder à
+          We sent a confirmation link to your email address.
+          Open that link to activate your KIRALIS account and access
           votre espace.
         </p>
         {initialEmail ? (
