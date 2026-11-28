@@ -47,9 +47,13 @@ export function Sidebar({
         onCloseMobile();
       }
     };
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const handleResize = () => { if (desktop.matches) onCloseMobile(); };
+    desktop.addEventListener('change', handleResize);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener('change', handleResize);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileOpen, onCloseMobile]);
@@ -58,11 +62,11 @@ export function Sidebar({
     const onLinkClick = isMobileDrawer ? onCloseMobile : undefined;
 
     return (
-      <div className="flex h-full flex-col bg-[#0B1220] text-slate-300 dark:bg-[#090E1A]">
+      <div className="flex h-full flex-col bg-[var(--kiralis-sidebar)] text-slate-700 dark:text-slate-300">
         {/* Brand header */}
         <div
           className={cn(
-            'flex h-[58px] shrink-0 items-center border-b border-slate-800/90',
+            'flex h-[58px] shrink-0 items-center border-b border-slate-200 dark:border-slate-800',
             isCompact ? 'justify-center px-2' : 'justify-between px-4'
           )}
         >
@@ -70,12 +74,12 @@ export function Sidebar({
             href="/"
             onClick={onLinkClick}
             aria-label="KIRALIS"
-            className="flex items-center rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            className="flex items-center rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400"
           >
             <KiralisLogo
               variant={isCompact ? 'mark' : 'compact'}
               size="md"
-              tone="dark"
+              tone="auto"
             />
           </Link>
 
@@ -85,7 +89,7 @@ export function Sidebar({
               onClick={onToggleCollapse}
               aria-label={dict.common.collapseSidebar}
               title={dict.common.collapseSidebar}
-              className="hidden h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 lg:inline-flex cursor-pointer"
+              className="hidden h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 lg:inline-flex cursor-pointer"
             >
               <PanelLeftClose
                 className="h-4 w-4 rtl:rotate-180"
@@ -99,7 +103,7 @@ export function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label={dict.common.closeNavigation}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -109,20 +113,20 @@ export function Sidebar({
         {/* Navigation groups */}
         <nav
           aria-label={dict.common.workspace}
-          className="flex-1 space-y-4 overflow-y-auto px-3 py-4"
+          className="flex-1 space-y-5 overflow-y-auto px-3 py-5"
         >
           {NAV_GROUP_ORDER.map((groupId) => {
             const items = getNavItemsByGroup(groupId);
             return (
               <div key={groupId} className="space-y-1">
                 {!isCompact ? (
-                  <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-slate-400/90">
+                  <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-slate-500 dark:text-slate-400">
                     {dict.navGroups[groupId]}
                   </p>
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="mx-auto my-2 h-px w-6 bg-slate-800"
+                    className="mx-auto my-2 h-px w-6 bg-slate-200 dark:bg-slate-800"
                   />
                 )}
                 <ul className="space-y-0.5">
@@ -137,12 +141,12 @@ export function Sidebar({
                           aria-current={active ? 'page' : undefined}
                           title={isCompact ? label : undefined}
                           className={cn(
-                            'group relative flex items-center rounded-xl text-[13.5px] font-medium transition-colors duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400',
-                            isMobileDrawer ? 'min-h-[44px] py-2' : 'h-10',
+                            'group relative flex items-center rounded-md text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400',
+                            isMobileDrawer ? 'min-h-[44px] py-2' : 'h-9',
                             isCompact ? 'justify-center px-0' : 'gap-3 px-3',
                             active
-                              ? 'bg-[#1D4ED8] text-white shadow-[0_1px_2px_rgba(0,0,0,0.28)]'
-                              : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                              ? 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200'
+                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                           )}
                         >
                           <NavIcon
@@ -150,8 +154,8 @@ export function Sidebar({
                             className={cn(
                               'h-[17px] w-[17px] shrink-0 transition-colors',
                               active
-                                ? 'text-white'
-                                : 'text-slate-400 group-hover:text-slate-100'
+                                ? 'text-indigo-600 dark:text-indigo-300'
+                                : 'text-slate-500 group-hover:text-slate-800 dark:text-slate-400 dark:group-hover:text-slate-100'
                             )}
                           />
                           {!isCompact ? (
@@ -172,9 +176,9 @@ export function Sidebar({
         </nav>
 
         {isMobileDrawer ? (
-          <div className="shrink-0 border-t border-slate-800/90 bg-[#080D18] p-4">
+          <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 p-4 dark:bg-slate-950">
             <button type="button" onClick={toggleTheme}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-semibold text-slate-100 focus-visible:ring-2 focus-visible:ring-blue-400"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400"
               aria-label={theme === 'dark' ? dict.common.toggleThemeLight : dict.common.toggleThemeDark}>
               {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true"/> : <Moon className="h-4 w-4" aria-hidden="true"/>}
               <span>{theme === 'dark' ? 'Light appearance' : 'Dark appearance'}</span>
@@ -184,14 +188,14 @@ export function Sidebar({
 
         {/* Desktop collapsed expand button */}
         {!isMobileDrawer && isCompact ? (
-          <div className="shrink-0 border-t border-slate-800/90 px-3 py-3">
+          <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 px-3 py-3">
             <div className="flex justify-center">
               <button
                 type="button"
                 onClick={onToggleCollapse}
                 aria-label={dict.common.expandSidebar}
                 title={dict.common.expandSidebar}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 cursor-pointer"
               >
                 <PanelLeftOpen
                   className="h-4 w-4 rtl:rotate-180"
@@ -209,11 +213,11 @@ export function Sidebar({
 
   return (
     <>
-      {/* Signature deep obsidian desktop sidebar */}
+      {/* Compact workspace navigation */}
       <aside
         className={cn(
-          'hidden shrink-0 border-e border-slate-800/90 bg-[#0B1220] transition-[width] duration-200 ease-out lg:block dark:bg-[#090E1A]',
-          collapsed ? 'w-[72px]' : 'w-[252px]'
+          'hidden shrink-0 border-e border-slate-200 dark:border-slate-800 bg-[var(--kiralis-sidebar)] transition-[width] duration-200 ease-out lg:block',
+          collapsed ? 'w-[72px]' : 'w-[224px]'
         )}
       >
         <div className="sticky top-0 h-screen">{renderNavContent(collapsed)}</div>
@@ -242,7 +246,7 @@ export function Sidebar({
               animate={{ x: 0 }}
               exit={{ x: drawerOffsetX }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 flex h-full w-[288px] max-w-[85vw] flex-col overflow-hidden rounded-e-3xl border-e border-slate-800 bg-[#0B1220] shadow-2xl"
+              className="relative z-10 flex h-full w-[288px] max-w-[85vw] flex-col overflow-hidden rounded-e-xl border-e border-slate-200 bg-[var(--kiralis-sidebar)] shadow-2xl dark:border-slate-800"
             >
               {renderNavContent(false, true)}
             </motion.aside>

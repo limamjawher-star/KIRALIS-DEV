@@ -5,7 +5,7 @@ import test from 'node:test';
 import type { VehicleRecord } from '@/lib/vehicles/types';
 import type { ReportBookingRow } from '@/lib/reports/analytics';
 import {
-  analyzeCommandCenter, percentChange, DASHBOARD_RANGES, type DashboardRange,
+  analyzeCommandCenter, percentChange, dashboardAxis, formatDashboardAxisTick, DASHBOARD_RANGES, type DashboardRange,
 } from './analytics';
 import { getCommandCenterCopy } from './copy';
 
@@ -104,4 +104,15 @@ test('Authenticated route loads tenant-scoped real Supabase data; no demo random
   assert.match(view,/TrendChart/);
   assert.match(view,/analysis\.heatmap/);
   assert.doesNotMatch(view,/DEMO_COMPONENTS|Math\.random|perInstall|Withdraw now/);
+});
+
+
+test('Dashboard chart axes keep low counts and fractional TND values distinct', () => {
+  assert.deepEqual(dashboardAxis([0, 1]).ticks, [0, 1, 2, 3, 4]);
+  assert.deepEqual(dashboardAxis([]).ticks, [0, 1, 2, 3, 4]);
+  const axis = dashboardAxis([0, 225, 610]);
+  assert.ok(axis.maxValue >= 610);
+  assert.equal(new Set(axis.ticks.map(value => formatDashboardAxisTick(value, true))).size, 5);
+  assert.equal(formatDashboardAxisTick(1, true), '0.001');
+  assert.ok(dashboardAxis([12345678]).maxValue >= 12345678);
 });

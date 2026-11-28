@@ -9,12 +9,12 @@
 
 :root {
   color-scheme: light;
-  --kiralis-canvas: #eceff4;
+  --kiralis-canvas: #f6f8fb;
   --kiralis-surface: #ffffff;
   --kiralis-surface-subtle: #f4f6fa;
-  --kiralis-sidebar: #0b1220;
-  --kiralis-border: #d7dee8;
-  --kiralis-accent: #1d4ed8;
+  --kiralis-sidebar: #ffffff;
+  --kiralis-border: #e2e8f0;
+  --kiralis-accent: #4338ca;
 }
 
 .dark {
@@ -24,7 +24,7 @@
   --kiralis-surface-subtle: #141e33;
   --kiralis-sidebar: #090e1a;
   --kiralis-border: #1e293b;
-  --kiralis-accent: #3b82f6;
+  --kiralis-accent: #a5b4fc;
 }
 
 html,

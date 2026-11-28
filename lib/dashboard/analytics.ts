@@ -180,3 +180,18 @@ export function percentChange(current: number, previous: number): number | null 
   if (!Number.isFinite(current) || !Number.isFinite(previous) || previous <= 0) return null;
   return ((current - previous) / previous) * 100;
 }
+
+/** Integer minor-unit/count ticks with stable, non-duplicated labels. */
+export function dashboardAxis(values: readonly number[]): { maxValue: number; ticks: number[] } {
+  const high = values.reduce((max, value) => Number.isFinite(value) && value > max ? value : max, 0);
+  const target = Math.max(1, high / 4);
+  const power = 10 ** Math.floor(Math.log10(target));
+  const step = Math.max(1, ([1, 2, 5, 10].find(n => n * power >= target) ?? 10) * power);
+  return { maxValue: step * 4, ticks: Array.from({ length: 5 }, (_, i) => i * step) };
+}
+
+/** Chart axes may abbreviate large values; exact values remain in the chart data table. */
+export function formatDashboardAxisTick(value: number, money: boolean): string {
+  const amount = money ? value / 1000 : value;
+  return new Intl.NumberFormat('en-GB', { notation: amount >= 10000 ? 'compact' : 'standard', maximumFractionDigits: money ? 3 : 1 }).format(amount);
+}

@@ -41,7 +41,8 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F3F5F9] text-slate-950 dark:bg-[#080E18] dark:text-slate-100">
+    <div className="flex min-h-screen bg-[var(--kiralis-canvas)] text-slate-950 dark:text-slate-100">
+      <a href="#main-content" className="sr-only z-[70] rounded-md bg-white px-4 py-3 font-semibold text-indigo-700 focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:ring-2 focus:ring-indigo-600 dark:bg-slate-900 dark:text-indigo-300">Skip to main content</a>
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -60,7 +61,8 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-4 pb-24 sm:px-6 sm:pt-5 md:pb-8 lg:px-8 lg:pb-10"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] outline-none sm:px-6 sm:pt-6 md:pb-8 lg:px-8 lg:pb-10"
         >
           <div className="min-w-0">
             {children}

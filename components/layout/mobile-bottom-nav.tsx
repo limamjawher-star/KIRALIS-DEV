@@ -57,7 +57,7 @@ export function MobileBottomNav({
               className={cn(
                 'group relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400',
                 active
-                  ? 'font-semibold text-[#1D4ED8] dark:text-blue-400'
+                  ? 'font-semibold text-indigo-700 dark:text-indigo-300'
                   : 'font-medium text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
               )}
             >
@@ -65,14 +65,14 @@ export function MobileBottomNav({
                 <motion.span
                   layoutId="mobile-bottom-nav-indicator"
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-[#1D4ED8] dark:bg-blue-400"
+                  className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-indigo-600 dark:bg-indigo-400"
                 />
               ) : null}
               <span
                 className={cn(
                   'flex h-7 w-11 items-center justify-center rounded-xl transition-colors duration-150',
                   active
-                    ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-950/75 dark:text-blue-400'
+                    ? 'bg-indigo-50 text-[#1D4ED8] dark:bg-indigo-950/75 dark:text-blue-400'
                     : 'group-active:bg-slate-100 dark:group-active:bg-slate-800/80'
                 )}
               >
@@ -91,7 +91,7 @@ export function MobileBottomNav({
           className={cn(
             'group relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-colors active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400 cursor-pointer',
             menuOpen
-              ? 'font-semibold text-[#1D4ED8] dark:text-blue-400'
+              ? 'font-semibold text-indigo-700 dark:text-indigo-300'
               : 'font-medium text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
           )}
         >
@@ -99,14 +99,14 @@ export function MobileBottomNav({
             <motion.span
               layoutId="mobile-bottom-nav-indicator"
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-[#1D4ED8] dark:bg-blue-400"
+              className="absolute inset-x-3 top-0 h-[2.5px] rounded-b-full bg-indigo-600 dark:bg-indigo-400"
             />
           ) : null}
           <span
             className={cn(
               'flex h-7 w-11 items-center justify-center rounded-xl transition-colors duration-150',
               menuOpen
-                ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-950/75 dark:text-blue-400'
+                ? 'bg-indigo-50 text-[#1D4ED8] dark:bg-indigo-950/75 dark:text-blue-400'
                 : 'group-active:bg-slate-100 dark:group-active:bg-slate-800/80'
             )}
           >
