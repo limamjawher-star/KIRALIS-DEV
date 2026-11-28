@@ -25,3 +25,9 @@ Record exact deployed SHA, date, device and pass/fail, using an authorized separ
 - No production launch, new paid plan, or real customer import authorized by this test change. Initial pilot: three agencies, first month free then 49 TND monthly or 490 TND annually, agreed terms and guided onboarding.
 
 See GitHub Actions logs for exact-run HTTP/browser measurements; report failures explicitly. A green local smoke job does not certify authenticated production readiness.
+
+## Initial measured evidence — 2026-11-28
+
+Run 46176214442: production build passed, 30 HTTP assertions passed, Chrome 158 started. Local HTTP warm samples (10 each), median/p95/median TTFB in ms and decoded HTML bytes: welcome 12/37/8/76468; pricing 7/10/5/36478; login 5/6/4/27521; signup 5/8/4/30013. Mobile pricing assertion failed; offer text grouping and whitespace normalization corrected for the next run. Browser smoke success not yet established at that revision. These are CI loopback results only.
+
+Read-only live PostgreSQL owner-context EXPLAIN ANALYZE, 10 warm executions per 25-row query (median/p95 ms): fleet .2255/.274; customers .211/.244; reservations .017/.036; finance .0225/.035; maintenance .015/.027. Very small current dataset; no network or load benchmark. No records modified. 16/16 public tables RLS, zero anonymous executable public SECURITY DEFINER functions, 12 commercial write guards, zero platform administrators; enforcement off. Advisors: 18 authenticated SECURITY DEFINER warnings, leaked-password protection disabled, three no-policy info findings, 31 unused-index info findings. No error-level findings. Review before pilot.

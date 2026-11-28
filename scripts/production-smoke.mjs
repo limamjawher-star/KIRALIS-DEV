@@ -101,7 +101,12 @@ try{
    const d=await evaluate('({heading:document.querySelector("h1").innerText,lang:document.documentElement.lang,width:innerWidth,scroll:document.documentElement.scrollWidth,text:document.body.innerText,nav:performance.getEntriesByType("navigation")[0]?.duration??0})');
    assert.ok(d.heading.replace(/\s+/g,' ').includes(heading),path+' '+d.heading);
    assert.equal(d.lang,'en');assert.equal(d.width,width);assert.ok(d.scroll<=width+2,path+' horizontal overflow '+d.scroll+' at '+width);
-   if(path==='/welcome'||path==='/pricing'||path==='/signup'){assert.ok(d.text.includes('49')&&d.text.includes('490')&&d.text.includes('First month free'),path+' approved offer');}
+   if(path==='/welcome'||path==='/pricing'||path==='/signup'){
+    const visible=d.text.replace(/\s+/g,' ').trim();
+    assert.match(visible,/\b49\b/,path+' monthly price at '+width+'px: '+visible.slice(0,600));
+    assert.match(visible,/\b490\b/,path+' annual price at '+width+'px: '+visible.slice(0,600));
+    assert.match(visible,/first\s+month\s+free/i,path+' free trial at '+width+'px: '+visible.slice(0,600));
+   }
    browserChecks++;
    if(width===390||width===1440)browserMetrics.push({path,width,navigation_ms:Math.round(d.nav)});
   }
