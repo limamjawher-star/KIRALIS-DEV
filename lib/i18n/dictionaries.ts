@@ -407,15 +407,15 @@ const EN_DICTIONARY: Dictionary = {
   navGroups: {
     overview: 'Overview',
     operations: 'Operations',
-    finance: 'Finance & Fleet',
-    platform: 'Intelligence & Agency',
+    finance: 'Insights',
+    platform: 'Workspace',
   },
   modules: {
     dashboard: {
       navLabel: 'Dashboard',
       title: 'Dashboard',
       description:
-        'Operational overview of your rental agency connected to Supabase PostgreSQL.',
+        'Bookings, fleet and daily activity in one place.',
       emptyTitle: 'No operational records yet',
       emptyDescription:
         'Your agency vehicles, customers, and reservations will appear here as soon as they are created.',
@@ -425,30 +425,30 @@ const EN_DICTIONARY: Dictionary = {
       navLabel: 'Vehicles',
       title: 'Vehicles',
       description:
-        'Fleet registry, registration plates, vehicle categories, daily rates in TND, and live availability.',
+        'Manage vehicles, rates and documents.',
       emptyTitle: 'No vehicles recorded',
       emptyDescription:
-        'Your fleet records will appear here once the vehicle management module is enabled in Phase 5.',
+        'Add your first vehicle to get started.',
       plannedFeatureSummary: 'Vehicle profiles, TND pricing, odometer logs, insurance, and documents.',
     },
     customers: {
       navLabel: 'Customers',
       title: 'Customers',
       description:
-        'Individual and corporate customer directory for your agency, connected to Supabase PostgreSQL.',
+        'Manage customers and authorized drivers.',
       emptyTitle: 'No customers recorded',
       emptyDescription:
-        'No customers have been recorded for this agency in Supabase yet.',
+        'Add a customer to start taking bookings.',
       plannedFeatureSummary: 'Customer directory, multi-field search, and type filtering.',
     },
     reservations: {
       navLabel: 'Reservations',
       title: 'Reservations',
       description:
-        'Booking requests, confirmations, pickups, and returns with automatic date conflict checks.',
+        'Create and manage reservations, pickups and returns.',
       emptyTitle: 'No reservations recorded',
       emptyDescription:
-        'Bookings created by your staff will appear here with exact 3-decimal TND pricing.',
+        'Your upcoming bookings will appear here.',
       plannedFeatureSummary: 'Booking workflow, conflict prevention, pricing rules, and status tracking.',
     },
     calendar: {
@@ -465,10 +465,10 @@ const EN_DICTIONARY: Dictionary = {
       navLabel: 'Contracts',
       title: 'Contracts',
       description:
-        'Rental agreements, pickup/return inspection checklists, deductibles, and security deposits.',
-      emptyTitle: 'No contracts issued',
+        'Prepare contracts and record vehicle handovers.',
+      emptyTitle: 'No contract drafts yet',
       emptyDescription:
-        'Contracts linked to confirmed bookings with sequential agency numbering will be available in Phase 4.',
+        'Confirm a booking before preparing its contract.',
       plannedFeatureSummary: 'PDF contract generation, vehicle check-in/out, mileage, and deposits.',
     },
     payments: {
@@ -495,10 +495,10 @@ const EN_DICTIONARY: Dictionary = {
       navLabel: 'Reports',
       title: 'Reports',
       description:
-        'Real booking counts, committed values, and rental days drawn from your agency records.',
+        'Understand fleet and booking performance.',
       emptyTitle: 'No analytics available',
       emptyDescription:
-        'Reports do not display fabricated metrics. Calculations will run strictly on verified agency records.',
+        'Reports will appear as reservations are recorded.',
       plannedFeatureSummary: 'Vehicle profitability, monthly utilization, and accounting exports.',
     },
     assistant: {
@@ -515,7 +515,7 @@ const EN_DICTIONARY: Dictionary = {
       navLabel: 'Settings',
       title: 'Agency Settings',
       description:
-        'Configure your agency legal identity, contact details, and Tunisia regional defaults.',
+        'Manage business details and your workspace.',
       emptyTitle: 'Agency settings loaded',
       emptyDescription:
         'The details shown below are loaded directly from your persisted agency record in Supabase PostgreSQL.',
