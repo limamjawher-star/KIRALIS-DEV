@@ -12,6 +12,8 @@ import {
 import {
   computeFleetSummary,
   filterAndSortVehicles,
+  fleetCategoryChoices,
+  fleetPage,
   mapVehicleDbError,
   normalizePlateNumber,
   validateStatusOnlyPatch,
@@ -335,4 +337,28 @@ test('Vehicle API routes enforce server auth, RBAC, tenant scoping, no-store, an
   // Destructive DELETE must NOT be exposed in Phase 5A
   assert.doesNotMatch(collectionRoute, /export\s+async\s+function\s+DELETE/);
   assert.doesNotMatch(itemRoute, /export\s+async\s+function\s+DELETE/);
+});
+
+
+test('Fleet search tolerates accents, whitespace, reordered terms and compact license plates', () => {
+  const row = { ...SAMPLE_VEHICLES[0]!, brand: 'Citroën', model: 'C3' };
+  for (const search of ['citroen', 'C3  CITROËN', '214TU4821', '214-tu-4821']) {
+    assert.deepEqual(filterAndSortVehicles([row], { ...DEFAULT_VEHICLE_FILTERS, search }), [row]);
+  }
+  assert.deepEqual(filterAndSortVehicles([row], { ...DEFAULT_VEHICLE_FILTERS, search: 'not-found' }), []);
+});
+
+test('Fleet category filters include and deduplicate actual custom categories', () => {
+  const rows = [{ ...SAMPLE_VEHICLES[0]!, category: ' Premium Van ' }, { ...SAMPLE_VEHICLES[1]!, category: 'premium van' }];
+  assert.deepEqual(fleetCategoryChoices(rows, ['compact', 'suv']), ['compact', 'suv', 'Premium Van']);
+  assert.equal(filterAndSortVehicles(rows, { ...DEFAULT_VEHICLE_FILTERS, category: 'Premium Van' }).length, 2);
+});
+
+test('Fleet pagination clamps after filtering, preserves order and does not change export selection', () => {
+  const rows = Array.from({ length: 53 }, (_, i) => i + 1);
+  const page = fleetPage(rows, 3);
+  assert.deepEqual(page, { page: 3, pageCount: 3, first: 51, last: 53, rows: [51, 52, 53] });
+  assert.equal(fleetPage(rows.slice(0, 5), 3).page, 1);
+  assert.deepEqual(fleetPage([], 99), { page: 1, pageCount: 1, first: 0, last: 0, rows: [] });
+  assert.equal(rows.length, 53);
 });

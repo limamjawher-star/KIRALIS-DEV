@@ -503,7 +503,9 @@ export function filterAndSortVehicles(
   filters: VehicleFilterState,
   complianceOptions?: ComplianceEvaluationOptions
 ): VehicleRecord[] {
-  const needle = filters.search.trim().toLowerCase();
+  const needle = normalizeFleetSearch(filters.search);
+  const terms = needle.split(' ').filter(Boolean);
+  const compactNeedle = needle.replace(/[^\p{L}\p{N}]/gu, '');
 
   const filtered = vehicles.filter((vehicle) => {
     if (filters.status !== 'all' && vehicle.status !== filters.status) {
@@ -537,7 +539,7 @@ export function filterAndSortVehicles(
 
     if (
       filters.category !== 'all' &&
-      vehicle.category.toLowerCase() !== filters.category.toLowerCase()
+      vehicle.category.trim().toLowerCase() !== filters.category.trim().toLowerCase()
     ) {
       return false;
     }
@@ -554,7 +556,7 @@ export function filterAndSortVehicles(
     }
 
     if (needle) {
-      const haystack = [
+      const haystack = normalizeFleetSearch([
         vehicle.plate_number,
         vehicle.brand,
         vehicle.model,
@@ -562,10 +564,10 @@ export function filterAndSortVehicles(
         vehicle.category,
         vehicle.model_year !== null ? String(vehicle.model_year) : '',
       ]
-        .join(' ')
-        .toLowerCase();
-
-      if (!haystack.includes(needle)) {
+        .join(' '));
+      const compactPlate = normalizeFleetSearch(vehicle.plate_number).replace(/[^\p{L}\p{N}]/gu, '');
+      const matchesPlate = compactNeedle.length > 0 && compactPlate.includes(compactNeedle);
+      if (!matchesPlate && !terms.every(term => haystack.includes(term))) {
         return false;
       }
     }
@@ -574,7 +576,7 @@ export function filterAndSortVehicles(
   });
 
   const sorted = [...filtered];
-  sorted.sort((a, b) => {
+  const compare = (a: VehicleRecord, b: VehicleRecord): number => {
     switch (filters.sortBy) {
       case 'oldest':
         return a.created_at.localeCompare(b.created_at);
@@ -597,7 +599,8 @@ export function filterAndSortVehicles(
       default:
         return b.created_at.localeCompare(a.created_at);
     }
-  });
+  };
+  sorted.sort((a, b) => compare(a, b) || a.id.localeCompare(b.id));
 
   return sorted;
 }
@@ -637,4 +640,27 @@ export function computeFleetSummary(
     maintenanceCount,
     retiredCount,
   };
+}
+
+export function normalizeFleetSearch(value: string): string {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/** Keep filterable custom categories and collapse case/spacing variants. */
+export function fleetCategoryChoices(vehicles: readonly VehicleRecord[], presets: readonly string[]): string[] {
+  const choices = new Map<string, string>();
+  for (const value of [...presets, ...vehicles.map(v => v.category)]) {
+    const trimmed = value.trim();
+    const key = trimmed.toLowerCase();
+    if (key && key !== 'all' && !choices.has(key)) choices.set(key, trimmed);
+  }
+  return [...choices.values()];
+}
+
+export function fleetPage<T>(rows: readonly T[], requestedPage: number, pageSize = 25) {
+  const size = Number.isSafeInteger(pageSize) && pageSize > 0 ? pageSize : 25;
+  const pageCount = Math.max(1, Math.ceil(rows.length / size));
+  const page = Math.min(pageCount, Math.max(1, Number.isSafeInteger(requestedPage) ? requestedPage : 1));
+  const start = (page - 1) * size;
+  return { page, pageCount, first: rows.length ? start + 1 : 0, last: Math.min(start + size, rows.length), rows: rows.slice(start, start + size) };
 }
