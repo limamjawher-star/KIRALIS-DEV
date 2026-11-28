@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NAV_ITEMS, type ModuleKey, type NavItemConfig } from '@/lib/navigation';
-import type { SupportedLocale } from '@/lib/currency';
 import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { NavIcon } from '@/components/ui/nav-icon';
 import { cn } from '@/lib/utils';
@@ -18,16 +17,10 @@ export interface MobileBottomNavProps {
 
 const PRIMARY_MOBILE_KEYS: readonly ModuleKey[] = [
   'dashboard',
+  'reservations',
   'vehicles',
   'customers',
-  'settings',
 ];
-
-const MENU_LABEL_BY_LOCALE: Record<SupportedLocale, string> = {
-  fr: 'Menu',
-  en: 'More',
-  ar: 'القائمة',
-};
 
 function isRouteActive(pathname: string, item: NavItemConfig): boolean {
   if (item.href === '/') {
@@ -41,7 +34,7 @@ export function MobileBottomNav({
   menuOpen,
 }: MobileBottomNavProps) {
   const pathname = usePathname();
-  const { dict, locale } = useAppPreferences();
+  const { dict } = useAppPreferences();
 
   const primaryItems = PRIMARY_MOBILE_KEYS.map(
     (key) => NAV_ITEMS.find((item) => item.key === key)!
@@ -120,7 +113,7 @@ export function MobileBottomNav({
             <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
           </span>
           <span className="max-w-full truncate leading-none">
-            {MENU_LABEL_BY_LOCALE[locale]}
+            More
           </span>
         </button>
       </div>
