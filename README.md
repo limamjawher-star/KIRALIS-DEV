@@ -43,3 +43,5 @@ Production source is `main`. Review the actual GitHub Actions checks, Vercel dep
 - [Maintenance gates](docs/maintenance-release-gates.md)
 - [Team and settings gates](docs/team-settings-release-gates.md)
 - [Platform hardening gates](docs/platform-hardening-release-gates.md)
+
+- [Commercial pilot plan](docs/commercial-pilot-plan.md)
