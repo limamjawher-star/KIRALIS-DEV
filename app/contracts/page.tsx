@@ -8,7 +8,7 @@ import { listAgencyVehicles } from '@/lib/vehicles/server';
 import { listAgencyCustomers } from '@/lib/customers/server';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Contrats — KIRALIS' };
+export const metadata: Metadata = { title: 'Contracts — KIRALIS' };
 
 export default async function ContractsPage() {
   const { activeAgency, activeMembership } = await requireActiveAgencyContext();
@@ -21,7 +21,7 @@ export default async function ContractsPage() {
   ]);
   return (
     <ContractsWorkspace
-      key={activeAgency.id}
+      key={`${activeAgency.id}:${activeMembership.role}`}
       agency={activeAgency}
       role={activeMembership.role}
       initialContracts={registry.contracts}
@@ -33,6 +33,7 @@ export default async function ContractsPage() {
       limited={registry.limited}
       initialError={registry.error || reservations.error || fleet.error || customers.error}
       reservations={reservations.reservations}
+      reservationsLimited={reservations.limited}
       vehicles={fleet.vehicles}
       customers={customers.customers}
     />

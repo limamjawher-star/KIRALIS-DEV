@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import {
-  eligibleHandover,isMissingInspectionTable,validateHandoverDraft,
+  eligibleHandover,isMissingInspectionTable,validateHandoverDraft,inspectionInteger,compareInspections,type HandoverInspection,
 } from './domain';
 
 const valid = {
@@ -115,4 +115,24 @@ test('The inspection UI has no fake customer signature or insecure public file u
   assert.doesNotMatch(view,/upload\(|getPublicUrl\(|customerSignature\s*:/);
   assert.match(page,/listAgencyHandovers/);
   assert.match(sql,/no_public_trigger_rpc/);
+});
+
+
+test('Inspection numeric input never treats blanks or fractions as zero',()=>{
+  for(const value of ['', ' ', '1.5', '-1', '1e2']) assert.equal(inspectionInteger(value),null);
+  assert.equal(inspectionInteger('0'),0);
+  assert.equal(inspectionInteger('12500'),12500);
+});
+test('Pickup and return comparison is scoped, factual and rejects backwards mileage',()=>{
+  const pickup={agency_id:'a',reservation_id:'r',inspection_kind:'pickup',odometer_km:7500,fuel_percent:80,keys_count:2,documents_present:true,exterior_condition:'good',interior_condition:'good'} as HandoverInspection;
+  const returned={...pickup,inspection_kind:'return',odometer_km:7800,fuel_percent:45,keys_count:1,documents_present:false,exterior_condition:'damage'} as HandoverInspection;
+  assert.deepEqual(compareInspections(pickup,returned),{distanceKm:300,fuelChangePoints:-35,keysChange:-1,documentsMissingOnReturn:true,conditionChanged:true});
+  assert.equal(compareInspections(pickup,{...returned,agency_id:'b'}),null);
+  assert.equal(compareInspections(pickup,{...returned,odometer_km:7499}),null);
+});
+test('Changing a booking resets inspection observations and attestation',()=>{
+  const view=read('components/contracts/handover-workspace.tsx');
+  assert.match(view,/resetFields\(\);setReservationId\(id\)/);
+  assert.match(view,/documentsPresent:documents===''\?null/);
+  assert.match(view,/validateHandoverDraft\(/);
 });

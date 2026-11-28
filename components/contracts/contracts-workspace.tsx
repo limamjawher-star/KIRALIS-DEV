@@ -16,6 +16,8 @@ import { HandoverWorkspace } from '@/components/contracts/handover-workspace';
 import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { cn } from '@/lib/utils';
+import { fleetPage } from '@/lib/vehicles/validation';
+import { matchesReservationSearch } from '@/lib/reservations/domain';
 
 type ContractCopy = {
   title: string; subtitle: string; privateDraft: string; newDraft: string;
@@ -55,6 +57,7 @@ export interface ContractsWorkspaceProps {
   agency: AgencyRecord;
   role: AgencyRole;
   reservations: ReservationRow[];
+  reservationsLimited?: boolean;
   vehicles: VehicleRecord[];
   customers: CustomerRecord[];
   initialContracts: RentalContractDraft[];
@@ -66,10 +69,10 @@ export interface ContractsWorkspaceProps {
   inspectionLimited: boolean;
   inspectionError: string | null;
 }
-const PANEL = 'min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
+const PANEL = 'min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_2px_12px_-7px_rgba(15,23,42,.15)] dark:border-slate-800 dark:bg-[#111827]';
 
 export function ContractsWorkspace({
-  agency, role, reservations, vehicles, customers,
+  agency, role, reservations, vehicles, customers, reservationsLimited = false,
   initialContracts, schemaReady, limited, initialError,
   initialInspections, inspectionSchemaReady, inspectionLimited, inspectionError,
 }: ContractsWorkspaceProps) {
@@ -83,6 +86,10 @@ export function ContractsWorkspace({
   const [refreshing, setRefreshing] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const savingRef = React.useRef(false);
+  const refreshRef = React.useRef<AbortController | null>(null);
+  const [search,setSearch] = React.useState('');
+  const [page,setPage] = React.useState(1);
+  React.useEffect(()=>()=>{refreshRef.current?.abort();refreshRef.current=null;},[]);
   const [open, setOpen] = React.useState(false);
   const [selectedId, setSelectedId] = React.useState('');
   const canCreate = ready && (role === 'owner' || role === 'manager');
@@ -102,6 +109,11 @@ export function ContractsWorkspace({
     const c=byCustomer.get(id);
     return c ? (c.customer_type==='corporate' ? c.company_name||c.full_name : c.full_name) : '—';
   };
+  const filtered = contracts.filter(contract=>{
+    const booking=byReservation.get(contract.reservation_id);
+    return matchesReservationSearch([contract.contract_number,booking?.reference_code,booking?vehicleName(booking.vehicle_id):null,booking?customerName(booking.customer_id):null],search);
+  });
+  const visiblePage = fleetPage(filtered,page);
   const intlLocale = locale==='ar'?'ar-TN':locale==='en'?'en-GB':'fr-TN';
   const fmtDate = (iso:string) => {
     try {
@@ -113,28 +125,31 @@ export function ContractsWorkspace({
   };
 
   async function refresh() {
-    if(refreshing)return;
+    if(refreshRef.current||savingRef.current)return;
+    const controller=new AbortController();refreshRef.current=controller;
     setRefreshing(true);setError(null);
     try {
-      const res=await fetch('/api/contracts',{cache:'no-store'});
+      const res=await fetch('/api/contracts',{cache:'no-store',signal:controller.signal});
       const data=await res.json().catch(()=>null) as {
         ok?:boolean;agencyId?:string;contracts?:RentalContractDraft[];
         schemaReady?:boolean;limited?:boolean;error?:string;
       }|null;
-      if(!res.ok||!data?.ok||data.agencyId!==agency.id||!Array.isArray(data.contracts))
+      if(controller.signal.aborted||refreshRef.current!==controller)return;
+      if(!res.ok||!data?.ok||data.agencyId!==agency.id||!Array.isArray(data.contracts)||data.contracts.some(row=>row.agency_id!==agency.id))
         setError(data?.error||copy.errorPrefix);
       else {
         setContracts(data.contracts);
         setReady(Boolean(data.schemaReady));
         setLimitedNow(Boolean(data.limited));
       }
-    }catch {setError(copy.errorPrefix);}
-    finally{setRefreshing(false);}
+    }catch {if(!controller.signal.aborted)setError(copy.errorPrefix);}
+    finally{if(refreshRef.current===controller){refreshRef.current=null;setRefreshing(false);}}
   }
   async function createDraft(event: React.FormEvent) {
     event.preventDefault();
     if(!canCreate||!selectedId||savingRef.current)return;
     savingRef.current=true;setSaving(true);setError(null);setSuccess('');
+    refreshRef.current?.abort();refreshRef.current=null;setRefreshing(false);
     try{
       const response=await fetch('/api/contracts',{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -147,15 +162,17 @@ export function ContractsWorkspace({
         setError(data?.error||copy.errorPrefix);
         return;
       }
-      setContracts(prev=>[data.contract!,...prev]);
+      if(data.contract.agency_id!==agency.id||data.contract.reservation_id!==selectedId){setError('Unexpected contract response. Refresh before continuing.');return;}
+      setContracts(prev=>[data.contract!,...prev.filter(row=>row.id!==data.contract!.id)]);
+      setPage(1);setSearch('');
       setSelectedId('');setOpen(false);setSuccess(copy.success);
     }catch{setError(copy.errorPrefix);}
     finally{savingRef.current=false;setSaving(false);}
   }
 
   return (
-    <main className="min-w-0 space-y-4 pb-8 sm:space-y-5">
-      <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-indigo-50/60 p-5 dark:border-slate-800 dark:from-[#101827] dark:to-[#17213e]">
+    <div className="min-w-0 space-y-4 pb-8 sm:space-y-5">
+      <section className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/20">
             <FileText className="h-5 w-5" aria-hidden="true"/>
@@ -185,7 +202,8 @@ export function ContractsWorkspace({
 
       {error?<AlertBanner variant="error">{error}</AlertBanner>:null}
       {success?<AlertBanner variant="success">{success}</AlertBanner>:null}
-      {!ready?<AlertBanner variant="warning">
+      {reservationsLimited?<AlertBanner variant="warning">Booking readiness includes only the latest 500 reservations; older bookings may be absent.</AlertBanner>:null}
+      {!ready&&!error?<AlertBanner variant="warning">
         <strong>{copy.migrationMissing}.</strong> {copy.migrationNote}
       </AlertBanner>:null}
       {limitedNow?<AlertBanner variant="warning">{copy.incomplete}</AlertBanner>:null}
@@ -201,7 +219,7 @@ export function ContractsWorkspace({
             <item.icon className="h-4 w-4 text-indigo-500"/>
           </div>
           <p className="mt-3 font-display text-3xl font-bold text-slate-950 dark:text-white">
-            {new Intl.NumberFormat(intlLocale).format(item.value)}
+            {error?'—':new Intl.NumberFormat(intlLocale).format(item.value)}
           </p>
         </div>)}
       </div>
@@ -217,12 +235,13 @@ export function ContractsWorkspace({
               <ShieldCheck className="h-3.5 w-3.5"/>{copy.privateDraft}
             </span>
           </div>
-          {contracts.length===0?<div className="flex flex-col items-center gap-2 px-5 py-12 text-center">
+          <div className="border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-950/40"><input type="search" aria-label="Search contract drafts" placeholder="Search contract, booking, vehicle or customer" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900" /></div>
+          {filtered.length===0?<div className="flex flex-col items-center gap-2 px-5 py-12 text-center">
             <FileText className="h-8 w-8 text-slate-300 dark:text-slate-600" aria-hidden="true"/>
-            <p className="text-sm font-semibold text-slate-700 dark:text-white">{copy.noExisting}</p>
+            <p className="text-sm font-semibold text-slate-700 dark:text-white">{error?'Contract data may be unavailable.':search?'No matching drafts.':copy.noExisting}</p>
             <p className="max-w-sm text-xs text-slate-500 dark:text-slate-400">{ready?copy.registerNote:copy.migrationNote}</p>
           </div>:<div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {contracts.map(contract=>{
+            {visiblePage.rows.map(contract=>{
               const booking=byReservation.get(contract.reservation_id);
               return <div key={contract.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
@@ -237,7 +256,7 @@ export function ContractsWorkspace({
                 {booking && ['confirmed','active','completed'].includes(booking.status) ? <Link
                   href={`/contracts/preview/${booking.id}`}
                   className="inline-flex min-h-9 items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
-                  {locale === 'fr' ? 'Fiche à imprimer' : locale === 'ar' ? 'ورقة للطباعة' : 'Print preparation sheet'}
+                  Print preparation sheet
                 </Link> : null}
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                   <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true"/>{contract.status==='draft'?copy.privateDraft:contract.status}
@@ -245,6 +264,7 @@ export function ContractsWorkspace({
               </div>;
             })}
           </div>}
+          {filtered.length>0?<nav aria-label="Contract pagination" className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-5 py-3 text-xs dark:border-slate-800"><span>{visiblePage.first}–{visiblePage.last} of {filtered.length}</span><div className="flex gap-2"><button type="button" disabled={visiblePage.page<=1} onClick={()=>setPage(visiblePage.page-1)} className="rounded-md border px-3 py-2 disabled:opacity-40">Previous</button><button type="button" disabled={visiblePage.page>=visiblePage.pageCount} onClick={()=>setPage(visiblePage.page+1)} className="rounded-md border px-3 py-2 disabled:opacity-40">Next</button></div></nav>:null}
         </section>
         <section className={PANEL}>
           <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
@@ -277,7 +297,7 @@ export function ContractsWorkspace({
               <label htmlFor="contract-reservation" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
                 {copy.selectReservation}
               </label>
-              <select id="contract-reservation" required value={selectedId}
+              <select id="contract-reservation" required disabled={saving} value={selectedId}
                 onChange={e=>setSelectedId(e.target.value)}
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                 <option value="">—</option>
@@ -313,6 +333,6 @@ export function ContractsWorkspace({
         <p className="flex-1 leading-relaxed">{copy.legalNotice}</p>
         <Link href="/reservations" className="inline-flex shrink-0 items-center gap-1 font-semibold underline underline-offset-2">{copy.openBookings}<ArrowRight className="h-3 w-3 rtl:rotate-180"/></Link>
       </div>
-    </main>
+    </div>
   );
 }

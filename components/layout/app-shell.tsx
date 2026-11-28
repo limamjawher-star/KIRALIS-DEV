@@ -41,7 +41,7 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-[var(--kiralis-canvas)] text-slate-950 dark:text-slate-100">
+    <div className="kiralis-shell flex min-h-screen bg-[var(--kiralis-canvas)] text-slate-950 dark:text-slate-100">
       <a href="#main-content" className="sr-only z-[70] rounded-md bg-white px-4 py-3 font-semibold text-indigo-700 focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:ring-2 focus:ring-indigo-600 dark:bg-slate-900 dark:text-indigo-300">Skip to main content</a>
       <Sidebar
         collapsed={sidebarCollapsed}
@@ -50,7 +50,7 @@ export function AppShell({
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="kiralis-shell-content flex min-w-0 flex-1 flex-col">
         <Topbar
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           userEmail={userEmail}

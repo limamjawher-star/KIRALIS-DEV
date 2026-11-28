@@ -105,3 +105,16 @@ export function isMissingInspectionTable(error: {code?:string;message?:string}|n
   return error.code === '42P01' || error.code === 'PGRST205' ||
     /could not find the table.*vehicle_handover_inspections|relation .*vehicle_handover_inspections.*does not exist/i.test(error.message??'');
 }
+
+/** Blank form values must never be silently converted to zero. */
+export function inspectionInteger(value: string): number | null {
+  if (!/^\d+$/.test(value.trim())) return null;
+  const number = Number(value);
+  return Number.isSafeInteger(number) ? number : null;
+}
+
+/** Operational comparison only; never calculates charges or infers new damage. */
+export function compareInspections(pickup: HandoverInspection, returned: HandoverInspection) {
+  if (pickup.agency_id !== returned.agency_id || pickup.reservation_id !== returned.reservation_id || pickup.inspection_kind !== 'pickup' || returned.inspection_kind !== 'return' || returned.odometer_km < pickup.odometer_km) return null;
+  return { distanceKm: returned.odometer_km - pickup.odometer_km, fuelChangePoints: returned.fuel_percent - pickup.fuel_percent, keysChange: returned.keys_count - pickup.keys_count, documentsMissingOnReturn: pickup.documents_present && !returned.documents_present, conditionChanged: pickup.exterior_condition !== returned.exterior_condition || pickup.interior_condition !== returned.interior_condition };
+}

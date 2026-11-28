@@ -36,16 +36,17 @@ const EN_COPY: PreviewCopy = {
   };
 const COPY: Record<'fr'|'en'|'ar',PreviewCopy> = {fr:EN_COPY,en:EN_COPY,ar:EN_COPY};
 
-type Props = { agency:AgencyRecord; booking:ReservationRow;
-  vehicle:VehicleRecord; customer:CustomerRecord; };
+type Props = { agency:AgencyRecord; booking:Pick<ReservationRow, 'id' | 'reference_code' | 'status' | 'vehicle_id' | 'customer_id' | 'pickup_at' | 'return_at' | 'pickup_location' | 'return_location' | 'currency_code' | 'total_minor' | 'deposit_minor'>;
+  vehicle:Pick<VehicleRecord, 'brand' | 'model' | 'plate_number' | 'odometer_km' | 'insurance_expires_on'>; customer:Pick<CustomerRecord, 'customer_type' | 'company_name' | 'full_name' | 'phone' | 'email' | 'country_code'>; };
 export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) {
   const {locale}=useAppPreferences();
   const c=COPY[locale];
   const loc=locale==='ar'?'ar-TN':locale==='en'?'en-GB':'fr-TN';
-  const date=(value:string)=>new Intl.DateTimeFormat(loc,{
-    dateStyle:'full',timeStyle:'short',timeZone:agency.timezone||'Africa/Tunis',
-  }).format(new Date(value));
-  const currency=(minor:number)=>agency.currency_code==='TND'
+  const date=(value:string)=>{
+    try { return new Intl.DateTimeFormat(loc,{dateStyle:'full',timeStyle:'short',timeZone:agency.timezone||'Africa/Tunis'}).format(new Date(value)); }
+    catch { return value; }
+  };
+  const currency=(minor:number)=>booking.currency_code==='TND'
     ?formatTndFromMillimes(minor,locale):'—';
   const recipient=customer.customer_type==='corporate'
     ? customer.company_name||customer.full_name : customer.full_name;
@@ -56,9 +57,16 @@ export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) 
     </div>
   );
   return (
-    <main className="mx-auto w-full max-w-[950px] space-y-5 pb-12">
+    <div className="mx-auto w-full max-w-[950px] space-y-5 pb-12 print:max-w-none print:space-y-0 print:pb-0">
       <style>{`@media print {
         .kiralis-no-print {display:none!important}
+        body:has(.kiralis-print-area) .kiralis-shell > :not(.kiralis-shell-content),
+        body:has(.kiralis-print-area) .kiralis-shell-content > :not(#main-content) {display:none!important}
+        body:has(.kiralis-print-area) .kiralis-shell,
+        body:has(.kiralis-print-area) .kiralis-shell-content,
+        body:has(.kiralis-print-area) #main-content {display:block!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:white!important}
+        .kiralis-print-area header,.kiralis-print-area section,.kiralis-print-area footer {break-inside:avoid}
+        .kiralis-print-area {overflow:visible!important}
         .kiralis-print-area {border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;max-width:none!important}
         body {background:white!important;color:#111827!important}
         .kiralis-print-area * {print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -118,6 +126,7 @@ export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) 
             <h2 className="mb-3 text-sm font-extrabold text-slate-900">{c.rentalDetails}</h2>
             {row(c.pickup,date(booking.pickup_at))}
             {row(c.return,date(booking.return_at))}
+            {row('Agency timezone',agency.timezone||'Africa/Tunis')}
             {row(c.pickupPlace,booking.pickup_location)}
             {row(c.returnPlace,booking.return_location)}
           </section>
@@ -136,6 +145,6 @@ export function RentalAgreementPreview({agency,booking,vehicle,customer}:Props) 
           <p className="mt-3 font-semibold text-slate-700">{c.notPaid}</p>
         </footer>
       </article>
-    </main>
+    </div>
   );
 }

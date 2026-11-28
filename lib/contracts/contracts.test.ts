@@ -71,3 +71,13 @@ test('Read-only database verification checks forced RLS and least privilege',()=
   assert.match(sql,/trigger_helpers_not_publicly_executable/);
   assert.doesNotMatch(sql,/\b(?:INSERT INTO|UPDATE public\.|DELETE FROM public\.|DROP TABLE)\b/i);
 });
+
+
+test('Preparation print excludes workspace navigation and uses booked currency',()=>{
+  const view=read('components/contracts/rental-agreement-preview.tsx');
+  const shell=read('components/layout/app-shell.tsx');
+  assert.match(shell,/kiralis-shell-content/);
+  assert.match(view,/kiralis-shell-content > :not\(#main-content\)/);
+  assert.match(view,/booking.currency_code==='TND'/);
+  assert.match(view,/Non-binding preview/);
+});

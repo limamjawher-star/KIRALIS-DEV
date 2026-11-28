@@ -10,7 +10,7 @@ import type { CustomerRecord } from '@/lib/customers/types';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'Fiche de préparation de location — KIRALIS',
+  title: 'Rental preparation sheet — KIRALIS',
 };
 
 export default async function RentalPreparationPage({
@@ -21,25 +21,25 @@ export default async function RentalPreparationPage({
   if(!isValidUuid(reservationId))notFound();
   const supabase=await createSupabaseServerClient();
   const {data:reservation,error:resError}=await supabase.from('reservations')
-    .select('*')
+     .select('id, reference_code, status, vehicle_id, customer_id, pickup_at, return_at, pickup_location, return_location, currency_code, total_minor, deposit_minor')
     .eq('agency_id',activeAgency.id)
     .eq('id',reservationId)
     .maybeSingle();
   if(resError||!reservation||!['confirmed','active','completed'].includes(reservation.status))notFound();
 
   const [vehicleResult,customerResult]=await Promise.all([
-    supabase.from('vehicles').select('*')
+    supabase.from('vehicles').select('brand, model, plate_number, odometer_km, insurance_expires_on')
       .eq('agency_id',activeAgency.id).eq('id',reservation.vehicle_id).maybeSingle(),
-    supabase.from('customers').select('*')
+    supabase.from('customers').select('customer_type, company_name, full_name, phone, email, country_code')
       .eq('agency_id',activeAgency.id).eq('id',reservation.customer_id).maybeSingle(),
   ]);
   if(vehicleResult.error||customerResult.error||!vehicleResult.data||!customerResult.data)notFound();
   return (
     <RentalAgreementPreview
       agency={activeAgency}
-      booking={reservation as ReservationRow}
-      vehicle={vehicleResult.data as VehicleRecord}
-      customer={customerResult.data as CustomerRecord}
+      booking={reservation as Pick<ReservationRow, 'id' | 'reference_code' | 'status' | 'vehicle_id' | 'customer_id' | 'pickup_at' | 'return_at' | 'pickup_location' | 'return_location' | 'currency_code' | 'total_minor' | 'deposit_minor'>}
+      vehicle={vehicleResult.data as Pick<VehicleRecord, 'brand' | 'model' | 'plate_number' | 'odometer_km' | 'insurance_expires_on'>}
+      customer={customerResult.data as Pick<CustomerRecord, 'customer_type' | 'company_name' | 'full_name' | 'phone' | 'email' | 'country_code'>}
     />
   );
 }
