@@ -44,3 +44,7 @@ Production source is `main`. Review the actual GitHub Actions checks, Vercel dep
 - [Platform hardening gates](docs/platform-hardening-release-gates.md)
 
 - [Commercial pilot plan](docs/commercial-pilot-plan.md)
+
+### Commercial pilot
+
+See [first customer pilot runbook](docs/first-customer-pilot-runbook.md) for administrator activation, optional commercial-eligible hosting, external authentication email setup and pilot acceptance. The optional Netlify configuration does not switch the current deployment automatically.

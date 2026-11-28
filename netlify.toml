@@ -1,0 +1,9 @@
+# Optional commercial hosting candidate. Import manually; no deployment or domain switch is automatic.
+# Keep SSR, middleware and API routes via Netlify's auto-detected Next.js adapter.
+[build]
+  command = "bun install --frozen-lockfile && bun run build"
+  publish = ".next"
+
+[build.environment]
+  BUN_VERSION = "1.4.5"
+  BUN_FLAGS = "--frozen-lockfile"
