@@ -1,29 +1,13 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Building2,
-  CheckCircle2,
-  Globe,
-  Loader2,
-  ShieldCheck,
-} from 'lucide-react';
+import { Building2, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { AuthAlert } from '@/components/auth/auth-alert';
-import { Button } from '@/components/ui/button';
-import {
-  FormField,
-  INPUT_BASE_CLASSES,
-  getInputStateClasses,
-} from '@/components/ui/form-field';
-import { Surface } from '@/components/ui/surface';
 import { SUPPORTED_COUNTRIES } from '@/lib/agency/types';
 import {
-  DEFAULT_ONBOARDING_VALUES,
-  slugifyAgencyName,
-  validateOnboardingAgencyInput,
-  type OnboardingAgencyInput,
-  type OnboardingField,
+  DEFAULT_ONBOARDING_VALUES, slugifyAgencyName, validateOnboardingAgencyInput,
+  type OnboardingAgencyInput, type OnboardingField,
   type OnboardingFieldErrors,
 } from '@/lib/agency/validation';
 import { cn } from '@/lib/utils';
@@ -32,545 +16,152 @@ export interface AgencyOnboardingFormProps {
   defaultEmail?: string | null;
   isFirstAgency: boolean;
 }
+type OnboardingApiResponse = {
+  ok:boolean;
+  agency?:{id:string;name:string;slug:string};
+  role?:'owner';redirectTo?:string;error?:string;fieldErrors?:OnboardingFieldErrors;
+};
 
-interface OnboardingApiResponse {
-  ok: boolean;
-  agency?: {
-    id: string;
-    name: string;
-    slug: string;
-  };
-  role?: 'owner';
-  redirectTo?: string;
-  error?: string;
-  fieldErrors?: OnboardingFieldErrors;
-}
+const INPUT='min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+const LABEL='mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200';
 
-export function AgencyOnboardingForm({
-  defaultEmail = null,
-  isFirstAgency,
-}: AgencyOnboardingFormProps) {
-  const router = useRouter();
-  const submittingRef = useRef(false);
+type FormItem = {
+  field:OnboardingField; label:string; placeholder?:string;
+  required?:boolean; type?:string; autoComplete?:string;span?:boolean;
+};
+const FIELDS: readonly FormItem[] = [
+  {field:'name',label:'Agency name',required:true,placeholder:'e.g. Atlas Mobility',autoComplete:'organization'},
+  {field:'legalName',label:'Legal business name',placeholder:'Optional'},
+  {field:'slug',label:'Workspace ID',required:true,placeholder:'atlas-mobility'},
+  {field:'taxId',label:'Tax registration number',placeholder:'Optional'},
+  {field:'email',label:'Business email',required:true,type:'email',placeholder:'hello@agency.com',autoComplete:'email'},
+  {field:'phone',label:'Phone',required:true,type:'tel',placeholder:'+216 71 000 000',autoComplete:'tel'},
+  {field:'city',label:'City',required:true,placeholder:'Tunis',autoComplete:'address-level2'},
+  {field:'address',label:'Business address',required:true,placeholder:'Street and building',autoComplete:'street-address',span:true},
+];
 
-  const [values, setValues] = useState<OnboardingAgencyInput>({
-    ...DEFAULT_ONBOARDING_VALUES,
-    email: defaultEmail ?? '',
-  });
-  const [slugTouched, setSlugTouched] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<OnboardingFieldErrors>({});
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [createdAgencyName, setCreatedAgencyName] = useState<string | null>(
-    null
-  );
+export function AgencyOnboardingForm({defaultEmail=null,isFirstAgency}:AgencyOnboardingFormProps) {
+  const router=useRouter();
+  const busyRef=React.useRef(false);
+  const [values,setValues]=React.useState<OnboardingAgencyInput>(()=>({
+    ...DEFAULT_ONBOARDING_VALUES,email:defaultEmail??'',
+  }));
+  const [slugTouched,setSlugTouched]=React.useState(false);
+  const [fieldErrors,setFieldErrors]=React.useState<OnboardingFieldErrors>({});
+  const [error,setError]=React.useState('');
+  const [saved,setSaved]=React.useState('');
+  const [submitting,setSubmitting]=React.useState(false);
 
-  function clearFieldError(field: OnboardingField) {
-    setFieldErrors((prev) => {
-      if (!prev[field]) return prev;
-      const next = { ...prev };
-      delete next[field];
+  function edit<K extends OnboardingField>(field:K,value:OnboardingAgencyInput[K]) {
+    setValues(previous=>{
+      const next={...previous,[field]:value};
+      if(field==='name'&&!slugTouched)next.slug=slugifyAgencyName(String(value));
       return next;
     });
+    if(field==='slug')setSlugTouched(true);
+    setFieldErrors(previous=>({...previous,[field]:undefined}));
+    setError('');
   }
-
-  function handleNameChange(nextName: string) {
-    setValues((prev) => ({
-      ...prev,
-      name: nextName,
-      slug: slugTouched ? prev.slug : slugifyAgencyName(nextName),
-    }));
-    clearFieldError('name');
-    if (!slugTouched) {
-      clearFieldError('slug');
-    }
-    setServerError(null);
-  }
-
-  function handleSlugChange(nextSlug: string) {
-    setSlugTouched(true);
-    setValues((prev) => ({
-      ...prev,
-      slug: nextSlug.toLowerCase().replace(/\s+/g, '-'),
-    }));
-    clearFieldError('slug');
-    setServerError(null);
-  }
-
-  function updateField<K extends OnboardingField>(
-    field: K,
-    nextValue: OnboardingAgencyInput[K]
-  ) {
-    setValues((prev) => ({ ...prev, [field]: nextValue }));
-    clearFieldError(field);
-    setServerError(null);
-  }
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function save(event:React.FormEvent){
     event.preventDefault();
-
-    if (submittingRef.current || isSubmitting || createdAgencyName) {
+    if(busyRef.current||saved)return;
+    const checked=validateOnboardingAgencyInput(values);
+    if(!checked.valid){
+      setFieldErrors(checked.errors);
+      setError('Check the highlighted fields.');
       return;
     }
-
-    const clientCheck = validateOnboardingAgencyInput(values);
-    if (!clientCheck.valid) {
-      setFieldErrors(clientCheck.errors);
-      setServerError(
-        'Veuillez vérifier et compléter les champs obligatoires signalés ci-dessous.'
-      );
-      return;
-    }
-
-    submittingRef.current = true;
-    setIsSubmitting(true);
-    setServerError(null);
-    setFieldErrors({});
-
-    try {
-      const response = await fetch('/api/onboarding/agency', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(values),
+    busyRef.current=true;setSubmitting(true);setError('');setFieldErrors({});
+    try{
+      const response=await fetch('/api/onboarding/agency',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(values),
       });
-
-      const payload = (await response.json().catch(() => null)) as
-        | OnboardingApiResponse
-        | null;
-
-      if (!response.ok || !payload?.ok) {
-        if (payload?.fieldErrors) {
-          setFieldErrors(payload.fieldErrors);
-        }
-        setServerError(
-          payload?.error ??
-            'Une erreur est survenue lors de la création de votre agence. Veuillez réessayer.'
-        );
-        submittingRef.current = false;
-        setIsSubmitting(false);
+      const data=await response.json().catch(()=>null) as OnboardingApiResponse|null;
+      if(!response.ok||!data?.ok){
+        setError(data?.error||'Could not create your agency. Try again.');
+        if(data?.fieldErrors)setFieldErrors(data.fieldErrors);
         return;
       }
-
-      setCreatedAgencyName(payload.agency?.name ?? values.name.trim());
-      router.replace(payload.redirectTo ?? '/');
+      setSaved(data.agency?.name??values.name.trim());
+      router.replace(data.redirectTo??'/');
       router.refresh();
-    } catch {
-      setServerError(
-        'Impossible de joindre le serveur. Vérifiez votre connexion internet et réessayez.'
-      );
-      submittingRef.current = false;
-      setIsSubmitting(false);
-    }
+    }catch{setError('Connection failed. Please try again.');}
+    finally{busyRef.current=false;setSubmitting(false);}
   }
 
-  const slugPreview = values.slug.trim() || 'votre-agence';
-
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5 sm:space-y-6">
-      {serverError ? (
-        <AuthAlert variant="error" title="Création impossible">
-          {serverError}
-        </AuthAlert>
-      ) : null}
-
-      {createdAgencyName ? (
-        <AuthAlert variant="success" title="Agence créée avec succès">
-          <p>
-            L’agence <strong>{createdAgencyName}</strong> est prête et vous avez
-            été désigné en tant que <strong>Propriétaire</strong>. Redirection
-            vers votre tableau de bord…
-          </p>
-        </AuthAlert>
-      ) : null}
-
-      {/* Section 1: Agency identity */}
-      <Surface padded className="space-y-5">
-        <div className="flex items-start gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800/80">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-blue-50/80 text-blue-700 dark:border-blue-900/70 dark:bg-blue-950/60 dark:text-blue-300">
-            <Building2 className="h-4 w-4" aria-hidden="true" />
+    <form onSubmit={save} noValidate className="space-y-4 pb-10">
+      {error?<AuthAlert variant="error">{error}</AuthAlert>:null}
+      {saved?<AuthAlert variant="success">Workspace created for <strong>{saved}</strong>. Opening your dashboard…</AuthAlert>:null}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#111827]">
+        <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
+            <Building2 className="h-5 w-5" aria-hidden="true"/>
           </span>
           <div>
-            <h2 className="font-display text-base font-semibold tracking-tight text-slate-950 dark:text-slate-50">
-              Identité et coordonnées de l’agence
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Ces informations créent votre espace agence isolé dans Supabase et
-              vous attribuent automatiquement le rôle de Propriétaire.
-            </p>
+            <h2 className="text-sm font-bold text-slate-950 dark:text-white">Business details</h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">One workspace for your rental agency and staff.</p>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FormField
-            id="agency-name"
-            label="Nom de l’agence"
-            required
-            errorText={fieldErrors.name}
-          >
-            <input
-              id="agency-name"
-              name="name"
-              type="text"
-              autoComplete="organization"
-              value={values.name}
-              onChange={(e) => handleNameChange(e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              placeholder="Ex. Atlas Mobility Tunis"
-              aria-invalid={Boolean(fieldErrors.name)}
-              aria-describedby={
-                fieldErrors.name ? 'agency-name-error' : undefined
-              }
-              className={cn(
-                INPUT_BASE_CLASSES,
-                getInputStateClasses(Boolean(fieldErrors.name))
-              )}
-            />
-          </FormField>
-
-          <FormField
-            id="agency-legal-name"
-            label="Nom légal / Raison sociale (optionnel)"
-            errorText={fieldErrors.legalName}
-          >
-            <input
-              id="agency-legal-name"
-              name="legalName"
-              type="text"
-              value={values.legalName ?? ''}
-              onChange={(e) => updateField('legalName', e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              placeholder="Ex. Atlas Mobility SARL"
-              aria-invalid={Boolean(fieldErrors.legalName)}
-              className={cn(
-                INPUT_BASE_CLASSES,
-                getInputStateClasses(Boolean(fieldErrors.legalName))
-              )}
-            />
-          </FormField>
-
-          <FormField
-            id="agency-slug"
-            label="Identifiant unique (slug)"
-            required
-            helperText={`Identifiant unique : ${slugPreview} (minuscules, chiffres et tirets uniquement).`}
-            errorText={fieldErrors.slug}
-          >
-            <input
-              id="agency-slug"
-              name="slug"
-              type="text"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              value={values.slug}
-              onChange={(e) => handleSlugChange(e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              placeholder="ex. atlas-mobility-tunis"
-              aria-invalid={Boolean(fieldErrors.slug)}
-              aria-describedby={
-                fieldErrors.slug ? 'agency-slug-error' : 'agency-slug-help'
-              }
-              className={cn(
-                INPUT_BASE_CLASSES,
-                'font-mono',
-                getInputStateClasses(Boolean(fieldErrors.slug))
-              )}
-            />
-          </FormField>
-
-          <FormField
-            id="agency-tax-id"
-            label="Matricule fiscal (optionnel)"
-            helperText="Ex. format tunisien 1234567/A/M/000."
-            errorText={fieldErrors.taxId}
-          >
-            <input
-              id="agency-tax-id"
-              name="taxId"
-              type="text"
-              value={values.taxId ?? ''}
-              onChange={(e) => updateField('taxId', e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              placeholder="Ex. 1234567/A/M/000"
-              aria-invalid={Boolean(fieldErrors.taxId)}
-              aria-describedby={
-                fieldErrors.taxId ? 'agency-tax-id-error' : 'agency-tax-id-help'
-              }
-              className={cn(
-                INPUT_BASE_CLASSES,
-                'font-mono',
-                getInputStateClasses(Boolean(fieldErrors.taxId))
-              )}
-            />
-          </FormField>
-
-          <FormField
-            id="agency-email"
-            label="E-mail professionnel"
-            required
-            errorText={fieldErrors.email}
-          >
-            <input
-              id="agency-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={values.email}
-              onChange={(e) => updateField('email', e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              placeholder="contact@agence.tn"
-              aria-invalid={Boolean(fieldErrors.email)}
-              aria-describedby={
-                fieldErrors.email ? 'agency-email-error' : undefined
-              }
-              className={cn(
-                INPUT_BASE_CLASSES,
-                getInputStateClasses(Boolean(fieldErrors.email))
-              )}
-            />
-          </FormField>
-
-          <FormField
-            id="agency-phone"
-            label="Téléphone"
-            required
-            errorText={fieldErrors.phone}
-          >
-            <input
-              id="agency-phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              value={values.phone}
-              onChange={(e) => updateField('phone', e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              placeholder="+216 71 000 000"
-              aria-invalid={Boolean(fieldErrors.phone)}
-              aria-describedby={
-                fieldErrors.phone ? 'agency-phone-error' : undefined
-              }
-              className={cn(
-                INPUT_BASE_CLASSES,
-                'font-mono tabular-nums',
-                getInputStateClasses(Boolean(fieldErrors.phone))
-              )}
-            />
-          </FormField>
-
-          <FormField
-            id="agency-city"
-            label="Ville"
-            required
-            errorText={fieldErrors.city}
-          >
-            <input
-              id="agency-city"
-              name="city"
-              type="text"
-              autoComplete="address-level2"
-              value={values.city}
-              onChange={(e) => updateField('city', e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              placeholder="Ex. Tunis"
-              aria-invalid={Boolean(fieldErrors.city)}
-              aria-describedby={
-                fieldErrors.city ? 'agency-city-error' : undefined
-              }
-              className={cn(
-                INPUT_BASE_CLASSES,
-                getInputStateClasses(Boolean(fieldErrors.city))
-              )}
-            />
-          </FormField>
-
-          <FormField
-            id="agency-country"
-            label="Pays"
-            required
-            errorText={fieldErrors.countryCode}
-          >
-            <select
-              id="agency-country"
-              name="countryCode"
-              value={values.countryCode}
-              onChange={(e) => updateField('countryCode', e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              aria-invalid={Boolean(fieldErrors.countryCode)}
-              className={cn(
-                INPUT_BASE_CLASSES,
-                getInputStateClasses(Boolean(fieldErrors.countryCode))
-              )}
-            >
-              {SUPPORTED_COUNTRIES.map((country) => (
-                <option key={country.code} value={country.code}>
-                  {country.labelFr} ({country.code})
-                </option>
-              ))}
+        <div className="grid gap-4 p-5 sm:grid-cols-2">
+          {FIELDS.map(item=><div key={item.field} className={item.span?'sm:col-span-2':''}>
+            <label htmlFor={`agency-${item.field}`} className={LABEL}>
+              {item.label}{item.required?' *':''}
+            </label>
+            <input id={`agency-${item.field}`} name={item.field}
+              value={String(values[item.field]??'')}
+              required={item.required}
+              type={item.type??'text'}
+              autoComplete={item.autoComplete}
+              disabled={submitting||Boolean(saved)}
+              placeholder={item.placeholder}
+              onChange={e=>edit(item.field,e.target.value)}
+              aria-invalid={Boolean(fieldErrors[item.field])}
+              aria-describedby={fieldErrors[item.field]?`agency-${item.field}-error`:undefined}
+              className={cn(INPUT,fieldErrors[item.field]&&'border-rose-500 focus:ring-rose-500/30')}/>
+            {fieldErrors[item.field]?<p id={`agency-${item.field}-error`} role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              {fieldErrors[item.field]}
+            </p>:null}
+            {item.field==='slug'&&!fieldErrors.slug?
+              <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">kiralis / {values.slug||'your-agency'}</p>:null}
+          </div>)}
+          <div>
+            <label htmlFor="agency-countryCode" className={LABEL}>Country *</label>
+            <select id="agency-countryCode" value={values.countryCode}
+              onChange={e=>edit('countryCode',e.target.value)}
+              disabled={submitting||Boolean(saved)} className={INPUT}>
+              {SUPPORTED_COUNTRIES.map(x=><option key={x.code} value={x.code}>{x.labelEn}</option>)}
             </select>
-          </FormField>
-
-          <FormField
-            id="agency-address"
-            label="Adresse"
-            required
-            errorText={fieldErrors.address}
-            className="md:col-span-2"
-          >
-            <input
-              id="agency-address"
-              name="address"
-              type="text"
-              autoComplete="street-address"
-              value={values.address}
-              onChange={(e) => updateField('address', e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              placeholder="Ex. Avenue Habib Bourguiba, Immeuble B, Tunis"
-              aria-invalid={Boolean(fieldErrors.address)}
-              aria-describedby={
-                fieldErrors.address ? 'agency-address-error' : undefined
-              }
-              className={cn(
-                INPUT_BASE_CLASSES,
-                getInputStateClasses(Boolean(fieldErrors.address))
-              )}
-            />
-          </FormField>
-        </div>
-      </Surface>
-
-      {/* Section 2: Regional defaults */}
-      <Surface padded className="space-y-5">
-        <div className="flex items-start gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800/80">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-            <Globe className="h-4 w-4" aria-hidden="true" />
-          </span>
+          </div>
           <div>
-            <h2 className="font-display text-base font-semibold tracking-tight text-slate-950 dark:text-slate-50">
-              Paramètres régionaux par défaut
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Préconfigurés pour la Tunisie : dinar tunisien à 3 décimales,
-              fuseau Africa/Tunis et interface en français.
+            <label htmlFor="agency-vatRatePercent" className={LABEL}>VAT rate (%)</label>
+            <input id="agency-vatRatePercent" type="text" inputMode="decimal"
+              value={values.vatRatePercent??''}
+              disabled={submitting||Boolean(saved)}
+              onChange={e=>edit('vatRatePercent',e.target.value)}
+              className={INPUT} aria-invalid={Boolean(fieldErrors.vatRatePercent)}/>
+            {fieldErrors.vatRatePercent?<p role="alert" className="mt-1 text-xs text-rose-600">{fieldErrors.vatRatePercent}</p>:null}
+          </div>
+        </div>
+      </section>
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
+        <div className="flex min-w-0 max-w-xl items-start gap-3">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-300"/>
+          <div>
+            <p className="text-sm font-bold text-slate-900 dark:text-white">Private agency workspace</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              {isFirstAgency?'You will be the Owner of this workspace.':'You will be the Owner of the new workspace.'}
+              {' '}Only your authorized staff can access its records. The current booking release uses TND with three decimal places.
             </p>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FormField id="default-currency" label="Devise et précision">
-            <input
-              id="default-currency"
-              type="text"
-              value="TND — 3 décimales (millimes)"
-              readOnly
-              disabled
-              className={cn(
-                INPUT_BASE_CLASSES,
-                'font-mono',
-                getInputStateClasses(false)
-              )}
-            />
-          </FormField>
-
-          <FormField id="default-timezone" label="Fuseau horaire">
-            <input
-              id="default-timezone"
-              type="text"
-              value="Africa/Tunis"
-              readOnly
-              disabled
-              className={cn(
-                INPUT_BASE_CLASSES,
-                'font-mono',
-                getInputStateClasses(false)
-              )}
-            />
-          </FormField>
-
-          <FormField id="default-locale" label="Langue par défaut">
-            <input
-              id="default-locale"
-              type="text"
-              value="Français (fr)"
-              readOnly
-              disabled
-              className={cn(INPUT_BASE_CLASSES, getInputStateClasses(false))}
-            />
-          </FormField>
-
-          <FormField
-            id="agency-vat"
-            label="TVA par défaut (%)"
-            helperText="Valeur par défaut configurable pour démonstration (non présentée comme règle légale universelle)."
-            errorText={fieldErrors.vatRatePercent}
-          >
-            <input
-              id="agency-vat"
-              name="vatRatePercent"
-              type="text"
-              inputMode="decimal"
-              value={values.vatRatePercent ?? '19'}
-              onChange={(e) => updateField('vatRatePercent', e.target.value)}
-              disabled={isSubmitting || Boolean(createdAgencyName)}
-              aria-invalid={Boolean(fieldErrors.vatRatePercent)}
-              aria-describedby={
-                fieldErrors.vatRatePercent
-                  ? 'agency-vat-error'
-                  : 'agency-vat-help'
-              }
-              className={cn(
-                INPUT_BASE_CLASSES,
-                'font-mono tabular-nums',
-                getInputStateClasses(Boolean(fieldErrors.vatRatePercent))
-              )}
-            />
-          </FormField>
-        </div>
-      </Surface>
-
-      {/* Footer actions */}
-      <Surface
-        variant="subtle"
-        padded
-        className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-          <ShieldCheck
-            className="h-4 w-4 shrink-0 text-blue-700 dark:text-blue-400"
-            aria-hidden="true"
-          />
-          <span>
-            Création atomique sécurisée par PostgreSQL RLS · Rôle attribué :
-            Propriétaire
-          </span>
-        </div>
-
-        <Button
-          type="submit"
-          variant="primary"
-          disabled={isSubmitting || Boolean(createdAgencyName)}
-          className="w-full sm:w-auto sm:min-w-[220px]"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Création de l’agence…</span>
-            </>
-          ) : createdAgencyName ? (
-            <>
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>Redirection…</span>
-            </>
-          ) : (
-            <span>
-              {isFirstAgency
-                ? 'Créer mon agence'
-                : 'Créer cette nouvelle agence'}
-            </span>
-          )}
-        </Button>
-      </Surface>
+        <button type="submit" disabled={submitting||Boolean(saved)}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:opacity-40 sm:w-auto">
+          {submitting?<Loader2 className="h-4 w-4 animate-spin"/>:<CheckCircle2 className="h-4 w-4"/>}
+          {submitting?'Creating…':'Create workspace'}
+        </button>
+      </div>
     </form>
   );
 }
