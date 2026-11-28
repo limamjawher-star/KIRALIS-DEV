@@ -1,5 +1,5 @@
 import type { VehicleRecord, VehicleStatus } from '@/lib/vehicles/types';
-import type { ReportBookingRow } from '@/lib/reports/analytics';
+import type { ReportBookingRow, ReportVehicle } from '@/lib/reports/analytics';
 import type { ReservationStatus } from '@/lib/supabase/database.types';
 import { agencyDateForInstant } from '@/lib/reservations/domain';
 import { diffCalendarDays } from '@/lib/vehicles/compliance';
@@ -35,7 +35,7 @@ function zeroMetrics(): Record<DashboardMetric, number> {
 
 export type FleetPerformance = {
   id: string;
-  vehicle: VehicleRecord;
+  vehicle: ReportVehicle;
   bookings: number;
   bookedValue: number;
   rentalDays: number;

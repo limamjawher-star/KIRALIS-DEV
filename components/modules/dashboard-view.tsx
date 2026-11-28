@@ -2,21 +2,21 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, CarFront,
-  ChevronDown, Clock3, FileBarChart2, FilterX, Gauge, LayoutDashboard,
+  Clock3, FileBarChart2, FilterX, Gauge, LayoutDashboard,
   Layers3, Settings2, Wallet, Wrench, type LucideIcon,
 } from 'lucide-react';
 import type { AgencyDashboardStats, AgencyRecord, AgencyRole } from '@/lib/agency/types';
 import { formatAgencyRoleLabel } from '@/lib/agency/types';
-import type { VehicleRecord } from '@/lib/vehicles/types';
-import type { ReportBookingRow } from '@/lib/reports/analytics';
+import {dashboardHref,type DashboardPageData,type DashboardQuery} from '@/lib/dashboard/pagination';
 import type { ReservationStatus } from '@/lib/supabase/database.types';
 import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import {
-  analyzeCommandCenter, percentChange, dashboardAxis, formatDashboardAxisTick, DASHBOARD_RANGES,
+  percentChange, dashboardAxis, formatDashboardAxisTick, DASHBOARD_RANGES,
   DASHBOARD_STATUSES, type CommandCenterAnalytics, type DashboardMetric,
   type DashboardRange,
 } from '@/lib/dashboard/analytics';
@@ -28,11 +28,8 @@ export interface DashboardViewProps {
   agency: AgencyRecord;
   role: AgencyRole;
   stats: AgencyDashboardStats;
-  bookings: ReportBookingRow[];
-  vehicles: VehicleRecord[];
-  partial: boolean;
-  initialError: string | null;
-  today: string;
+  data: DashboardPageData;
+  query: DashboardQuery;
 }
 
 const PANEL =
@@ -218,32 +215,32 @@ function QuickLink({ href, icon: Icon, children }: {
 }
 
 export function DashboardView({
-  agency, role, stats, bookings, vehicles, partial, initialError, today,
+  agency, role, stats, data, query,
 }: DashboardViewProps) {
   const { locale } = useAppPreferences();
   const copy = getCommandCenterCopy(locale);
-  const [range, setRange] = React.useState<DashboardRange>('30d');
+  const router=useRouter();
+  const [pending,startTransition]=React.useTransition();
+  const {range,sort}=query;
+  const focused=data.focused;
+  const analysis=data.analysis;
+  const moneySupported=data.moneyReady;
+  const change=(patch:Partial<DashboardQuery>)=>{if(!pending)startTransition(()=>router.push(dashboardHref({...query,...patch})));};
+  const setRange=(range:DashboardRange)=>change({range,page:1});
+  const setFocused=(focused:string|null)=>change({focused,page:1});
   const [metric, setMetric] = React.useState<DashboardMetric>('bookings');
   const [compare, setCompare] = React.useState(true);
-  const [focused, setFocused] = React.useState<string | null>(null);
-  const [sort, setSort] = React.useState<'bookings' | 'bookedValue' | 'rentalDays'>('bookings');
-  const [expanded, setExpanded] = React.useState(false);
   const timeZone = agency.timezone || 'Africa/Tunis';
-  const moneySupported = agency.currency_code === 'TND';
-  const analysis = React.useMemo(() => analyzeCommandCenter({
-    bookings, vehicles, today, timeZone, range, vehicleId: focused,
-  }), [bookings, vehicles, today, timeZone, range, focused]);
 
   const nf = new Intl.NumberFormat(locale === 'ar' ? 'ar-TN' : locale === 'en' ? 'en-GB' : 'fr-TN');
   const money = (value: number) => moneySupported
     ? formatTndFromMillimes(value, locale) : '—';
-  const fleetById = React.useMemo(() => new Map(vehicles.map(v => [v.id,v])), [vehicles]);
-  const focusedVehicle = focused ? fleetById.get(focused) : null;
-  const sorted = React.useMemo(() => analysis.performance.slice().sort(
-    (a,b) => b[sort] - a[sort] || a.vehicle.plate_number.localeCompare(b.vehicle.plate_number)
-  ), [analysis.performance, sort]);
+  const fleetById = new Map(data.upcomingVehicles.map(v=>[v.id,v]));
+  const focusedVehicle = data.focusVehicle;
+  const sorted = analysis.performance;
+  const pages=Math.max(1,Math.ceil(data.fleetCount/25));
   const statusTotal = DASHBOARD_STATUSES.reduce((t,s) => t + analysis.statusCounts[s], 0);
-  const fleetTotal = Math.max(1, vehicles.length);
+  const fleetTotal = Math.max(1, data.fleetCount);
   const kpis: {
     id: string; label: string; value: string; icon: LucideIcon;
     series?: number[]; current?: number; previous?: number; note: string;
@@ -282,7 +279,7 @@ export function DashboardView({
           </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          {initialError || partial ? <span className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Incomplete data</span> : null}
+          {pending ? <span role="status" className="text-xs text-slate-500">Updating dashboard…</span> : null}
           <span className="rounded-full border border-slate-200 px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
             {formatAgencyRoleLabel(role, locale)}
           </span>
@@ -294,8 +291,6 @@ export function DashboardView({
         </div>
       </section>
 
-      {initialError ? <AlertBanner variant="error">{copy.missing} {initialError}</AlertBanner> : null}
-      {partial ? <AlertBanner variant="warning">{copy.incomplete}</AlertBanner> : null}
       {!moneySupported ? <AlertBanner variant="warning">{copy.moneyLimited}</AlertBanner> : null}
       {focusedVehicle ? <div className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200">
         <Layers3 className="h-4 w-4" aria-hidden="true"/>
@@ -491,7 +486,7 @@ export function DashboardView({
             <div className="flex items-center justify-between gap-4 rounded-xl bg-indigo-50/60 px-4 py-4 dark:bg-indigo-950/25">
               <div>
                 <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{copy.fleet}</p>
-                <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">{nf.format(vehicles.length)}</p>
+                <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">{nf.format(data.fleetCount)}</p>
               </div>
               <div className="relative h-20 w-20 shrink-0 rounded-full p-[9px]"
                 style={{ background: `conic-gradient(#6366f1 0 ${analysis.fleetStatuses.available/fleetTotal*100}%, #0ea5e9 ${analysis.fleetStatuses.available/fleetTotal*100}% ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented)/fleetTotal*100}%, #f59e0b ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented)/fleetTotal*100}% ${(analysis.fleetStatuses.available+analysis.fleetStatuses.rented+analysis.fleetStatuses.maintenance)/fleetTotal*100}%, #94a3b8 0)` }}>
@@ -524,7 +519,7 @@ export function DashboardView({
         <SectionHeading title={copy.performance} subtitle={copy.performanceSub}
           action={<div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">{copy.top}</span>
-            <select aria-label={copy.top} value={sort} onChange={e=>setSort(e.target.value as typeof sort)}
+            <select aria-label={copy.top} value={sort} disabled={pending} onChange={e=>change({sort:e.target.value as typeof sort,page:1})}
               className="min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
               <option value="bookings">{copy.bookings}</option>
               <option value="bookedValue">{copy.bookedValue}</option>
@@ -548,7 +543,7 @@ export function DashboardView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {(expanded?sorted:sorted.slice(0,8)).map(row=>
+                {sorted.map(row=>
                   <tr key={row.id} className={cn('transition-colors hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20',focused===row.id?'bg-indigo-50/80 dark:bg-indigo-950/30':'')}>
                     <td className="px-5 py-3">
                       <button type="button" onClick={()=>setFocused(focused===row.id?null:row.id)}
@@ -573,7 +568,7 @@ export function DashboardView({
             </table>
           </div>
           <div className="divide-y divide-slate-100 sm:hidden dark:divide-slate-800">
-            {(expanded?sorted:sorted.slice(0,8)).map(row=><button
+            {sorted.map(row=><button
               key={row.id} type="button" aria-pressed={focused===row.id}
               onClick={()=>setFocused(focused===row.id?null:row.id)}
               className={cn('w-full space-y-2 p-4 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
@@ -589,10 +584,10 @@ export function DashboardView({
               </div>
             </button>)}
           </div>
-          {sorted.length>8?<button type="button" onClick={()=>setExpanded(!expanded)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 border-t border-slate-100 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50 dark:border-slate-800 dark:text-indigo-300 dark:hover:bg-indigo-950/25">
-            {expanded?copy.reset:copy.showAll}<ChevronDown className={cn('h-4 w-4 transition-transform',expanded?'rotate-180':'')}/>
-          </button>:null}
+          <nav aria-label="Vehicle performance pages" className="flex flex-wrap items-center justify-between gap-2 border-t p-4 text-xs dark:border-slate-800">
+            <span>{data.fleetCount} vehicles · {data.page}/{pages}</span>
+            <div className="flex gap-2"><button type="button" disabled={pending||data.page<=1} onClick={()=>change({page:data.page-1})} className="rounded-md border px-3 py-2 disabled:opacity-40">Previous</button><button type="button" disabled={pending||data.page>=pages} onClick={()=>change({page:data.page+1})} className="rounded-md border px-3 py-2 disabled:opacity-40">Next</button></div>
+          </nav>
         </>}
       </section>
       <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
