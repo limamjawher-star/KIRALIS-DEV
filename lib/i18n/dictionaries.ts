@@ -482,14 +482,12 @@ const EN_DICTIONARY: Dictionary = {
       plannedFeatureSummary: 'Receipts, deposit refunds, payment methods, and overdue balance tracking.',
     },
     maintenance: {
-      navLabel: 'Maintenance',
-      title: 'Maintenance',
-      description:
-        'Scheduled oil changes, technical inspections, insurance renewals, road tax, and workshop repairs.',
-      emptyTitle: 'No maintenance tasks',
-      emptyDescription:
-        'Regulatory deadlines (technical inspection, insurance, vignette) and workshop jobs will be tracked here.',
-      plannedFeatureSummary: 'Mileage intervals, legal expirations, workshop expenses, and reminders.',
+      navLabel: 'Compliance',
+      title: 'Compliance',
+      description: 'Vehicle documents and upcoming renewal dates.',
+      emptyTitle: 'No vehicles yet',
+      emptyDescription: 'Add your fleet to begin tracking document dates.',
+      plannedFeatureSummary: 'Insurance, inspection and road-tax expiry tracking.',
     },
     reports: {
       navLabel: 'Reports',
