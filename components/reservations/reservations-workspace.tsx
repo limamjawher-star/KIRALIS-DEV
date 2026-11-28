@@ -18,6 +18,7 @@ import type { ReservationRow, ReservationStatus } from '@/lib/supabase/database.
 import { formatTndFromMillimes } from '@/lib/currency';
 import { agencyLocalTimeToUtc, canTransitionReservation, validateReservationDraft, RESERVATION_STATUSES } from '@/lib/reservations/domain';
 import { getReservationCopy } from '@/lib/reservations/copy';
+import {addBookingDays,suggestedBookingDates} from '@/lib/reservations/booking-start';
 
 export interface ReservationsWorkspaceProps {
   agency: AgencyRecord;
@@ -60,8 +61,9 @@ export function ReservationsWorkspace({
   const [search, setSearch] = useState(query.search);
   const [vehicleSearch,setVehicleSearch]=useState(query.vehicleSearch),[customerSearch,setCustomerSearch]=useState(query.customerSearch);
   const [refreshing,startTransition]=useTransition();
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<FormState>({ ...EMPTY_FORM });
+  const [open, setOpen] = useState(Boolean(query.openNew&&vehicleOptions.length&&customerOptions.length&&agency.currency_code==='TND'));
+  const [form, setForm] = useState<FormState>(()=>({...EMPTY_FORM,...suggestedBookingDates(query.start?.date),vehicleId:query.start?.vehicleId&&vehicleOptions.includes(query.start.vehicleId)?query.start.vehicleId:'',customerId:query.start?.customerId&&customerOptions.includes(query.start.customerId)?query.start.customerId:''}));
+  const [vehicleFind,setVehicleFind]=useState(''),[customerFind,setCustomerFind]=useState('');
   const [quote, setQuote] = useState<{ key: string; value: Quote } | null>(null);
   const [quoteBusy, setQuoteBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -73,6 +75,8 @@ export function ReservationsWorkspace({
   const transitionLock = useRef(false);
   useEffect(() => () => { quoteRequest.current?.abort(); }, []);
   const firstField = useRef<HTMLSelectElement>(null);
+  const bookingPanel=useRef<HTMLElement>(null);
+  const previousFocus=useRef<HTMLElement|null>(null);
 
   const eligibleVehicles = useMemo(
     () => vehicles.filter(v => vehicleOptions.includes(v.id) && v.status !== 'maintenance' && v.status !== 'retired'),
@@ -120,6 +124,7 @@ export function ReservationsWorkspace({
   function openBooking() {
     invalidateQuote();
     setForm({ ...EMPTY_FORM });
+    setVehicleFind('');setCustomerFind('');
     setModalError('');
     setOpen(true);
   }
@@ -241,8 +246,10 @@ export function ReservationsWorkspace({
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
+    previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     document.body.style.overflow = 'hidden';
     const dismiss = (e: KeyboardEvent) => {
+      if(e.key==='Tab'&&bookingPanel.current){const elements=Array.from(bookingPanel.current.querySelectorAll<HTMLElement>('button:not([disabled]),select:not([disabled]),input:not([disabled]),textarea:not([disabled]),[href]')).filter(el=>el.getClientRects().length>0);const first=elements[0],last=elements.at(-1);if(first&&last){if(e.shiftKey&&(document.activeElement===first||!bookingPanel.current.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!bookingPanel.current.contains(document.activeElement))){e.preventDefault();first.focus();}}}
       if (e.key === 'Escape' && !creatingRef.current) {
         requestId.current += 1;
         quoteRequest.current?.abort(); quoteRequest.current = null;
@@ -254,6 +261,7 @@ export function ReservationsWorkspace({
     return () => {
       document.body.style.overflow = previous;
       document.removeEventListener('keydown', dismiss);
+      previousFocus.current?.focus();
     };
   }, [open]);
 
@@ -408,8 +416,8 @@ export function ReservationsWorkspace({
 
       {open ? <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
         onMouseDown={event => { if (event.target === event.currentTarget) closeBooking(); }}>
-        <section role="dialog" aria-modal="true" aria-labelledby="reservation-create-title"
-          className="kiralis-record-dialog flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl dark:border-slate-700 dark:bg-slate-900">
+        <section ref={bookingPanel} role="dialog" aria-modal="true" aria-labelledby="reservation-create-title"
+          className="kiralis-record-dialog flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl dark:border-slate-700 dark:bg-slate-900">
           <div className="kiralis-record-header flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 text-slate-950 dark:border-slate-800 dark:bg-slate-900 dark:text-white sm:px-6">
             <div className="min-w-0">
               <h2 id="reservation-create-title" className="font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white">{copy.formTitle}</h2>
@@ -423,22 +431,24 @@ export function ReservationsWorkspace({
           <form onSubmit={createBooking} className="kiralis-record-form flex min-h-0 flex-1 flex-col">
             <fieldset disabled={saving} className="kiralis-record-body min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
               {modalError ? <AlertBanner variant="error">{modalError}</AlertBanner> : null}
-              <h3 className="font-display text-sm font-semibold">Vehicle, customer and rental dates</h3>
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--kiralis-surface-subtle)] p-2 text-xs" aria-label="Booking progress">{[['1','Rental details',Boolean(form.vehicleId&&form.customerId&&form.pickupAt&&form.returnAt)],['2','Check quote',quote?.key===quoteKey],['3','Save booking',false]].map(([n,label,done])=><div key={String(n)} className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-2"><span className={'grid h-6 w-6 shrink-0 place-items-center rounded-full font-semibold '+(done?'bg-indigo-700 text-white':'border border-[var(--kiralis-border)]')}>{done?'✓':n}</span><span className="break-words font-medium">{label}</span></div>)}</div><h3 className="font-display text-base font-semibold">Vehicle, customer and rental dates</h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className={labelClass} htmlFor="booking-vehicle">{copy.vehicle} *</label>
+                  <input aria-label="Filter loaded vehicle options" placeholder="Filter by registration or model" value={vehicleFind} onChange={e=>setVehicleFind(e.target.value)} className={fieldClass+' mb-2'} maxLength={120}/>
                   <select id="booking-vehicle" ref={firstField} required value={form.vehicleId}
                     onChange={e => editForm('vehicleId', e.target.value)} className={fieldClass}>
                     <option value="">—</option>
-                    {eligibleVehicles.map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}
+                    {eligibleVehicles.filter(v=>v.id===form.vehicleId||vehicleName(v.id).toLowerCase().includes(vehicleFind.trim().toLowerCase())).map(v => <option key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate_number}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="booking-customer">{copy.customer} *</label>
+                  <input aria-label="Filter loaded customer options" placeholder="Filter by customer name" value={customerFind} onChange={e=>setCustomerFind(e.target.value)} className={fieldClass+' mb-2'} maxLength={120}/>
                   <select id="booking-customer" required value={form.customerId}
                     onChange={e => editForm('customerId', e.target.value)} className={fieldClass}>
                     <option value="">—</option>
-                    {eligibleCustomers.map(c => <option key={c.id} value={c.id}>
+                    {eligibleCustomers.filter(c=>c.id===form.customerId||customerName(c.id).toLowerCase().includes(customerFind.trim().toLowerCase())).map(c => <option key={c.id} value={c.id}>
                       {c.customer_type === 'corporate' ? c.company_name || c.full_name : c.full_name}
                     </option>)}
                   </select>
@@ -456,11 +466,12 @@ export function ReservationsWorkspace({
                     onChange={e => editForm('returnAt', e.target.value)} />
                 </div>
               </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-medium">Quick duration</span>{[1,3,7,14,30].map(days=><Button key={days} size="xs" disabled={!addBookingDays(form.pickupAt.slice(0,10),days)} onClick={()=>{const end=addBookingDays(form.pickupAt.slice(0,10),days);if(end)editForm('returnAt',end+'T'+form.pickupAt.slice(11,16));}}>{days} {days===1?'day':'days'}</Button>)}</div>
               <div className="flex flex-wrap items-center gap-2 rounded-xl bg-blue-50 px-3.5 py-2.5 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
                 <Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {copy.fromNow}: <span dir="ltr" className="font-mono font-semibold">{agency.timezone || 'Africa/Tunis'}</span>
               </div>
-              <h3 className="border-t border-slate-200 pt-4 font-display text-sm font-semibold dark:border-slate-800">Pickup and return details</h3>
+              <details className="rounded-xl border border-[var(--kiralis-border)] p-4"><summary className="cursor-pointer font-display text-sm font-semibold">Pickup, return and notes <span className="ml-1 text-xs font-normal text-slate-500">Optional</span></summary><div className="mt-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className={labelClass} htmlFor="booking-pickup-place">{copy.pickupPlace}</label>
@@ -479,7 +490,7 @@ export function ReservationsWorkspace({
                   value={form.notes} onChange={e => editForm('notes', e.target.value)}
                   className={fieldClass} />
               </div>
-              <h3 className="border-t border-slate-200 pt-4 font-display text-sm font-semibold dark:border-slate-800">Rental quote</h3>
+              </div></details><h3 className="border-t border-slate-200 pt-4 font-display text-base font-semibold dark:border-slate-800">Rental quote</h3>
               {quote?.key === quoteKey ? <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
                 <p className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                   <Check className="h-4 w-4" aria-hidden="true"/>{copy.quoteSuccess} · {copy.days(quote.value.chargedDays)}
@@ -503,7 +514,7 @@ export function ReservationsWorkspace({
             <div className="kiralis-record-footer flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-950/70 sm:px-6">
               <Button variant="ghost" onClick={closeBooking} disabled={saving}>{copy.cancel}</Button>
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" onClick={calculateQuote} disabled={quoteBusy || saving}>
+                <Button variant="secondary" onClick={calculateQuote} disabled={quoteBusy || saving || !form.vehicleId || !form.customerId || !form.pickupAt || !form.returnAt}>
                   {quoteBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     : <Search className="h-4 w-4" aria-hidden="true" />}
                   {quoteBusy ? copy.calculating : copy.quote}

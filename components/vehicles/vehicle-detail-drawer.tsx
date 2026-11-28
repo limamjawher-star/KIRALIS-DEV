@@ -1,8 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import Link from 'next/link';
+import {bookingStartHref} from '@/lib/reservations/booking-start';
+import {formatTndFromMillimes} from '@/lib/currency';
 import {
   Archive,
+  CarFront, CalendarDays,
   Clock,
   FileText,
   Gauge,
@@ -78,12 +82,18 @@ function VehicleDetailDrawerContent({
   >(null);
   const [mutating, setMutating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const panel=useRef<HTMLElement>(null);
+  const closeRef=useRef<HTMLButtonElement>(null);
+  const previousFocus=useRef<HTMLElement|null>(null);
+  useEffect(()=>{previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;closeRef.current?.focus();return()=>previousFocus.current?.focus();},[]);
+  function jump(id:string){panel.current?.querySelector<HTMLElement>('#'+id)?.scrollIntoView({block:'start'});}
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     function handleKeyDown(event: KeyboardEvent) {
+      if(event.key==='Tab'&&panel.current){const items=Array.from(panel.current.querySelectorAll<HTMLElement>('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])')).filter(el=>el.getClientRects().length>0);const first=items[0],last=items.at(-1);if(first&&last){if(event.shiftKey&&(document.activeElement===first||!panel.current.contains(document.activeElement))){event.preventDefault();last.focus();}else if(!event.shiftKey&&(document.activeElement===last||!panel.current.contains(document.activeElement))){event.preventDefault();first.focus();}}}
       if (event.key === 'Escape' && !mutating) {
         onClose();
       }
@@ -103,7 +113,7 @@ function VehicleDetailDrawerContent({
     try {
       const response = await fetch(`/api/vehicles/${vehicle.id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-expected-agency-id': vehicle.agency_id },
         body: JSON.stringify({ statusOnly: true, status: nextStatus }),
       });
 
@@ -147,7 +157,7 @@ function VehicleDetailDrawerContent({
         }
       }}
     >
-      <motion.aside
+      <motion.aside ref={panel}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 16 }}
@@ -155,7 +165,7 @@ function VehicleDetailDrawerContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="vehicle-detail-title"
-        className="kiralis-record-dialog flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200/90 bg-white shadow-2xl md:h-full md:max-h-none md:max-w-[600px] md:rounded-none md:border-t-0 md:border-s dark:border-slate-800 dark:bg-slate-900"
+        className="kiralis-record-dialog flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200/90 bg-white shadow-2xl md:h-full md:max-h-none md:max-w-[720px] md:rounded-none md:border-t-0 md:border-s dark:border-slate-800 dark:bg-slate-900"
       >
         {/* Mobile bottom-sheet grabber */}
         <div
@@ -166,9 +176,9 @@ function VehicleDetailDrawerContent({
         </div>
 
         {/* Executive obsidian dossier header */}
-        <div className="kiralis-record-header border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-5 text-slate-950 dark:text-white sm:px-6">
+        <div className="kiralis-record-header border-b border-[var(--kiralis-border)] bg-[var(--kiralis-surface)] px-5 py-5 text-slate-950 dark:text-white sm:px-6">
           <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 space-y-2">
+            <div className="flex min-w-0 items-start gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#102d2b] text-[#a9d9c5]"><CarFront className="h-6 w-6" aria-hidden="true"/></span><div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   dir="ltr"
@@ -192,9 +202,9 @@ function VehicleDetailDrawerContent({
                   </span>
                 ) : null}
               </h2>
-            </div>
+            </div></div>
 
-            <button
+            <button ref={closeRef}
               type="button"
               onClick={onClose}
               disabled={mutating}
@@ -233,7 +243,8 @@ function VehicleDetailDrawerContent({
           </div>
         </div>
 
-        <div className="kiralis-record-body flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-6">
+        <nav aria-label="Vehicle detail sections" className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-[var(--kiralis-border)] px-4 py-2 sm:px-6">{[['vehicle-pricing','Pricing'],['vehicle-compliance','Documents'],['vehicle-specs','Specifications'],['vehicle-notes','Notes'],['vehicle-audit','History']].map(([id,label])=><Button key={id} variant="ghost" size="sm" onClick={()=>jump(id)}>{label}</Button>)}</nav>
+        <div className="kiralis-record-body flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto bg-[var(--kiralis-canvas)] px-5 py-5 sm:px-6"><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{[['Daily rate',vehicle.currency_code==='TND'?formatTndFromMillimes(vehicle.daily_rate_minor,locale):'—'],['Odometer',formattedKm+' km'],['Documents',compliance.expiredCount>0?compliance.expiredCount+' expired':compliance.expiringSoonCount>0?compliance.expiringSoonCount+' due soon':'No expiry alerts']].map(([label,value])=><div className="rounded-xl border kiralis-surface p-3" key={label}><p className="text-xs text-slate-500">{label}</p><p className="mt-1 break-words font-display text-base font-bold">{value}</p></div>)}</div>{!isRetired&&vehicle.status!=='maintenance'?<Link href={bookingStartHref({vehicleId:vehicle.id})} onClick={onClose} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 text-sm font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"><CalendarDays className="h-4 w-4"/>New reservation for this vehicle</Link>:null}
           {actionError ? (
             <AlertBanner variant="error" compact>
               {actionError}
@@ -263,18 +274,18 @@ function VehicleDetailDrawerContent({
           ) : null}
 
           {/* Pricing & rental price simulator */}
-          <VehiclePricingSection
+          <div id="vehicle-pricing" className="scroll-mt-3"><VehiclePricingSection
             vehicle={vehicle}
             agencyTimeZone={agencyTimeZone}
             canManage={canManage}
             pricingSchemaReady={pricingSchemaReady}
             onPricingSchemaDetected={onPricingSchemaDetected}
             onEditVehicle={onEdit}
-          />
+          /></div>
 
           {/* Compliance & Expiry section */}
           <section
-            aria-label={copy.drawer.sectionCompliance}
+            id="vehicle-compliance" aria-label={copy.drawer.sectionCompliance}
             className="space-y-3 border-t border-slate-200/80 pt-5 dark:border-slate-800/80"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -327,7 +338,7 @@ function VehicleDetailDrawerContent({
 
           {/* Technical specifications */}
           <section
-            aria-label={copy.drawer.sectionSpecs}
+            id="vehicle-specs" aria-label={copy.drawer.sectionSpecs}
             className="space-y-3 border-t border-slate-200/80 pt-5 dark:border-slate-800/80"
           >
             <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
@@ -384,7 +395,7 @@ function VehicleDetailDrawerContent({
 
           {/* Notes */}
           <section
-            aria-label={copy.drawer.sectionNotes}
+            id="vehicle-notes" aria-label={copy.drawer.sectionNotes}
             className="space-y-2 border-t border-slate-200/80 pt-5 dark:border-slate-800/80"
           >
             <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
@@ -398,7 +409,7 @@ function VehicleDetailDrawerContent({
 
           {/* Audit timestamps */}
           <section
-            aria-label={copy.drawer.sectionAudit}
+            id="vehicle-audit" aria-label={copy.drawer.sectionAudit}
             className="space-y-2 border-t border-slate-200/80 pt-5 dark:border-slate-800/80"
           >
             <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">

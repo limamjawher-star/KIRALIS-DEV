@@ -159,3 +159,7 @@ body {
 @media (max-width:379px) { .kiralis-shell-content > header nav[aria-label=Breadcrumb] { max-width:84px; } }
 
 @media (min-width:400px) and (max-width:639px) { .kiralis-shell-content > header nav[aria-label=Breadcrumb] { max-width:110px; } }
+
+.kiralis-record-dialog :where(section[id],div[id]) { scroll-margin-block-start:12px; }
+.kiralis-record-dialog :where(input,select,textarea) { min-width:0; }
+@media(max-width:639px){.kiralis-record-footer > div:last-child { display:flex; flex:1 1 auto; } .kiralis-record-footer > div:last-child > button { flex:1 1 auto; }}
