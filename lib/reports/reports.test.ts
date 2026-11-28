@@ -77,9 +77,11 @@ test('Read-only reports never query cross-agency booking data or suggest cash wa
   const server = read('lib/reports/server.ts');
   const page = read('app/reports/page.tsx');
   assert.match(server, /\.eq\('agency_id', agencyId\)/);
-  assert.match(server, /\.limit\(5001\)/);
+  assert.match(server, /\.limit\(1000\)/);
+  assert.match(server, /count !== rows.length/);
   assert.match(server, /total_minor/);
   assert.doesNotMatch(server, /\bservice_role\b/);
   assert.match(page, /requireActiveAgencyContext/);
-  assert.match(page, /key=\{activeAgency\.id\}/);
+  assert.match(page, /key=\{activeAgency\.id\+':'\+activeMembership\.role\}/);
+  assert.match(page, /financialAccess\?listReportFinance/);
 });

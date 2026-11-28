@@ -5,7 +5,8 @@ import { diffCalendarDays } from '@/lib/vehicles/compliance';
 
 export type ReportPeriod = 'month' | 'quarter' | 'year';
 export type ReportBookingRow = Pick<ReservationRow,
-  'id' | 'reference_code' | 'vehicle_id' | 'status' | 'pickup_at' | 'return_at' | 'total_minor'>;
+  'id' | 'reference_code' | 'vehicle_id' | 'status' | 'pickup_at' | 'return_at' | 'total_minor'> & { currency_code?: string };
+export type ReportVehicle = Pick<VehicleRecord, 'id' | 'brand' | 'model' | 'plate_number' | 'status'>;
 export type BookingReportStatus = 'draft' | 'pending' | 'confirmed' | 'active' | 'completed' | 'cancelled';
 const BOOKED_STATUSES = new Set(['confirmed', 'active', 'completed']);
 
@@ -54,7 +55,7 @@ export function summarizeAgencyBookings(
   today: string,
   timeZone: string,
   reservations: readonly ReportBookingRow[],
-  vehicles: readonly VehicleRecord[]
+  vehicles: readonly ReportVehicle[]
 ): OperationalSummary {
   const { startDate, endDateExclusive } = agencyReportWindow(period, today);
   const selected = reservations.filter((booking) => {

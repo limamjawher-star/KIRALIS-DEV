@@ -27,7 +27,7 @@ const en: OperationalReportCopy = {
   title: 'Operational reports',
   description: 'A factual overview of booking and fleet activity.',
   explanation: 'Periods use pickup dates in your agency timezone. Only confirmed, active and completed bookings contribute to booked value and rental days.',
-  partialWarning: 'Large history: these metrics include only the 5,000 most recent reservations.',
+  partialWarning: 'Report records are incomplete. Aggregates and exports are unavailable until the complete dataset can be loaded.',
   errorPrefix: 'Unable to load all report data.',
   bookedValue: 'Booked value',
   bookedValueInfo: 'This is not cash collected and excludes deposits.',
