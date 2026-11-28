@@ -30,26 +30,7 @@ type ContractCopy = {
   existingDraft: string; success: string; agentDenied: string;
   openBookings: string; openFleet: string; empty: string;
 };
-const TEXT: Record<'fr'|'en'|'ar',ContractCopy> = {
-  fr: {
-    title: 'Contrats', subtitle: 'Registre interne des dossiers prêts pour un contrat de location.',
-    privateDraft: 'Brouillons internes', newDraft: 'Préparer un brouillon',
-    created: 'Brouillons enregistrés', potential: 'Dossiers éligibles', blocked: 'En attente',
-    ready: 'Réservations prêtes', existing: 'Registre des brouillons', noExisting: 'Aucun brouillon enregistré',
-    noReady: 'Aucune réservation prête', noReadyHint: 'Confirmez une réservation dans le module Réservations avant de préparer un brouillon.',
-    intro: 'Les brouillons sont liés aux réservations confirmées, en cours ou terminées de votre agence.',
-    vehicle: 'Véhicule', client: 'Client', reference: 'Référence', pickup: 'Départ',
-    status: 'Statut', register: 'Nouveau brouillon privé', registerNote: 'Un seul brouillon interne par réservation.',
-    migrationMissing: 'Registre des contrats non installé', migrationNote: 'La migration SQL 0010 doit être vérifiée et appliquée avant toute création. Les réservations restent consultables.',
-    incomplete: 'Seules les 500 dernières entrées du registre sont affichées.',
-    errorPrefix: 'Lecture indisponible.', confirmOnly: 'Les réservations doivent être confirmées avant la création du brouillon.',
-    legalNotice: 'Brouillon de suivi uniquement : aucun contrat légalement émis, aucune signature et aucun encaissement.',
-    refresh: 'Actualiser', create: 'Créer le brouillon', saving: 'Enregistrement...', cancel: 'Annuler',
-    selectReservation: 'Sélectionner une réservation', existingDraft: 'Déjà préparé',
-    success: 'Brouillon interne enregistré.', agentDenied: 'Seuls les Propriétaires et Gestionnaires peuvent créer des brouillons.',
-    openBookings: 'Réservations', openFleet: 'Flotte', empty: 'Aucun dossier sur cette période.',
-  },
-  en: {
+const EN_TEXT: ContractCopy = {
     title: 'Contracts', subtitle: 'Internal register of rental bookings ready for agreement preparation.',
     privateDraft: 'Internal drafts', newDraft: 'Prepare a draft',
     created: 'Drafts saved', potential: 'Eligible bookings', blocked: 'Pending',
@@ -67,26 +48,8 @@ const TEXT: Record<'fr'|'en'|'ar',ContractCopy> = {
     selectReservation: 'Select reservation', existingDraft: 'Already prepared',
     success: 'Internal draft saved.', agentDenied: 'Only Owners and Managers can create drafts.',
     openBookings: 'Reservations', openFleet: 'Fleet', empty: 'No bookings in this period.',
-  },
-  ar: {
-    title: 'العقود', subtitle: 'سجل داخلي للحجوزات الجاهزة لتحضير عقود الكراء.',
-    privateDraft: 'مسودات داخلية', newDraft: 'تحضير مسودة',
-    created: 'مسودات محفوظة', potential: 'حجوزات مؤهلة', blocked: 'في الانتظار',
-    ready: 'حجوزات جاهزة', existing: 'سجل المسودات', noExisting: 'لا توجد مسودات محفوظة',
-    noReady: 'لا توجد حجوزات مؤهلة', noReadyHint: 'أكّد حجزاً أولاً قبل إنشاء المسودة.',
-    intro: 'ترتبط المسودات بالحجوزات المؤكدة والجارية والمكتملة داخل وكالتك.',
-    vehicle: 'السيارة', client: 'العميل', reference: 'المرجع', pickup: 'التسليم',
-    status: 'الحالة', register: 'مسودة داخلية جديدة', registerNote: 'مسودة واحدة لكل حجز.',
-    migrationMissing: 'سجل العقود غير مثبت', migrationNote: 'يجب مراجعة وتثبيت SQL 0010 قبل إنشاء المسودات. يمكنك الاطلاع على الحجوزات.',
-    incomplete: 'يتم عرض آخر 500 مسودة فقط.', errorPrefix: 'تعذر قراءة سجل العقود.',
-    confirmOnly: 'يجب تأكيد الحجز قبل إنشاء مسودته.',
-    legalNotice: 'مسودة إدارية فقط: لا توجد عقود قانونية موقعة ولا عمليات دفع.',
-    refresh: 'تحديث', create: 'إنشاء المسودة', saving: 'جارٍ الحفظ...', cancel: 'إلغاء',
-    selectReservation: 'اختر حجزاً', existingDraft: 'مسودة موجودة',
-    success: 'تم حفظ المسودة الداخلية.', agentDenied: 'يمكن للمالك أو المدير فقط إنشاء المسودات.',
-    openBookings: 'الحجوزات', openFleet: 'الأسطول', empty: 'لا توجد حجوزات خلال هذه الفترة.',
-  },
-};
+  };
+const TEXT: Record<'fr'|'en'|'ar',ContractCopy> = {fr:EN_TEXT,en:EN_TEXT,ar:EN_TEXT};
 
 export interface ContractsWorkspaceProps {
   agency: AgencyRecord;
