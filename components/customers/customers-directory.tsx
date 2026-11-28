@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Building2,
@@ -25,7 +25,7 @@ import { StatStrip } from '@/components/ui/stat-strip';
 import { Surface } from '@/components/ui/surface';
 import type { AgencyRecord, AgencyRole } from '@/lib/agency/types';
 import { DEFAULT_TIMEZONE, type SupportedLocale } from '@/lib/currency';
-import { fetchAgencyCustomersDirectory } from '@/lib/customers/client';
+import {customerDirectoryHref,type CustomerDirectoryData,type CustomerDirectoryQuery} from '@/lib/customers/pagination';
 import {
   canManageCustomers,
   CUSTOMER_SORT_OPTIONS,
@@ -35,12 +35,7 @@ import {
   type CustomerSortKey,
   type CustomerType,
 } from '@/lib/customers/types';
-import {
-  computeCustomerSummary,
-  filterAndSortCustomers,
-} from '@/lib/customers/validation';
 import { cn } from '@/lib/utils';
-import { fleetPage } from '@/lib/vehicles/validation';
 import { AddCustomerModal } from './add-customer-modal';
 import { CustomerDetailDrawer } from './customer-detail-drawer';
 import { CustomerTypeBadge } from './customer-type-badge';
@@ -48,8 +43,8 @@ import { CustomerTypeBadge } from './customer-type-badge';
 export interface CustomersDirectoryProps {
   agency: AgencyRecord;
   role: AgencyRole;
-  initialCustomers: CustomerRecord[];
-  initialError: string | null;
+  data: CustomerDirectoryData;
+  query: CustomerDirectoryQuery;
 }
 
 const INTL_LOCALE_BY_SUPPORTED: Record<SupportedLocale, string> = {
@@ -90,8 +85,8 @@ function getCustomerInitials(name: string): string {
 export function CustomersDirectory({
   agency,
   role,
-  initialCustomers,
-  initialError,
+  data,
+  query,
 }: CustomersDirectoryProps) {
   const router = useRouter();
   const { dict, locale } = useAppPreferences();
@@ -99,36 +94,19 @@ export function CustomersDirectory({
   const agencyTimeZone = agency.timezone || DEFAULT_TIMEZONE;
   const canManage = canManageCustomers(role);
 
-  const [customers, setCustomers] =
-    useState<CustomerRecord[]>(initialCustomers);
-  const [loadError, setLoadError] = useState<string | null>(initialError);
+  const customers=data.customers;
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing,startTransition]=useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(
     null
   );
-  const [filters, setFilterState] = useState<CustomerFilterState>(DEFAULT_CUSTOMER_FILTERS);
-  const [pageNumber, setPageNumber] = useState(1);
-  const refreshRef = useRef<AbortController | null>(null);
-  useEffect(() => () => { refreshRef.current?.abort(); refreshRef.current = null; }, []);
-  const setFilters = useCallback((next: React.SetStateAction<CustomerFilterState>) => {
-    setFilterState(next);
-    setPageNumber(1);
-  }, []);
-
-  const summary = useMemo(
-    () => computeCustomerSummary(customers),
-    [customers]
-  );
-
-  const filteredCustomers = useMemo(
-    () => filterAndSortCustomers(customers, filters),
-    [customers, filters]
-  );
-
-  const visiblePage = useMemo(() => fleetPage(filteredCustomers, pageNumber), [filteredCustomers, pageNumber]);
-
+  const [filters,setFilters]=useState<CustomerFilterState>(query);
+  const summary=data.summary;
+  const visiblePage={rows:customers,page:data.page,pageCount:Math.max(1,Math.ceil(data.count/25)),first:data.count?(data.page-1)*25+1:0,last:Math.min(data.page*25,data.count)};
+  function navigate(next:CustomerDirectoryQuery){if(!refreshing)startTransition(()=>router.push(customerDirectoryHref(next)));}
+  function resetFilters(){setFilters(DEFAULT_CUSTOMER_FILTERS);navigate({...DEFAULT_CUSTOMER_FILTERS,page:1});}
   const hasActiveFilters =
     filters.search.trim() !== '' ||
     filters.customerType !== 'all' ||
@@ -146,37 +124,9 @@ export function CustomersDirectory({
     [copy.typeFilters]
   );
 
-  async function refreshCustomers() {
-    // New refreshes supersede older requests, including those started before a save.
-    refreshRef.current?.abort();
-    const controller = new AbortController();
-    refreshRef.current = controller;
-    setRefreshing(true);
-    setLoadError(null);
-    try {
-      const result = await fetchAgencyCustomersDirectory(fetch, copy.loadErrorFallback, copy.networkError, { agencyId: agency.id, signal: controller.signal });
-      if (controller.signal.aborted || refreshRef.current !== controller) return;
-      if (!result.ok) {
-        setLoadError(result.error);
-        return;
-      }
-      setCustomers(result.customers);
-      setSelectedCustomerId(current => current && result.customers.some(customer => customer.id === current) ? current : null);
-    } finally {
-      if (refreshRef.current === controller) {
-        refreshRef.current = null;
-        setRefreshing(false);
-      }
-    }
-  }
-
-  function applySavedCustomer(customer: CustomerRecord) {
-    if (customer.agency_id !== agency.id) {
-      setLoadError('The active agency changed. Reload the workspace before continuing.');
-      return false;
-    }
-    refreshRef.current?.abort();
-    setCustomers(previous => [customer, ...previous.filter(item => item.id !== customer.id)]);
+  function refreshCustomers(){setLoadError(null);startTransition(()=>router.refresh());}
+  function applySavedCustomer(customer:CustomerRecord){
+    if(customer.agency_id!==agency.id){setLoadError('The active agency changed. Reload the workspace before continuing.');return false;}
     return true;
   }
 
@@ -198,14 +148,12 @@ export function CustomersDirectory({
     setIsAddModalOpen(false);
     if (!applySavedCustomer(customer)) return;
     setFeedbackBanner(copy.createSuccessBanner);
-    await refreshCustomers();
-    router.refresh();
+    refreshCustomers();
   }
 
   async function handleCustomerUpdated(customer: CustomerRecord) {
     if (!applySavedCustomer(customer)) return;
-    await refreshCustomers();
-    router.refresh();
+    refreshCustomers();
   }
 
   return (
@@ -310,6 +258,7 @@ export function CustomersDirectory({
               />
               <input
                 type="search"
+                maxLength={120}
                 value={filters.search}
                 onChange={(e) =>
                   setFilters((prev) => ({ ...prev, search: e.target.value }))
@@ -348,11 +297,12 @@ export function CustomersDirectory({
                 ))}
               </select>
 
+              <Button size="sm" variant="secondary" disabled={refreshing} onClick={()=>navigate({...filters,search:filters.search.trim(),page:1})}>Apply filters</Button>
               {hasActiveFilters ? (
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => setFilters(DEFAULT_CUSTOMER_FILTERS)}
+                  onClick={resetFilters}
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{copy.resetFiltersLabel}</span>
@@ -366,7 +316,7 @@ export function CustomersDirectory({
             className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"
           >
             <span className="font-mono text-[11px] font-medium tabular-nums">
-              {filteredCustomers.length} / {customers.length}
+              {data.count} / {summary.totalCount}
             </span>
             {refreshing ? <span>{copy.loadingLabel}</span> : null}
           </div>
@@ -401,7 +351,7 @@ export function CustomersDirectory({
           </div>
         ) : loadError && customers.length === 0 ? (
           <div role="status" className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">Customer records are unavailable. Retry above.</div>
-        ) : customers.length === 0 ? (
+        ) : summary.totalCount === 0 ? (
           <EmptyState
             icon={<Users className="h-5 w-5" aria-hidden="true" />}
             title={copy.emptyAgencyTitle}
@@ -415,7 +365,7 @@ export function CustomersDirectory({
               ) : undefined
             }
           />
-        ) : filteredCustomers.length === 0 ? (
+        ) : data.count === 0 ? (
           <EmptyState
             icon={<Search className="h-5 w-5" aria-hidden="true" />}
             title={copy.emptyFilterTitle}
@@ -423,7 +373,7 @@ export function CustomersDirectory({
             action={
               <Button
                 variant="secondary"
-                onClick={() => setFilters(DEFAULT_CUSTOMER_FILTERS)}
+                onClick={resetFilters}
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>{copy.resetFiltersLabel}</span>
@@ -697,11 +647,11 @@ export function CustomersDirectory({
               })}
             </ul>
             <nav aria-label="Customer pagination" className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
-              <span role="status" className="tabular-nums">{visiblePage.first}–{visiblePage.last} of {filteredCustomers.length}</span>
+              <span role="status" className="tabular-nums">{visiblePage.first}–{visiblePage.last} of {data.count}</span>
               <div className="flex items-center gap-2">
-                <Button size="sm" disabled={visiblePage.page <= 1} onClick={() => setPageNumber(visiblePage.page - 1)}>Previous</Button>
+                <Button size="sm" disabled={refreshing||visiblePage.page <= 1} onClick={() => navigate({...query,page:visiblePage.page - 1})}>Previous</Button>
                 <span className="tabular-nums">{visiblePage.page} / {visiblePage.pageCount}</span>
-                <Button size="sm" disabled={visiblePage.page >= visiblePage.pageCount} onClick={() => setPageNumber(visiblePage.page + 1)}>Next</Button>
+                <Button size="sm" disabled={refreshing||visiblePage.page >= visiblePage.pageCount} onClick={() => navigate({...query,page:visiblePage.page + 1})}>Next</Button>
               </div>
             </nav>
           </>
