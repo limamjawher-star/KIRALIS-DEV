@@ -18,5 +18,18 @@ export const datasets={
 export type Dataset=keyof typeof datasets;
 export function isDataset(v:unknown):v is Dataset{return typeof v==='string'&&Object.prototype.hasOwnProperty.call(datasets,v);}
 export const EXPORT_LIMIT=1000;
+export const SNAPSHOT_LIMIT=5000;
 export const EXPORT_MAX_BYTES=2_000_000;
 export function exportComplete(count:number|null,rows:number){return count!==null&&count>=0&&count<=EXPORT_LIMIT&&count===rows;}
+
+export function validateSnapshot(raw:unknown,agencyId:string,dataset:Dataset){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const x=raw as Record<string,unknown>;
+ if(x.agencyId!==agencyId||x.dataset!==dataset||typeof x.tooLarge!=='boolean')return null;
+ if(x.tooLarge)return {tooLarge:true as const};
+ if(typeof x.count!=='number'||!Number.isSafeInteger(x.count)||x.count<0||x.count>SNAPSHOT_LIMIT||typeof x.exportedAt!=='string'||!Number.isFinite(Date.parse(x.exportedAt))||!Array.isArray(x.records)||x.records.length!==x.count)return null;
+ const fields=new Set(datasets[dataset].columns.split(','));
+ if(!x.records.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&isUuid(row.id)&&Object.keys(row).every(k=>fields.has(k))&&Object.keys(row).length===fields.size))return null;
+ if(new Set(x.records.map(row=>row.id)).size!==x.count)return null;
+ return {tooLarge:false as const,count:x.count,records:x.records as Record<string,unknown>[],exportedAt:x.exportedAt};
+}
