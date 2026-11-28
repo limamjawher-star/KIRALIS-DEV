@@ -38,8 +38,8 @@ async function request(path,options={}){
 }
 function noStore(r){assert.match(r.headers.get('cache-control')??'',/no-store/i);}
 const pages=[
- ['/welcome','Run your rental agency with clarity.'],
- ['/pricing','Simple pricing.'],
+ ['/welcome','Make every rental run smoothly.'],
+ ['/pricing','Straightforward pricing.'],
  ['/login','Sign in'],
  ['/signup','Create account'],
  ['/forgot-password','Forgot password'],
