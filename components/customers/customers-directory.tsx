@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Building2,
@@ -40,6 +40,7 @@ import {
   filterAndSortCustomers,
 } from '@/lib/customers/validation';
 import { cn } from '@/lib/utils';
+import { fleetPage } from '@/lib/vehicles/validation';
 import { AddCustomerModal } from './add-customer-modal';
 import { CustomerDetailDrawer } from './customer-detail-drawer';
 import { CustomerTypeBadge } from './customer-type-badge';
@@ -107,9 +108,14 @@ export function CustomersDirectory({
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(
     null
   );
-  const [filters, setFilters] = useState<CustomerFilterState>(
-    DEFAULT_CUSTOMER_FILTERS
-  );
+  const [filters, setFilterState] = useState<CustomerFilterState>(DEFAULT_CUSTOMER_FILTERS);
+  const [pageNumber, setPageNumber] = useState(1);
+  const refreshRef = useRef<AbortController | null>(null);
+  useEffect(() => () => { refreshRef.current?.abort(); refreshRef.current = null; }, []);
+  const setFilters = useCallback((next: React.SetStateAction<CustomerFilterState>) => {
+    setFilterState(next);
+    setPageNumber(1);
+  }, []);
 
   const summary = useMemo(
     () => computeCustomerSummary(customers),
@@ -120,6 +126,8 @@ export function CustomersDirectory({
     () => filterAndSortCustomers(customers, filters),
     [customers, filters]
   );
+
+  const visiblePage = useMemo(() => fleetPage(filteredCustomers, pageNumber), [filteredCustomers, pageNumber]);
 
   const hasActiveFilters =
     filters.search.trim() !== '' ||
@@ -139,22 +147,37 @@ export function CustomersDirectory({
   );
 
   async function refreshCustomers() {
+    // New refreshes supersede older requests, including those started before a save.
+    refreshRef.current?.abort();
+    const controller = new AbortController();
+    refreshRef.current = controller;
     setRefreshing(true);
     setLoadError(null);
-    const result = await fetchAgencyCustomersDirectory(
-      fetch,
-      copy.loadErrorFallback,
-      copy.networkError
-    );
-
-    if (!result.ok) {
-      setLoadError(result.error);
-      setRefreshing(false);
-      return;
+    try {
+      const result = await fetchAgencyCustomersDirectory(fetch, copy.loadErrorFallback, copy.networkError, { agencyId: agency.id, signal: controller.signal });
+      if (controller.signal.aborted || refreshRef.current !== controller) return;
+      if (!result.ok) {
+        setLoadError(result.error);
+        return;
+      }
+      setCustomers(result.customers);
+      setSelectedCustomerId(current => current && result.customers.some(customer => customer.id === current) ? current : null);
+    } finally {
+      if (refreshRef.current === controller) {
+        refreshRef.current = null;
+        setRefreshing(false);
+      }
     }
+  }
 
-    setCustomers(result.customers);
-    setRefreshing(false);
+  function applySavedCustomer(customer: CustomerRecord) {
+    if (customer.agency_id !== agency.id) {
+      setLoadError('The active agency changed. Reload the workspace before continuing.');
+      return false;
+    }
+    refreshRef.current?.abort();
+    setCustomers(previous => [customer, ...previous.filter(item => item.id !== customer.id)]);
+    return true;
   }
 
   function openAddModal() {
@@ -171,20 +194,22 @@ export function CustomersDirectory({
     setSelectedCustomerId(null);
   }, []);
 
-  async function handleCustomerCreated() {
+  async function handleCustomerCreated(customer: CustomerRecord) {
     setIsAddModalOpen(false);
+    if (!applySavedCustomer(customer)) return;
     setFeedbackBanner(copy.createSuccessBanner);
     await refreshCustomers();
     router.refresh();
   }
 
-  async function handleCustomerUpdated() {
+  async function handleCustomerUpdated(customer: CustomerRecord) {
+    if (!applySavedCustomer(customer)) return;
     await refreshCustomers();
     router.refresh();
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <PageHeader
         title={copy.title}
         description={copy.description}
@@ -243,7 +268,7 @@ export function CustomersDirectory({
         </AlertBanner>
       ) : null}
 
-      <StatStrip
+      {loadError && customers.length === 0 ? null : <StatStrip
         items={[
           {
             id: 'total',
@@ -271,11 +296,11 @@ export function CustomersDirectory({
             note: copy.stats.withEmailNote,
           },
         ]}
-      />
+      />}
 
       <Surface className="overflow-hidden" aria-busy={refreshing}>
         {/* Search, customer type filter & sort toolbar */}
-        <div className="space-y-3 border-b border-slate-200 bg-[#F4F6FA] p-4 sm:px-5 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="space-y-3 border-b border-slate-200 bg-slate-50 p-4 sm:px-5 dark:border-slate-800 dark:bg-slate-950/60">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative w-full lg:max-w-md">
               <Search
@@ -290,7 +315,7 @@ export function CustomersDirectory({
                 }
                 placeholder={copy.searchPlaceholder}
                 aria-label={copy.searchAriaLabel}
-                className="h-11 sm:h-10 w-full rounded-xl border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-[border-color,box-shadow] focus:border-[#1D4ED8] focus:outline-none focus:ring-3 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-400/20"
+                className="h-11 sm:h-10 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-3.5 text-sm text-slate-950 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-[border-color,box-shadow] focus:border-indigo-600 focus:outline-none focus:ring-3 focus:ring-indigo-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-400/20"
               />
             </div>
 
@@ -313,7 +338,7 @@ export function CustomersDirectory({
                     sortBy: e.target.value as CustomerSortKey,
                   }))
                 }
-                className="h-11 sm:h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-3 focus:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:focus:border-blue-400 cursor-pointer"
+                className="h-11 sm:h-10 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-3 focus:ring-indigo-600/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:focus:border-blue-400 cursor-pointer"
               >
                 {CUSTOMER_SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -373,6 +398,8 @@ export function CustomersDirectory({
               </div>
             ))}
           </div>
+        ) : loadError && customers.length === 0 ? (
+          <div role="status" className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">Customer records are unavailable. Retry above.</div>
         ) : customers.length === 0 ? (
           <EmptyState
             icon={<Users className="h-5 w-5" aria-hidden="true" />}
@@ -433,7 +460,7 @@ export function CustomersDirectory({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {filteredCustomers.map((customer) => {
+                  {visiblePage.rows.map((customer) => {
                     const formattedDate = formatCreatedDate(
                       customer.created_at,
                       locale,
@@ -447,7 +474,7 @@ export function CustomersDirectory({
                         key={customer.id}
                         onClick={() => openCustomerDetail(customer.id)}
                         className={cn(
-                          'group cursor-pointer transition-colors hover:bg-blue-50/45 dark:hover:bg-slate-800/50',
+                          'group cursor-pointer transition-colors hover:bg-indigo-50/45 dark:hover:bg-slate-800/50',
                           isSelected && 'bg-blue-50/80 dark:bg-blue-950/40'
                         )}
                       >
@@ -556,9 +583,9 @@ export function CustomersDirectory({
             {/* Mobile & Tablet touch-friendly customer cards (1 col phone, 2 cols tablet) */}
             <ul
               aria-label={copy.tableAriaLabel}
-              className="grid grid-cols-1 gap-3 bg-[#F4F6FA] p-3 md:grid-cols-2 md:gap-4 md:p-4 lg:hidden dark:bg-slate-950/50"
+              className="grid grid-cols-1 gap-3 bg-slate-50 p-3 md:grid-cols-2 md:gap-4 md:p-4 lg:hidden dark:bg-slate-950/50"
             >
-              {filteredCustomers.map((customer) => {
+              {visiblePage.rows.map((customer) => {
                 const formattedDate = formatCreatedDate(
                   customer.created_at,
                   locale,
@@ -572,7 +599,7 @@ export function CustomersDirectory({
                     key={customer.id}
                     onClick={() => openCustomerDetail(customer.id)}
                     className={cn(
-                      'cursor-pointer space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 active:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:active:bg-slate-800/70',
+                      'cursor-pointer space-y-3 rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)] transition-colors hover:border-slate-300 active:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:active:bg-slate-800/70',
                       isSelected &&
                         'border-[#1D4ED8]/60 bg-blue-50/50 dark:border-blue-500/60 dark:bg-blue-950/35'
                     )}
@@ -621,7 +648,7 @@ export function CustomersDirectory({
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 rounded-xl bg-[#F4F6FA] px-3 py-2.5 text-xs dark:bg-slate-950/60">
+                    <div className="space-y-1.5 rounded-xl bg-slate-50 px-3 py-2.5 text-xs dark:bg-slate-950/60">
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 font-mono text-slate-900 tabular-nums dark:text-slate-100">
                           <Phone
@@ -668,6 +695,14 @@ export function CustomersDirectory({
                 );
               })}
             </ul>
+            <nav aria-label="Customer pagination" className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
+              <span role="status" className="tabular-nums">{visiblePage.first}–{visiblePage.last} of {filteredCustomers.length}</span>
+              <div className="flex items-center gap-2">
+                <Button size="sm" disabled={visiblePage.page <= 1} onClick={() => setPageNumber(visiblePage.page - 1)}>Previous</Button>
+                <span className="tabular-nums">{visiblePage.page} / {visiblePage.pageCount}</span>
+                <Button size="sm" disabled={visiblePage.page >= visiblePage.pageCount} onClick={() => setPageNumber(visiblePage.page + 1)}>Next</Button>
+              </div>
+            </nav>
           </>
         )}
       </Surface>
