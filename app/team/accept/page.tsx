@@ -14,7 +14,7 @@ export default async function AcceptInvitationPage({
   searchParams,
 }:{searchParams:Promise<{token?:string}>}){
   const {token}=await searchParams;
-  if(!hashInvitationToken(token))notFound();
+  if(typeof token!=='string'||!hashInvitationToken(token))notFound();
   const auth=await getAuthenticatedUser();
   if(!auth.user){
     const next='/team/accept?token='+encodeURIComponent(token);
