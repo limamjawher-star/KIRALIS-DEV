@@ -22,7 +22,7 @@ const LOCALE_MAP: Record<SupportedLocale, string> = {
  */
 export function formatTndFromMillimes(
   millimes: number,
-  locale: SupportedLocale = 'fr'
+  locale: SupportedLocale = 'en'
 ): string {
   if (!Number.isFinite(millimes)) {
     throw new RangeError('Millimes amount must be a finite number.');
