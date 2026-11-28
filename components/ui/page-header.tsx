@@ -1,69 +1,29 @@
 'use client';
 
 import React from 'react';
-import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 
 export interface PageHeaderProps {
   title: string;
-  description: string;
+  description?: string;
+  /** Deprecated migration metadata, intentionally not shown to staff. */
   plannedPhase?: string;
   meta?: string;
   action?: React.ReactNode;
 }
 
-export function PageHeader({
-  title,
-  description,
-  plannedPhase,
-  meta,
-  action,
-}: PageHeaderProps) {
-  const { dict } = useAppPreferences();
-
+export function PageHeader({ title, description, meta, action }: PageHeaderProps) {
   return (
-    <header className="flex flex-col gap-4 border-b border-slate-300/80 pb-5 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-600 dark:text-slate-400">
-          {meta ? (
-            <span>{meta}</span>
-          ) : (
-            <>
-              <span>{dict.common.phase1Label}</span>
-              {plannedPhase ? (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="text-slate-400 dark:text-slate-600"
-                  >
-                    ·
-                  </span>
-                  <span className="font-semibold text-[#1D4ED8] dark:text-blue-400">
-                    {dict.common.plannedFor} {plannedPhase}
-                  </span>
-                </>
-              ) : null}
-              <span
-                aria-hidden="true"
-                className="text-slate-400 dark:text-slate-600"
-              >
-                ·
-              </span>
-              <span>{dict.common.noDatabaseConnected}</span>
-            </>
-          )}
-        </div>
-        <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-slate-950 dark:text-white sm:text-[28px] sm:leading-tight [text-wrap:balance]">
+    <header className="flex flex-wrap items-start justify-between gap-3 pb-1 sm:items-center">
+      <div className="min-w-0">
+        {meta ? <p className="mb-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">{meta}</p> : null}
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-[27px]">
           {title}
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        {description ? <p className="mt-1.5 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
           {description}
-        </p>
+        </p> : null}
       </div>
-      {action ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-          {action}
-        </div>
-      ) : null}
+      {action ? <div className="flex min-h-11 flex-wrap items-center gap-2">{action}</div> : null}
     </header>
   );
 }
