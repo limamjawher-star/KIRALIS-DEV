@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { getNavItemByPathname } from '@/lib/navigation';
-import { SUPPORTED_LOCALES } from '@/lib/i18n/dictionaries';
 import { KiralisMark } from '@/components/brand/kiralis-logo';
 import { useAppPreferences } from '@/components/providers/app-preferences-provider';
 import { performLogout } from '@/lib/auth/actions';
@@ -86,8 +85,8 @@ export function Topbar({
 }: TopbarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, toggleTheme, locale, setLocale, dict } = useAppPreferences();
-  const accountCopy = ACCOUNT_COPY[locale];
+  const { theme, toggleTheme, dict } = useAppPreferences();
+  const accountCopy = ACCOUNT_COPY.en;
   const [signingOut, setSigningOut] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
@@ -185,33 +184,6 @@ export function Topbar({
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <AgencySelector activeAgency={activeAgency} agencies={agencies} />
 
-        {/* Language switcher (tablet/desktop) */}
-        <div
-          role="group"
-          aria-label={dict.common.languageSelectorLabel}
-          className="hidden items-center rounded-xl border border-slate-300/80 bg-slate-100 p-0.5 md:inline-flex dark:border-slate-700/90 dark:bg-slate-900"
-        >
-          {SUPPORTED_LOCALES.map((code) => {
-            const active = code === locale;
-            return (
-              <button
-                key={code}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setLocale(code)}
-                className={cn(
-                  'h-8 rounded-lg px-2.5 text-xs font-semibold uppercase whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/80 dark:focus-visible:ring-blue-400 cursor-pointer',
-                  active
-                    ? 'bg-white text-slate-950 shadow-[0_1px_2px_rgba(15,23,42,0.1)] dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-100'
-                )}
-              >
-                {code.toUpperCase()}
-              </button>
-            );
-          })}
-        </div>
-
         {/* Light / Dark toggle */}
         <button
           type="button"
@@ -291,52 +263,13 @@ export function Topbar({
                   </p>
                 </div>
 
-                {/* Quick preferences for narrow screens */}
-                <div className="space-y-2 border-b border-slate-200 p-2.5 md:hidden dark:border-slate-800">
-                  <div className="flex items-center justify-between gap-2">
-                    <div
-                      role="group"
-                      aria-label={dict.common.languageSelectorLabel}
-                      className="inline-flex flex-1 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-800 dark:bg-slate-950"
-                    >
-                      {SUPPORTED_LOCALES.map((code) => {
-                        const active = code === locale;
-                        return (
-                          <button
-                            key={code}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setLocale(code)}
-                            className={cn(
-                              'h-8 flex-1 rounded-md text-[11px] font-semibold uppercase transition-colors cursor-pointer',
-                              active
-                                ? 'bg-white text-slate-950 shadow-xs dark:bg-slate-800 dark:text-white'
-                                : 'text-slate-600 dark:text-slate-400'
-                            )}
-                          >
-                            {code.toUpperCase()}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={toggleTheme}
-                      aria-label={
-                        theme === 'dark'
-                          ? dict.common.toggleThemeLight
-                          : dict.common.toggleThemeDark
-                      }
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 sm:hidden dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 cursor-pointer"
-                    >
-                      {theme === 'dark' ? (
-                        <Sun className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        <Moon className="h-4 w-4" aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
+                <div className="border-b border-slate-200 p-2.5 sm:hidden dark:border-slate-800">
+                  <button type="button" onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? dict.common.toggleThemeLight : dict.common.toggleThemeDark}
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-white">
+                    {theme === 'dark' ? <Sun className="h-4 w-4"/> : <Moon className="h-4 w-4"/>}
+                    {theme === 'dark' ? 'Light appearance' : 'Dark appearance'}
+                  </button>
                 </div>
 
                 <div className="space-y-0.5 p-1.5">
