@@ -43,7 +43,7 @@ export const NAV_GROUP_ORDER: readonly NavGroupId[] = [
 ];
 
 // Keep navigation limited to real, useful staff workflows.
-// Payment processing, full workshop maintenance logging and the AI copilot are not active,
+// External payment recording is available; card processing and AI copilot are not active,
 // so do not advertise disabled products to agencies.
 export const NAV_ITEMS: readonly NavItemConfig[] = [
   { key: 'dashboard', href: '/', group: 'overview', icon: 'LayoutDashboard', plannedPhase: 'Active' },
@@ -53,6 +53,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
   { key: 'customers', href: '/customers', group: 'operations', icon: 'Users', plannedPhase: 'Active' },
   { key: 'maintenance', href: '/maintenance', group: 'operations', icon: 'Wrench', plannedPhase: 'Active' },
   { key: 'contracts', href: '/contracts', group: 'operations', icon: 'FileText', plannedPhase: 'Active' },
+  { key: 'payments', href: '/payments', group: 'finance', icon: 'CreditCard', plannedPhase: 'Active' },
   { key: 'reports', href: '/reports', group: 'finance', icon: 'BarChart3', plannedPhase: 'Active' },
   { key: 'team', href: '/team', group: 'platform', icon: 'Users', plannedPhase: 'Active' },
   { key: 'settings', href: '/settings', group: 'platform', icon: 'Settings', plannedPhase: 'Active' },
