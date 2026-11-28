@@ -822,7 +822,7 @@ test('submitCreateCustomer submits valid normalized payload without client-contr
     notes: 'Client fidèle',
   };
 
-  const result = await submitCreateCustomer(formValues, mockFetch);
+  const result = await submitCreateCustomer(formValues, mockFetch, AGENCY_A_ID);
 
   assert.equal(result.ok, true);
   if (result.ok) {
@@ -832,6 +832,12 @@ test('submitCreateCustomer submits valid normalized payload without client-contr
   assert.equal(capturedUrl, '/api/customers');
   assert.equal(capturedInit?.method, 'POST');
   assert.equal(capturedInit?.cache, 'no-store');
+  assert.equal(new Headers(capturedInit?.headers).get('x-expected-agency-id'), AGENCY_A_ID);
+  const wrongAgency = await submitCreateCustomer(formValues, mockFetch, 'different-agency');
+  assert.equal(wrongAgency.ok, false);
+  const stale = await submitCreateCustomer(formValues, async () => new Response(JSON.stringify({ok:false,code:'agency_changed',error:'Reload before saving.'}),{status:409}), AGENCY_A_ID);
+  assert.equal(stale.ok,false);
+  if (!stale.ok) assert.equal(stale.fieldErrors,undefined);
 
   const sentBody = JSON.parse(String(capturedInit?.body)) as Record<
     string,

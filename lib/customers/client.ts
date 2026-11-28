@@ -110,7 +110,8 @@ function fallbackCreateErrorForStatus(status: number): string {
  */
 export async function submitCreateCustomer(
   values: CustomerFormValues,
-  fetchFn: FetchLike = fetch
+  fetchFn: FetchLike = fetch,
+  expectedAgencyId?: string
 ): Promise<CreateCustomerSubmitResult> {
   const candidatePayload: Record<string, unknown> = {
     customer_type: values.customer_type,
@@ -139,13 +140,14 @@ export async function submitCreateCustomer(
     const response = await fetchFn('/api/customers', {
       method: 'POST',
       cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(expectedAgencyId ? { 'x-expected-agency-id': expectedAgencyId } : {}) },
       body: JSON.stringify(validation.data),
     });
 
     const payload = (await response.json().catch(() => null)) as {
       ok?: boolean;
       customer?: CustomerRecord;
+      code?: string;
       error?: string;
       fieldErrors?: CustomerFieldErrors;
     } | null;
@@ -154,7 +156,7 @@ export async function submitCreateCustomer(
       const status = response.status || 500;
       const fieldErrors: CustomerFieldErrors | undefined =
         payload?.fieldErrors ??
-        (status === 409
+        (status === 409 && payload?.code !== 'agency_changed'
           ? { email: 'Cette adresse e-mail est déjà utilisée dans votre agence.' }
           : undefined);
 
@@ -164,6 +166,10 @@ export async function submitCreateCustomer(
         error: payload?.error ?? fallbackCreateErrorForStatus(status),
         ...(fieldErrors ? { fieldErrors } : {}),
       };
+    }
+
+    if (expectedAgencyId && payload.customer.agency_id !== expectedAgencyId) {
+      return { ok: false, status: 409, error: 'The active agency changed. Reload before continuing.' };
     }
 
     return {

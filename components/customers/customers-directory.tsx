@@ -711,6 +711,7 @@ export function CustomersDirectory({
       {isAddModalOpen ? (
         <AddCustomerModal
           open={isAddModalOpen}
+          agencyId={agency.id}
           defaultCountryCode={agency.country_code}
           onClose={() => setIsAddModalOpen(false)}
           onCreated={handleCustomerCreated}
