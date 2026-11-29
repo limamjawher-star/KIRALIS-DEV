@@ -1,0 +1,7 @@
+# Finance scalability release
+
+The Payments workspace used to disable financial recording once ledger or reservations reached the 1,000-row REST limit. This change uses a tenant-scoped SECURITY INVOKER RPC with existing RLS, owner/manager guard and no anonymous execute. Whole-history totals and balances are aggregated in PostgreSQL; transaction history is 25 rows per page with literal search and type filter, stable ordering, exact filtered count and page clamp. Booking choices are capped at 100 and searchable by reference. No data changes, no paid services. Existing indexes support tenant/history lookups. Counts and aggregates run in the database; offset pagination is not a snapshot across navigation and deep-page costs need measurement. Existing reporting and dashboard limits remain separate work.
+
+Live additive migration 20261128194959 applied and verified: simulated owner count and rental totals agree with live ledger, first/second page disjoint, filtered expense page and booking cap valid, simulated outsider denied and anon execute denied. 820 ledger rows, 418 bookings at baseline. Real browser, concurrent page changes, manager/agent sessions, large dataset benchmark and other modules remain unverified. Rollback app to previous revision if needed; additive RPC may remain unused. No existing permissions, data, billing or enforcement changed.
+
+No production certification inferred from this change. PR #26 isolated tests remain open.

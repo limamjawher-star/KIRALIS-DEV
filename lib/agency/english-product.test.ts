@@ -67,7 +67,7 @@ test('Finance route exposes a real role-gated workflow, not a placeholder',()=>{
  const page=fs.readFileSync(path.join(process.cwd(),'app/payments/page.tsx'),'utf8');
  const api=fs.readFileSync(path.join(process.cwd(),'app/api/payments/route.ts'),'utf8');
  assert.match(page,/canManageFinance\(activeMembership.role\)/);
- assert.match(page,/loadFinance\(activeAgency.id\)/);
+ assert.match(page,/loadFinance\(activeAgency.id,query\)/);
  assert.match(api,/canManageFinance\(ctx.activeMembership.role\)/);
  assert.match(api,/validateFinanceDraft/);
 });
